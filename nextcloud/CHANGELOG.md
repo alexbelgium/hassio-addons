@@ -1,3 +1,5 @@
+## 35.0.3.1 (2026-11-28)
+- Update to latest version from linuxserver/docker-nextcloud (changelog : https://github.com/linuxserver/docker-nextcloud/releases)
 - Fix vulnerability https://github.com/alexbelgium/hassio-addons/issues/3301 @da-anda
 
 ## 35.0.3 (2026-11-14)
