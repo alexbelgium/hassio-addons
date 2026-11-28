@@ -1,4 +1,5 @@
- 
+- Fix vulnerability @da-anda
+
 ## 35.0.3 (2026-11-14)
 - Update to latest version from linuxserver/docker-nextcloud (changelog : https://github.com/linuxserver/docker-nextcloud/releases)
 ## 35.0.2.2 (09-11-2026)
