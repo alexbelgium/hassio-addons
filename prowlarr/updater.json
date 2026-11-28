@@ -6,5 +6,5 @@
   "slug": "prowlarr",
   "source": "github",
   "upstream_repo": "linuxserver/docker-prowlarr",
-  "upstream_version": "3.1.0.5799-ls170"
+  "upstream_version": "nightly-3.1.0.5810-ls33"
 }
