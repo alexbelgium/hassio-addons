@@ -1,4 +1,7 @@
  
+## 3.22.14 (2026-11-28)
+- Update to latest version from wiserain/flexget
+ 
 ## 3.22.13 (2026-11-22)
 - Update to latest version from wiserain/flexget
 ## 3.22.12.1 (2026-11-17)
