@@ -53,8 +53,8 @@ RUN mv /usr/local/bin/zoraxy /usr/local/bin/zoraxy-bin
 
 # Add rootfs
 COPY rootfs/ /
-RUN chmod 755 /usr/local/bin/zoraxy
-RUN find . -type f \( -name "*.sh" -o -name "run" -o -name "finish" \) -print -exec chmod +x {} \;
+RUN chmod 755 /usr/local/bin/zoraxy && \
+    find . -type f \( -name "*.sh" -o -name "run" -o -name "finish" \) -print -exec chmod +x {} \;
 
 # Uses /bin for compatibility purposes
 # hadolint ignore=DL4005
