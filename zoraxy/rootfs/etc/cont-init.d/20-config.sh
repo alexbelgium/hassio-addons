@@ -7,7 +7,7 @@ set -e
 #############################################
 
 # Zoraxy stores its database, configuration, logs and plugins relative to its
-# working directory, which /usr/local/sbin/zoraxy sets to /config (mapped to
+# working directory, which /usr/local/bin/zoraxy sets to /config (mapped to
 # app_config) so the data survives add-on updates.
 mkdir -p /config /config/plugin /config/conf /config/log /config/tmp /config/zerotier
 

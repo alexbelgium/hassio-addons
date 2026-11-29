@@ -1,0 +1,6 @@
+#!/bin/sh
+# Replaces the zoraxy binary (moved to zoraxy-bin by the Dockerfile): the upstream
+# entrypoint always starts "zoraxy" from /opt/zoraxy/config, an anonymous volume
+# that is lost on every update. Run it from /config (app_config) instead.
+cd /config || exit 1
+exec /usr/local/bin/zoraxy-bin "$@"

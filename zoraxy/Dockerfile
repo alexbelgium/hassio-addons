@@ -48,17 +48,18 @@ USER root
 # 3 Install apps #
 ##################
 
+# The rootfs wrapper takes the name of the zoraxy binary, to run it from /config
+RUN mv /usr/local/bin/zoraxy /usr/local/bin/zoraxy-bin
+
 # Add rootfs
 COPY rootfs/ /
+RUN chmod 755 /usr/local/bin/zoraxy
 RUN find . -type f \( -name "*.sh" -o -name "run" -o -name "finish" \) -print -exec chmod +x {} \;
 
 # Uses /bin for compatibility purposes
 # hadolint ignore=DL4005
 RUN if [ ! -f /bin/sh ] && [ -f /usr/bin/sh ]; then ln -s /usr/bin/sh /bin/sh; fi && \
     if [ ! -f /bin/bash ] && [ -f /usr/bin/bash ]; then ln -s /usr/bin/bash /bin/bash; fi
-
-# Wrapper making Zoraxy run from the persistent /config folder
-RUN chmod 755 /usr/local/sbin/zoraxy
 
 # Restore the package manager deleted by the upstream image build (see stage 0)
 COPY --from=ha_apk /sbin/apk.static /sbin/apk
