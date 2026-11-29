@@ -37,11 +37,22 @@ comparison to installing any other Hass.io add-on.
 
 ## Configuration
 
-The management Web UI is exposed on port `8000`. Because Zoraxy acts as a reverse
-proxy that must own the standard web ports, it is **not** served through Home
-Assistant ingress — open it directly:
+The management Web UI is available through Home Assistant ingress (sidebar), and
+directly on port `8000`: `http://homeassistant.local:8000`
 
-Webui can be found at `http://homeassistant.local:8000`
+Ingress only carries the management interface: the proxied services are always
+reached through the HTTP and HTTPS ports (`80` and `443` by default), which must
+stay published. Keep in mind:
+
+- Zoraxy still asks for its own login through ingress. `NOAUTH` also removes the
+  login from port `8000`: if you enable it, clear that port in the add-on's
+  network settings.
+- Plugin interfaces and the web SSH terminal may not work fully through ingress;
+  use port `8000` for these.
+- If Home Assistant itself is only reachable through Zoraxy, a wrong rule also
+  cuts off the ingress panel. Port `8000` on your local network is then the way
+  back in, as long as it is still published: before clearing it, make sure you
+  can reach Home Assistant without Zoraxy.
 
 The reverse proxy itself listens on ports `80` (HTTP) and `443` (HTTPS). Make
 sure these ports are free on the host (e.g. not used by another proxy add-on)

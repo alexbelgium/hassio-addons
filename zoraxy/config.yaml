@@ -6,10 +6,11 @@ image: ghcr.io/alexbelgium/zoraxy-{arch}
 name: Zoraxy
 slug: zoraxy
 url: https://github.com/alexbelgium/hassio-addons/tree/master/zoraxy
-version: "3.3.5"
+version: "3.3.5.1"
+ingress: true
 init: false
+panel_icon: mdi:shield-link-variant
 startup: services
-webui: "http://[HOST]:[PORT:8000]"
 ports:
   80/tcp: 80
   443/tcp: 443

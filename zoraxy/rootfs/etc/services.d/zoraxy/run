@@ -5,5 +5,9 @@ bashio::log.info "Starting Zoraxy..."
 
 # All Zoraxy options are passed as environment variables (converted from the
 # add-on options by the 00-global_var module) and consumed by the upstream
-# entrypoint, which launches the zoraxy binary from /config.
-exec python3 -u /opt/zoraxy/entrypoint.py
+# entrypoint, which launches zoraxy through the /usr/local/bin/zoraxy wrapper.
+# Upstream replaced its python entrypoint by a go binary after v3.3.5.
+if [ -f /opt/zoraxy/entrypoint.py ]; then
+    exec python3 -u /opt/zoraxy/entrypoint.py
+fi
+exec /usr/local/bin/zoraxy-entrypoint
