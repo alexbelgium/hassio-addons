@@ -1,0 +1,6 @@
+#!/bin/sh
+# Shadows /usr/local/bin/zoraxy: the upstream entrypoint always starts "zoraxy"
+# from /opt/zoraxy/config, an anonymous volume that is lost on every update.
+# Run it from /config (app_config) instead, where its data persists.
+cd /config || exit 1
+exec /usr/local/bin/zoraxy "$@"

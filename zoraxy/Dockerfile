@@ -57,9 +57,8 @@ RUN find . -type f \( -name "*.sh" -o -name "run" -o -name "finish" \) -print -e
 RUN if [ ! -f /bin/sh ] && [ -f /usr/bin/sh ]; then ln -s /usr/bin/sh /bin/sh; fi && \
     if [ ! -f /bin/bash ] && [ -f /usr/bin/bash ]; then ln -s /usr/bin/bash /bin/bash; fi
 
-# Persist Zoraxy data in /config (app_config) instead of the ephemeral
-# upstream working directory, so the configuration survives add-on updates.
-RUN sed -i 's#/opt/zoraxy/config#/config#g' /opt/zoraxy/entrypoint.py
+# Wrapper making Zoraxy run from the persistent /config folder
+RUN chmod 755 /usr/local/sbin/zoraxy
 
 # Restore the package manager deleted by the upstream image build (see stage 0)
 COPY --from=ha_apk /sbin/apk.static /sbin/apk
@@ -72,7 +71,7 @@ COPY ha_automodules.sh /ha_automodules.sh
 RUN chmod 744 /ha_automodules.sh && /ha_automodules.sh "$MODULES" && rm /ha_automodules.sh
 
 # Manual apps
-ENV PACKAGES="jq"
+ENV PACKAGES="jq nginx"
 
 # Automatic apps & bashio
 COPY ha_autoapps.sh /ha_autoapps.sh
