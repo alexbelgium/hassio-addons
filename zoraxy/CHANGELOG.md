@@ -1,5 +1,5 @@
 ## 3.3.5.1 (2026-11-29)
-- Add Home Assistant ingress for the management interface. Ports 80, 443 and 8000 are unchanged.
+- Add Home Assistant ingress for the management interface. Ports 80, 443 and 8000 are unchanged, but the add-on's "Open Web UI" button now opens the ingress panel.
 - Support both the current python entrypoint and the go entrypoint that upstream ships after v3.3.5.
 - Add an icon and a logo.
 

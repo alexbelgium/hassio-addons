@@ -41,7 +41,8 @@ The management Web UI is available through Home Assistant ingress (sidebar), and
 directly on port `8000`: `http://homeassistant.local:8000`
 
 Ingress only carries the management interface: the proxied services are always
-reached through ports `80` and `443`, which must stay published. Keep in mind:
+reached through the HTTP and HTTPS ports (`80` and `443` by default), which must
+stay published. Keep in mind:
 
 - Zoraxy still asks for its own login through ingress. `NOAUTH` also removes the
   login from port `8000`: if you enable it, clear that port in the add-on's
@@ -50,7 +51,8 @@ reached through ports `80` and `443`, which must stay published. Keep in mind:
   use port `8000` for these.
 - If Home Assistant itself is only reachable through Zoraxy, a wrong rule also
   cuts off the ingress panel. Port `8000` on your local network is then the way
-  back in.
+  back in, as long as it is still published: before clearing it, make sure you
+  can reach Home Assistant without Zoraxy.
 
 The reverse proxy itself listens on ports `80` (HTTP) and `443` (HTTPS). Make
 sure these ports are free on the host (e.g. not used by another proxy add-on)
