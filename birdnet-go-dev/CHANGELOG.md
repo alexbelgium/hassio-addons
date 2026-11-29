@@ -1,3 +1,7 @@
+## 20261129 (29-11-2026)
+- Rebuild against the latest upstream BirdNET-Go main and the current open fork PRs (upstream release 20261122). The 20261128 build failed because upstream removed a function the BatDetect2 PR still called (tphakala/birdnet-go#5300); the PR is adapted
+- BatDetect2 follows upstream's new rule: with an explicit OpenVINO selection (backend `openvino`, or an OpenVINO device other than `auto`), a model that OpenVINO cannot run is left unloaded instead of falling back to ONNX Runtime. `auto` still falls back
+
 ## 20261126 (26-11-2026)
 - Rebuild against the latest upstream BirdNET-Go main and the current open fork PRs. The BatDetect2 PR was refreshed onto upstream main again (OpenVINO compile retry, #5297) and the BatSpot PR is now stacked on it, since both register a new bat model at the same places
 
