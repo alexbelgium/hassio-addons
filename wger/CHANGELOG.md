@@ -2,7 +2,6 @@
 ## 2.8.0.3 (2026-11-28)
 - Update to latest version from wger/server
 - Upstream tag : 2.8.0-dev.6
-- Fix: the healthcheck could never report a failure, because `&>` is not a redirection in the `dash` shell that runs it
  
 ## 2.8.0.2 (2026-11-08)
 - Update to latest version from wger/server
