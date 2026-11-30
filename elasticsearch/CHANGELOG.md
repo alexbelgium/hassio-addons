@@ -1,5 +1,6 @@
  
 ## 8.19.26.1 (2026-11-30)
+
 - Documentation: how to lower the Elasticsearch heap with `env_vars`. No default changed.
 
 ## 8.19.26 (2026-11-28)
