@@ -1,3 +1,6 @@
+## 20261130 (30-11-2026)
+- Rebuild with the current open fork PRs (upstream main unchanged). The Telegram model name PR (#89) conflicted with main and with the Telegram photo PR (#4); it is updated and the model line now counts toward the visible-character caption limit
+
 ## 20261129 (29-11-2026)
 - Rebuild against the latest upstream BirdNET-Go main and the current open fork PRs (upstream release 20261122). The 20261128 build failed because upstream removed a function the BatDetect2 PR still called (tphakala/birdnet-go#5300); the PR is adapted
 - BatDetect2 follows upstream's new rule: with an explicit OpenVINO selection (backend `openvino`, or an OpenVINO device other than `auto`), a model that OpenVINO cannot run is left unloaded instead of falling back to ONNX Runtime. `auto` still falls back
