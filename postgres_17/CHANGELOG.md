@@ -1,4 +1,8 @@
  
+## 17.10.1.3 (2026-11-30)
+
+- Reduced idle CPU use: the healthcheck no longer loads bashio at every run (#3304)
+
 ## 17.10.1.2 (2026-11-22)
 - Update to latest version from ghcr.io/immich-app/postgres
 - Upstream tag : 17-vectorchord1.1.1-pgvector0.8.7
