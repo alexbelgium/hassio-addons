@@ -1,6 +1,7 @@
  
 ## 4.10.2.0 (2026-10-24)
 - Update to latest version from linuxserver/docker-emby (changelog : https://github.com/linuxserver/docker-emby/releases)
+- Fix: the healthcheck could never report a failure, because `&>` is not a redirection in the `dash` shell that runs it
  
 ## 4.10.1.0 (2026-10-03)
 - Update to latest version from linuxserver/docker-emby (changelog : https://github.com/linuxserver/docker-emby/releases)

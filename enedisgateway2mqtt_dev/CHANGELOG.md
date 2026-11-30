@@ -1,6 +1,7 @@
 
 ## 0.13.4 (2026-01-14)
 - Update to latest version from m4dm4rtig4n/myelectricaldata (changelog : https://github.com/m4dm4rtig4n/myelectricaldata/releases)
+- Fix: the healthcheck could never report a failure, because `&>` is not a redirection in the `dash` shell that runs it
 
 ## 0.13.3 (2026-01-13)
 - Update to latest version from m4dm4rtig4n/myelectricaldata (changelog : https://github.com/m4dm4rtig4n/myelectricaldata/releases)

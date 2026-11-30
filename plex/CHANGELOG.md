@@ -2,6 +2,7 @@
 ## 1.43.5.11079.334 (2026-11-28)
 - Update to latest version from linuxserver/docker-plex (changelog : https://github.com/linuxserver/docker-plex/releases)
 - Upstream tag : 1.43.5.11079-b3b13e506-ls334
+- Fix: the healthcheck could never report a failure, because `&>` is not a redirection in the `dash` shell that runs it
  
 ## 1.43.5.11079.333 (2026-11-17)
 - Update to latest version from linuxserver/docker-plex (changelog : https://github.com/linuxserver/docker-plex/releases)

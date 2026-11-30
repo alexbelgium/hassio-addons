@@ -2,6 +2,7 @@
 ## v1.80.2 (2026-11-14)
 - README: document the Full Access workaround for SMART access to a disk Home Assistant OS uses itself, such as a moved data disk (#3261)
 - Update to latest version from Starosdev/scrutiny (changelog : https://github.com/Starosdev/scrutiny/releases)
+- Fix: the healthcheck could never report a failure, because `&>` is not a redirection in the `dash` shell that runs it
  
 ## v1.80.1 (2026-11-07)
 - Update to latest version from Starosdev/scrutiny (changelog : https://github.com/Starosdev/scrutiny/releases)

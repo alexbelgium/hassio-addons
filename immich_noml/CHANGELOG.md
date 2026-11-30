@@ -1,6 +1,7 @@
  
 ## 3.4.2.2 (2026-11-27)
 - Redis now logs to the add-on log instead of an internal file, so Redis crashes and restarts are visible (#3297)
+- Fix: the healthcheck could never report a failure, because `&>` is not a redirection in the `dash` shell that runs it
 
 ## 3.4.2 (2026-11-22)
 - Update to latest version from ghcr.io/imagegenius/immich:3-noml

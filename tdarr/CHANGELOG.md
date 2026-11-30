@@ -1,6 +1,7 @@
  
 ## 3.10.00 (2026-11-28)
 - Update to latest version from haveagitgat/tdarr
+- Fix: the healthcheck could never report a failure, because `&>` is not a redirection in the `dash` shell that runs it
  
 ## 3.08.00 (2026-11-14)
 - Update to latest version from haveagitgat/tdarr
