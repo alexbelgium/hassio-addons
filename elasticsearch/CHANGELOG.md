@@ -1,4 +1,8 @@
  
+## 8.19.26.1 (2026-11-30)
+
+- Documentation: how to lower the Elasticsearch heap with `env_vars`. No default changed.
+
 ## 8.19.26 (2026-11-28)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from elastic/elasticsearch (changelog : https://github.com/elastic/elasticsearch/releases)
