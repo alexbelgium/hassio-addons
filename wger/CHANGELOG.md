@@ -1,5 +1,6 @@
  
 ## 2.8.0.3 (2026-11-28)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from wger/server
 - Upstream tag : 2.8.0-dev.6
  

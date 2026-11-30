@@ -1,5 +1,6 @@
  
 ## 2.17.0 (2026-11-11)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from linkwarden/linkwarden (changelog : https://github.com/linkwarden/linkwarden/releases)
  
 ## 2.16.3.1 (19-09-2026)

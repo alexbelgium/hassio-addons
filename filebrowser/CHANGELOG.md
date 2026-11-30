@@ -1,5 +1,6 @@
 ## 2.63.23.1 (2026-11-17)
 
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Security: warn in the startup log and README when `NoAuth` is enabled while port 8071 is published. No default changed.
 
 - Local disks: `localdisks` can now mount a single folder of a disk with `disk/folder` (e.g. `sda1/public` or `NAS/public`, mounted at `/mnt/<disk>/<folder>`). Existing values are unchanged.

@@ -1,5 +1,6 @@
  
 ## v0.10.0 (2026-11-06)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from analogj/scrutiny (changelog : https://github.com/analogj/scrutiny/releases)
  
 ## v0.9.5 (2026-10-03)

@@ -1,5 +1,6 @@
  
 ## 2.64.4 (2026-11-28)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from browserless/chrome (changelog : https://github.com/browserless/chrome/releases)
  
 ## 2.64.2 (2026-11-21)

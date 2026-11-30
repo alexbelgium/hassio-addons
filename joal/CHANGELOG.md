@@ -1,3 +1,4 @@
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Migrate legacy add-on configuration map names to current app configuration terminology.
 ## 2.1.37-4 (2026-01-08)
 - Automatic login with ingress

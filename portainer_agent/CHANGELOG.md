@@ -1,5 +1,6 @@
  
 ## 2.44.0.2 (2026-08-29)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from portainer/agent
 - Upstream tag : sts
 ## 2.44.0.1 (2026-08-24)

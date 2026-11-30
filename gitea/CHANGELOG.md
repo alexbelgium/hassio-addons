@@ -1,5 +1,6 @@
  
 ## 28.4.0 (2026-11-16)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from go-gitea/gitea (changelog : https://github.com/go-gitea/gitea/releases)
  
 ## 28.3.0 (2026-11-06)

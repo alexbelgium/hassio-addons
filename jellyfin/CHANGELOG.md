@@ -1,5 +1,6 @@
 ## 12.4.1 (2026-11-17)
 
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Folder migration: the old folder is deleted only after its content was copied successfully; on a copy failure it is left in place and an error is logged (previously it was deleted even when the copy failed)
 
 ## 12.4 (2026-10-27)

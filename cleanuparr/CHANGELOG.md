@@ -1,5 +1,6 @@
  
 ## 2.11.2 (2026-11-28)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from Cleanuparr/Cleanuparr (changelog : https://github.com/Cleanuparr/Cleanuparr/releases)
  
 ## 2.11.1 (2026-11-16)

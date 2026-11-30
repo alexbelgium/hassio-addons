@@ -123,7 +123,7 @@ LABEL \
 ENV HEALTH_PORT="" \
     HEALTH_URL=""
 HEALTHCHECK \
-    --interval=5s \
+    --interval=30s \
     --retries=5 \
     --start-period=90s \
     --timeout=25s \

@@ -143,7 +143,7 @@ LABEL \
 ENV HEALTH_PORT="6246" \
     HEALTH_URL=""
 HEALTHCHECK \
-    --interval=5s \
+    --interval=30s \
     --retries=5 \
     --start-period=60s \
     --timeout=25s \

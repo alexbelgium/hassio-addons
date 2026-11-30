@@ -150,7 +150,7 @@ RUN \
 ENV HEALTH_PORT="32400" \
     HEALTH_URL="/identity"
 HEALTHCHECK \
-    --interval=5s \
+    --interval=30s \
     --retries=5 \
     --start-period=30s \
     --timeout=25s \

@@ -1,5 +1,6 @@
 ## 5.0.0.5.5 (2026-11-17)
 
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - The MariaDB password and a newly generated APP_KEY are no longer printed in the startup log
 
 ## 5.0.0.5.4 (18-09-2026)
