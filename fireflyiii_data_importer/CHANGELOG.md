@@ -1,5 +1,6 @@
  
 ## 2.3.6 (2026-11-28)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from firefly-iii/data-importer (changelog : https://github.com/firefly-iii/data-importer/releases)
  
 ## 2.3.5 (2026-09-24)

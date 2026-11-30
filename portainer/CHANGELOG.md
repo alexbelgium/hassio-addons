@@ -1,5 +1,6 @@
  
 ## 2.45.4 (2026-11-21)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from portainer/portainer (changelog : https://github.com/portainer/portainer/releases)
 ## 2.45.3.1 (2026-11-17)
 

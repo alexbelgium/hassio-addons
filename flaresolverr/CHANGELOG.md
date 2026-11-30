@@ -1,5 +1,6 @@
  
 ## 3.5.2 (2026-09-12)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from FlareSolverr/FlareSolverr (changelog : https://github.com/FlareSolverr/FlareSolverr/releases)
 
 ## 3.5.0 (2026-05-30)

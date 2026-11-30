@@ -1,6 +1,7 @@
  
 ## 17.10.1.3 (2026-11-30)
 
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Reduced idle CPU use: the healthcheck no longer loads bashio at every run (#3304)
 
 ## 17.10.1.2 (2026-11-22)

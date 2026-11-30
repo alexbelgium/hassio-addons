@@ -1,5 +1,6 @@
  
 ## 9.19.0 (2026-11-22)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from linuxserver/docker-calibre (changelog : https://github.com/linuxserver/docker-calibre/releases)
 ## 9.18.0.1 (2026-11-17)
 

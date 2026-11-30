@@ -1,5 +1,6 @@
  
 ## 3.4.2.2 (2026-11-27)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Redis now logs to the add-on log instead of an internal file, so Redis crashes and restarts are visible (#3297)
 
 ## 3.4.2 (2026-11-22)

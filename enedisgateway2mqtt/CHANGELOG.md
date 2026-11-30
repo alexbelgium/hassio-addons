@@ -1,5 +1,6 @@
 ## 0.13.4.1 (2026-11-17)
 
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - The MQTT password is no longer printed in the startup log
 
 ## 0.13.4 (2026-01-14)

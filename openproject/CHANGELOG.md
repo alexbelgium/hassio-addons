@@ -1,5 +1,6 @@
  
 ## 17.9.8 (2026-11-21)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from opf/openproject (changelog : https://github.com/opf/openproject/releases)
 ## 17.9.7.1 (2026-11-17)
 

@@ -1,5 +1,6 @@
 ## 1.6.2.1 (2026-11-17)
 
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Security: warn in the startup log and README when `connection_mode` is `ingress_noauth` while port 6767 is published. No default changed.
 
  

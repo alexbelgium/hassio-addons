@@ -1,4 +1,5 @@
 ## 35.0.3.1 (2026-11-28)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from linuxserver/docker-nextcloud (changelog : https://github.com/linuxserver/docker-nextcloud/releases)
 - Fix vulnerability https://github.com/alexbelgium/hassio-addons/issues/3301 @da-anda
 

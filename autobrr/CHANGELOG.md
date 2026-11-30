@@ -1,5 +1,6 @@
  
 ## 1.91.1 (2026-11-21)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from autobrr/autobrr (changelog : https://github.com/autobrr/autobrr/releases)
  
 ## 1.90.0 (2026-11-06)

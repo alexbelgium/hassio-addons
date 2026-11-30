@@ -1,3 +1,4 @@
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Local disks: `localdisks` can now mount a single folder of a disk with `disk/folder` (e.g. `sda1/public` or `NAS/public`, mounted at `/mnt/<disk>/<folder>`). Existing values are unchanged.
  
 ## 0.11.0 (2026-08-22)

@@ -1,5 +1,6 @@
  
 ## 1.0.115 (2026-10-27)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from jjdenhertog/spotify-to-plex
  
 ## 1.0.114 (2026-10-10)

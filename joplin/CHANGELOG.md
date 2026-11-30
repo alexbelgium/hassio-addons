@@ -1,5 +1,6 @@
  
 ## 3.7.6 (2026-11-17)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from etechonomy/joplin-server (changelog : https://github.com/etechonomy/joplin-server/releases)
  
 ## 3.7.5 (2026-11-14)

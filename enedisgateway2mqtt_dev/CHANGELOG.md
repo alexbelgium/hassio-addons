@@ -1,5 +1,6 @@
 
 ## 0.13.4 (2026-01-14)
+- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from m4dm4rtig4n/myelectricaldata (changelog : https://github.com/m4dm4rtig4n/myelectricaldata/releases)
 
 ## 0.13.3 (2026-01-13)
