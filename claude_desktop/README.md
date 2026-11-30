@@ -187,8 +187,10 @@ runtime user before TokenSave performs repository discovery.
 ## Headroom behavior
 
 When `install_headroom` is enabled, the add-on registers `headroom mcp serve`
-with the explicit local proxy URL in Claude Desktop and Claude Code, then starts
-a supervised Headroom backend on `127.0.0.1:8787`.
+with the explicit local proxy URL in Claude Desktop, then starts a supervised
+Headroom backend on `127.0.0.1:8787`. Claude Code instead connects to one shared
+`headroom mcp serve` HTTP server on `127.0.0.1:8788` (loopback only, never
+published), so sessions no longer start a Headroom MCP process each.
 
 Claude Desktop overrides `ANTHROPIC_BASE_URL`, so Desktop chat deliberately uses
 the MCP integration. The `/usr/local/bin/claude` wrapper routes PATH-based Claude
