@@ -1,6 +1,7 @@
  
 ## 20261130 (2026-11-30)
 - Claude Code sessions now share one Headroom MCP server (a new `svc-headroom-mcp` service on 127.0.0.1:8788, loopback only) instead of each starting its own `headroom mcp serve` (~75 MiB per session). Existing managed stdio entries are migrated; your own `headroom` entries are left untouched. Claude Desktop keeps its stdio entry
+- Fix the image build when the latest TokenSave release has no SHA256SUMS file: use its newest release that has one
  
 ## 20261128 (2026-11-28)
 - Update to latest version from aaddrick/claude-desktop-debian (changelog : https://github.com/aaddrick/claude-desktop-debian/releases)
