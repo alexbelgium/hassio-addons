@@ -13,7 +13,7 @@ shopt -s inherit_errexit 2>/dev/null || true
 [[ "${LOG_FD:-}" =~ ^[0-9]+$ ]] && (: >&"${LOG_FD}") 2> /dev/null || exec {LOG_FD}>&1
 export LOG_FD
 _log() { printf '[%(%T)T] %b%s: %s%b\n' -1 "$2" "$1" "$3" '\033[0m' >&"${LOG_FD}"; }
-bashio::log.debug() { [[ "${LOG_LEVEL:-5}" -lt 6 ]] || _log DEBUG '' "$*"; }
+bashio::log.debug() { [[ ! "${LOG_LEVEL:-}" =~ ^[6-8]$ ]] || _log DEBUG '' "$*"; }
 bashio::log.info() { _log INFO '\033[32m' "$*"; }
 bashio::log.warning() { _log WARNING '\033[33m' "$*"; }
 bashio::log.error() { _log ERROR '\033[35m' "$*"; }
