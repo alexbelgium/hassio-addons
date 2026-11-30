@@ -21,7 +21,7 @@ if bashio::config.true 'install_headroom' && bashio::config.true 'headroom_wrap_
     HEADROOM_WRAP=true
 fi
 install -m 644 -o root -g root /dev/null /run/claude-wrapper.conf
-printf 'PERMISSION_MODE=%s\nHEADROOM_WRAP=%s\n' "$PERMISSION_MODE" "$HEADROOM_WRAP" > /run/claude-wrapper.conf
+printf '%s\n%s\n' "$PERMISSION_MODE" "$HEADROOM_WRAP" > /run/claude-wrapper.conf
 
 # Managed-value semantics, matching the ANTHROPIC_BASE_URL handling in 82-claude_tools.sh:
 # auto/bypass set permissions.defaultMode to the add-on-managed value, and strict removes it

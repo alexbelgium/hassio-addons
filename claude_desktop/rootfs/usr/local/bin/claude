@@ -9,8 +9,8 @@ HEADROOM_URL="http://127.0.0.1:8787"
 PERMISSION_MODE="strict"
 HEADROOM_WRAP="false"
 if [ -r /run/claude-wrapper.conf ]; then
-    # shellcheck source=/dev/null
-    . /run/claude-wrapper.conf
+    # Read as data, never sourced: one value per line
+    { read -r PERMISSION_MODE && read -r HEADROOM_WRAP; } < /run/claude-wrapper.conf || true
 fi
 declare -a CLAUDE_PERMISSION_ARGS=()
 
