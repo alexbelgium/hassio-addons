@@ -2,6 +2,7 @@
 ## 1.0.40.0 (2026-11-16)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from immichFrame/ImmichFrame (changelog : https://github.com/immichFrame/ImmichFrame/releases)
+- Fix: the healthcheck probed the wrong port and could never report a failure
  
 ## 1.0.39.0 (2026-10-10)
 - Update to latest version from immichFrame/ImmichFrame (changelog : https://github.com/immichFrame/ImmichFrame/releases)
