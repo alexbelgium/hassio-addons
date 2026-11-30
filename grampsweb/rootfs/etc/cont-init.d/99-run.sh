@@ -59,7 +59,7 @@ REDIS_PID=$!
 ###############
 echo "Starting Gramps Web App..."
 GUNICORN_NUM_WORKERS="$(bashio::config "GUNICORN_NUM_WORKERS")"
-/docker-entrypoint.sh gunicorn -w "${GUNICORN_NUM_WORKERS:-8}" -b 0.0.0.0:5000 gramps_webapi.wsgi:app --timeout "${GUNICORN_TIMEOUT:-120}" --limit-request-line 8190 &
+/docker-entrypoint.sh gunicorn --preload -w "${GUNICORN_NUM_WORKERS:-8}" -b 0.0.0.0:5000 gramps_webapi.wsgi:app --timeout "${GUNICORN_TIMEOUT:-120}" --limit-request-line 8190 &
 APP_PID=$!
 
 ##################
