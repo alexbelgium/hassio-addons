@@ -71,7 +71,7 @@ This addon has no web interface - it provides API endpoints for other applicatio
 ### Options
 
 No configuration options are available through the addon interface. Elasticsearch is pre-configured for single-node operation with:
-- Memory allocation: 1GB heap (ES_JAVA_OPTS)
+- Memory allocation: 1GB heap (ES_JAVA_OPTS, see [Reducing memory use](#reducing-memory-use))
 - Discovery type: single-node
 - Memory lock: enabled
 - Tini subreaper: enabled
@@ -92,6 +92,18 @@ Connect other applications to Elasticsearch using:
 Use the add-on `env_vars` option to pass extra environment variables (uppercase or lowercase names). See https://github.com/alexbelgium/hassio-addons/wiki/Add-Environment-variables-to-your-Addon-2 for details.
 
 Elasticsearch settings can be set through variables named `ES_SETTING_<SETTING_WITH_UNDERSCORES>`; for example `ES_SETTING_XPACK_SECURITY_ENABLED` maps to `xpack.security.enabled`.
+
+### Reducing memory use
+
+Elasticsearch reserves its whole heap (1 GB by default) at startup. On a small host with a light workload, halve it through `env_vars`:
+
+```yaml
+env_vars:
+  - name: ES_JAVA_OPTS
+    value: "-Xms512M -Xmx512M"
+```
+
+Keep both values equal. A smaller heap can make large queries or heavy indexing fail with `circuit_breaking_exception` or out-of-memory errors; remove the entry to go back to 1 GB. Do not set it to an empty value: Elasticsearch would then size its heap from the host memory, usually to a larger value.
 
 ### Security
 
