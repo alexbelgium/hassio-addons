@@ -1,13 +1,13 @@
-#!/usr/bin/env bashio
+#!/usr/bin/env bash
 # shellcheck shell=bash
-set -e
+set -euo pipefail
 
 (
-bashio::log.info "Running update according to defined schedule"
+echo "[INFO] Running update according to defined schedule"
 chown -R www-data:www-data /var/www/html/storage
 
-if bashio::config.true 'silent'; then
-    bashio::log.warning "Silent mode activated. Only errors will be shown. Please disable in addon options if you need to debug"
+if [ "$(jq -r '.silent // false' /data/options.json)" = "true" ]; then
+    echo "[WARNING] Silent mode activated. Only errors will be shown. Please disable in addon options if you need to debug"
     su -l www-data -s /bin/bash -c "/usr/local/bin/php /var/www/html/artisan firefly:cron" >/dev/null
 else
     su -l www-data -s /bin/bash -c "/usr/local/bin/php /var/www/html/artisan firefly:cron"

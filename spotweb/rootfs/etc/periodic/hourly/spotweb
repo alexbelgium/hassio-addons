@@ -1,10 +1,10 @@
-#!/usr/bin/with-contenv bashio
+#!/usr/bin/with-contenv bash
 # shellcheck shell=bash
-set -e
+set -euo pipefail
 # ==============================================================================
 # Runs the hourly task to update spots
 # ==============================================================================
 
-bashio::log.info "Running hourly cron job" &>/proc/1/fd/1
+echo "[INFO] Running hourly cron job" &>/proc/1/fd/1
 
 s6-setuidgid nginx php /app/retrieve.php &>/proc/1/fd/1

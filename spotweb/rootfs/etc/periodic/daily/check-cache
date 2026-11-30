@@ -1,10 +1,10 @@
-#!/usr/bin/with-contenv bashio
+#!/usr/bin/with-contenv bash
 # shellcheck shell=bash
-set -e
+set -euo pipefail
 # ==============================================================================
 # Runs the daily task to check the spotweb cache
 # ==============================================================================
 
-bashio::log.info "Running daily spotweb cache check" &>/proc/1/fd/1
+echo "[INFO] Running daily spotweb cache check" &>/proc/1/fd/1
 
 s6-setuidgid nginx php /app/bin/check-cache.php &>/proc/1/fd/1

@@ -1,5 +1,6 @@
  
 ## 20261128 (2026-11-28)
+- Scheduled tasks no longer load bashio at every run (#3304)
 - Update to latest version from aaddrick/claude-desktop-debian (changelog : https://github.com/aaddrick/claude-desktop-debian/releases)
 - Upstream tag : v3.3.21+claude6.28899.6
  
