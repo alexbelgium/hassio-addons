@@ -103,7 +103,7 @@ env_vars:
     value: "-Xms512M -Xmx512M"
 ```
 
-Keep both values equal. A smaller heap can make large queries or heavy indexing fail with `circuit_breaking_exception` or out-of-memory errors; remove the entry to go back to 1 GB. Do not set it to an empty value: Elasticsearch would then size its heap from the host memory, usually to a larger value.
+Keep both values equal. A smaller heap can make large queries or heavy indexing fail with `circuit_breaking_exception` or out-of-memory errors; remove the entry to go back to 1 GB. Do not set it to an empty value: Elasticsearch would then size its heap automatically from the memory available to the container.
 
 ### Security
 
