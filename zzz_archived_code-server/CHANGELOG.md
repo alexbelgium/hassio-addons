@@ -2,7 +2,6 @@
 ## 4.146.0 (2026-11-21)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from linuxserver/docker-code-server (changelog : https://github.com/linuxserver/docker-code-server/releases)
-- Fix: the healthcheck could never report a failure, because `&>` is not a redirection in the `dash` shell that runs it
  
 ## 4.145.2 (2026-11-08)
 - Update to latest version from linuxserver/docker-code-server (changelog : https://github.com/linuxserver/docker-code-server/releases)

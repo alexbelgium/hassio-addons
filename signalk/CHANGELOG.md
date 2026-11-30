@@ -2,7 +2,6 @@
 ## 2.38.0 (2026-11-28)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from SignalK/signalk-server (changelog : https://github.com/SignalK/signalk-server/releases)
-- Fix: the healthcheck probed the wrong port and could never report a failure
  
 ## 2.37.0 (2026-11-08)
 - Update to latest version from SignalK/signalk-server (changelog : https://github.com/SignalK/signalk-server/releases)
