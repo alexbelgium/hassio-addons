@@ -172,7 +172,8 @@ ARG BUILD_DATE=unknown
 # supported architectures. The release tag is the redirect target of /releases/latest (no
 # GitHub API, so no token is needed in CI), resolved once per tool and reused for the binary
 # and its checksum file; every download is verified with sha256sum and the build fails on a
-# mismatch or a missing checksum line. rtk ships static musl builds; the tokensave prebuilt
+# mismatch or a missing checksum line. TokenSave sometimes publishes a release without
+# SHA256SUMS (v7.18.0), so its newest release that has one is used instead of "latest". rtk ships static musl builds; the tokensave prebuilt
 # needs GLIBC 2.34, which this base image exceeds. Placed after BUILD_DATE so each CI build
 # re-resolves "latest" instead of reusing a cached layer.
 # hadolint ignore=DL3003,DL3059,DL4006
@@ -206,10 +207,14 @@ RUN set -eux; \
     verify checksums.txt "${asset}"; \
     mkdir "${tmp}/rtk"; tar -xzf "${tmp}/${asset}" -C "${tmp}/rtk"; \
     install -m 0755 "$(find "${tmp}/rtk" -type f -name rtk | head -n 1)" "/usr/local/bin/rtk"; \
-    tokensave_tag="$(latest_tag aovestdipaperino/tokensave)"; \
-    base="https://github.com/aovestdipaperino/tokensave/releases/download/${tokensave_tag}"; \
+    tokensave_tag=""; \
+    for tag in $(curl -fsSL --retry 3 --retry-delay 2 https://github.com/aovestdipaperino/tokensave/releases.atom | grep -oE 'releases/tag/v[0-9.]+"' | sed -E 's#.*/(v[0-9.]+)"#\1#'); do \
+        base="https://github.com/aovestdipaperino/tokensave/releases/download/${tag}"; \
+        if fetch "${base}/SHA256SUMS"; then tokensave_tag="${tag}"; break; fi; \
+    done; \
+    test -n "${tokensave_tag}"; \
     asset="tokensave-${tokensave_tag}-${tokensave_arch}-linux.tar.gz"; \
-    fetch "${base}/${asset}"; fetch "${base}/SHA256SUMS"; \
+    fetch "${base}/${asset}"; \
     verify SHA256SUMS "${asset}"; \
     mkdir "${tmp}/tokensave"; tar -xzf "${tmp}/${asset}" -C "${tmp}/tokensave"; \
     install -m 0755 "$(find "${tmp}/tokensave" -type f -name tokensave | head -n 1)" "/usr/local/bin/tokensave"; \

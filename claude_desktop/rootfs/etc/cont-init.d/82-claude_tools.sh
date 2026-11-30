@@ -472,13 +472,18 @@ if os.environ["HA_MCP_ENABLED"] == "true":
 # but the shape `claude_desktop_config.json` accepts for a remote entry — and whether it
 # persists a static bearer header — could not be confirmed, and a wrong guess would silently
 # break Home Assistant access in Desktop. Revisit once that schema is verified upstream.
-HA_MCP_CODE_ENTRY = None
+HTTP_CODE_ENTRIES = {}
 if os.environ["HA_MCP_ENABLED"] == "true":
-    HA_MCP_CODE_ENTRY = {
+    HTTP_CODE_ENTRIES["homeassistant"] = {
         "type": "http",
         "url": os.environ["HA_MCP_URL"],
         "headers": {"Authorization": "Bearer " + os.environ["HA_MCP_TOKEN"]},
     }
+# Headroom is the same story: one `headroom mcp serve` per Claude Code session cost ~75 MiB each,
+# so Claude Code gets the single shared instance run by the svc-headroom-mcp service (loopback
+# only). Desktop keeps stdio.
+if os.environ["HEADROOM_ENABLED"] == "true":
+    HTTP_CODE_ENTRIES["headroom"] = {"type": "http", "url": "http://127.0.0.1:8788/mcp"}
 
 # An entry is add-on-managed when its command is one of our binaries living outside the
 # persistent home. Matching on the basename (rather than the exact path recorded at write
@@ -487,7 +492,7 @@ if os.environ["HA_MCP_ENABLED"] == "true":
 HOME_PREFIX = os.path.expanduser("~") + os.sep
 
 
-# Ownership record for the HTTP Home Assistant entry.
+# Ownership record for the HTTP entries (Home Assistant, Headroom).
 #
 # The stdio entries can be recognised on sight, because their `command` points at a binary this
 # image installs outside $HOME. An HTTP entry has no such tell: it is just a URL plus a bearer
@@ -496,8 +501,8 @@ HOME_PREFIX = os.path.expanduser("~") + os.sep
 # from shape or URL would let this script delete or overwrite that entry, including their token.
 #
 # So ownership is recorded rather than guessed: the URL of an entry this script actually wrote is
-# remembered here, and only an entry matching that record is ever modified or removed. Anything
-# this script did not write is untouchable, whatever it looks like. The file holds no secrets —
+# remembered here (per server), and only an entry matching that record is ever modified or
+# removed. Anything this script did not write is untouchable, whatever it looks like. The file holds no secrets —
 # just the endpoint — but is written 0600 to match the configs it describes.
 STATE_PATH = Path(os.path.expanduser("~")) / ".config" / "claude_desktop_addon" / "managed-mcp.json"
 
@@ -520,13 +525,14 @@ def save_state(state):
         pass
 
 
-def is_managed_http_ha(entry, owned_url):
+def is_managed_http(name, entry, owned_url):
     """True only for an HTTP entry this script previously wrote."""
+    if not (bool(owned_url) and entry.get("url") == owned_url and entry.get("type") == "http"):
+        return False
+    if name == "headroom":
+        return set(entry) == {"type", "url"}
     return (
-        bool(owned_url)
-        and entry.get("url") == owned_url
-        and set(entry) == {"type", "url", "headers"}
-        and entry.get("type") == "http"
+        set(entry) == {"type", "url", "headers"}
         and isinstance(entry.get("headers"), dict)
         and set(entry["headers"]) == {"Authorization"}
     )
@@ -537,11 +543,11 @@ def is_managed(name, entry, owned_url):
         return False
     command = entry.get("command")
     if not isinstance(command, str) or command.startswith(HOME_PREFIX):
-        # A commandless entry is ours only when it is an HTTP Home Assistant registration this
-        # script recorded writing. Anything else — including a user's own remote server that
-        # reuses the name, even on the same URL — is left alone.
-        if command is None and name == "homeassistant":
-            return is_managed_http_ha(entry, owned_url)
+        # A commandless entry is ours only when it is an HTTP registration this script recorded
+        # writing. Anything else — including a user's own remote server that reuses the name,
+        # even on the same URL — is left alone.
+        if command is None and name in ("homeassistant", "headroom"):
+            return is_managed_http(name, entry, owned_url)
         return False
     return os.path.basename(command) in MANAGED_BASENAMES[name]
 
@@ -557,7 +563,6 @@ state_changed = False
 for config_var, stdio_type in (("CLAUDE_DESKTOP_CONFIG", False), ("CLAUDE_CODE_CONFIG", True)):
     path = Path(os.environ[config_var])
     selected = SELECTED[config_var]
-    owned_url = state.get(str(path), {}).get("homeassistant_http_url", "")
     try:
         data = json.loads(path.read_text()) if path.exists() else {}
         if not isinstance(data, dict):
@@ -572,10 +577,12 @@ for config_var, stdio_type in (("CLAUDE_DESKTOP_CONFIG", False), ("CLAUDE_CODE_C
     changed = False
     for name in MANAGED_BASENAMES:
         existing = servers.get(name)
+        state_key = name + "_http_url"
+        owned_url = state.get(str(path), {}).get(state_key, "")
         if name in desired and name in selected:
-            if stdio_type and name == "homeassistant" and HA_MCP_CODE_ENTRY is not None:
-                # Claude Code talks to Home Assistant over HTTP directly; no bridge process.
-                entry = dict(HA_MCP_CODE_ENTRY)
+            if stdio_type and name in HTTP_CODE_ENTRIES:
+                # Claude Code talks HTTP directly; no per-session stdio process.
+                entry = dict(HTTP_CODE_ENTRIES[name])
             else:
                 entry = dict(desired[name])
                 if stdio_type:
@@ -586,25 +593,20 @@ for config_var, stdio_type in (("CLAUDE_DESKTOP_CONFIG", False), ("CLAUDE_CODE_C
                         # it — most Codex runs take longer. 10 min matches a long review.
                         entry["timeout"] = 600000
             # An entry we did not write is never overwritten, so a user's own HTTP
-            # `homeassistant` survives even when it sits on the configured URL.
+            # `homeassistant` or `headroom` survives even when it sits on the configured URL.
             claimable = existing is None or is_managed(name, existing, owned_url)
             if claimable:
                 if existing != entry:
                     servers[name] = entry
                     changed = True
-                if name == "homeassistant" and entry.get("type") == "http":
-                    if owned_url != entry["url"]:
-                        state.setdefault(str(path), {})["homeassistant_http_url"] = entry["url"]
-                        owned_url = entry["url"]
-                        state_changed = True
+                if entry.get("type") == "http" and owned_url != entry["url"]:
+                    state.setdefault(str(path), {})[state_key] = entry["url"]
+                    state_changed = True
         elif existing is not None and is_managed(name, existing, owned_url):
             # Covers both "feature disabled" and "deselected for this client".
             del servers[name]
             changed = True
-            if name == "homeassistant" and state.get(str(path), {}).pop(
-                "homeassistant_http_url", None
-            ):
-                owned_url = ""
+            if state.get(str(path), {}).pop(state_key, None):
                 state_changed = True
     if changed:
         if servers:
