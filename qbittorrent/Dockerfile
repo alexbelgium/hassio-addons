@@ -190,7 +190,7 @@ RUN \
 ENV HEALTH_PORT="" \
     HEALTH_URL=""
 HEALTHCHECK \
-    --interval=30s \
+    --interval=5s \
     --retries=5 \
     --start-period=30s \
     --timeout=25s \

@@ -1,6 +1,5 @@
 ## v5.5.2.1 (2026-11-17)
 
-- Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Startup log masks options whose name contains pass, token, secret or key, and env_vars; with auto_restart, /env.sh (which holds the environment including OPENVPN_PASSWORD) is now readable by root only (600 instead of 755)
 
 - Local disks: `localdisks` can now mount a single folder of a disk with `disk/folder` (e.g. `sda1/public` or `NAS/public`, mounted at `/mnt/<disk>/<folder>`). Existing values are unchanged.
