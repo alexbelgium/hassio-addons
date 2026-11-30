@@ -1,10 +1,8 @@
-#!/usr/bin/env bash
+#!/usr/bin/env bashio
 # shellcheck shell=bash
-set -euo pipefail
+set -e
 
-echo "[FATAL] Tunnel down, addon restarting in 15 seconds"
+bashio::log.fatal 'Tunnel down, addon restarting in 15 seconds'
 sleep 15
 touch /data/addonrestarted
-# The token is passed on stdin so that it does not show in the process list
-curl -fsS -X POST -H @- -H "Content-Type: application/json" -d '{}' -o /dev/null \
-    "${SUPERVISOR_API:-http://supervisor}/addons/self/restart" <<< "Authorization: Bearer ${SUPERVISOR_TOKEN:-}"
+bashio::app.restart
