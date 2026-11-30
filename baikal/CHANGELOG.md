@@ -2,6 +2,7 @@
 ## 0.13.0.1 (24-10-2026)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Fix DAV clients failing with "Too many redirects" after the update to 0.13.0 (#3148) : the add-on now runs the Baikal database upgrade itself at startup, instead of waiting for it to be confirmed in the web admin. As upstream recommends for 0.13.0, keep a backup of the add-on before updating
+- Fix: the healthcheck could never report a failure, because `&>` is not a redirection in the `dash` shell that runs it
 
 ## 0.13.0 (2026-10-24)
 - Update to latest version from sabre-io/Baikal (changelog : https://github.com/sabre-io/Baikal/releases)

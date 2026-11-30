@@ -1,6 +1,7 @@
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Local disks: `localdisks` can now mount a single folder of a disk with `disk/folder` (e.g. `sda1/public` or `NAS/public`, mounted at `/mnt/<disk>/<folder>`). Existing values are unchanged.
 - Migrate legacy add-on configuration map names to current app configuration terminology.
+- Fix: the healthcheck could never report a failure, because `&>` is not a redirection in the `dash` shell that runs it
 
 ## 2.2.6.1 (2026-08-05)
 - Fix custom modules failing to install from the webtrees UI (e.g. with the Custom Module Manager plugin) : /config/modules_v4 was left owned by the base image's original www-data uid (33) while the app runs as PUID:PGID, so it was not writable (https://github.com/alexbelgium/hassio-addons/issues/2940)

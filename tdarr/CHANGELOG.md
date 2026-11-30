@@ -2,6 +2,7 @@
 ## 3.10.00 (2026-11-28)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from haveagitgat/tdarr
+- Fix: the healthcheck could never report a failure, because `&>` is not a redirection in the `dash` shell that runs it
  
 ## 3.08.00 (2026-11-14)
 - Update to latest version from haveagitgat/tdarr
