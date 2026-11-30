@@ -1,6 +1,7 @@
  
 ## 2.38.0 (2026-11-28)
 - Update to latest version from SignalK/signalk-server (changelog : https://github.com/SignalK/signalk-server/releases)
+- Fix: the healthcheck probed the wrong port and could never report a failure
  
 ## 2.37.0 (2026-11-08)
 - Update to latest version from SignalK/signalk-server (changelog : https://github.com/SignalK/signalk-server/releases)
