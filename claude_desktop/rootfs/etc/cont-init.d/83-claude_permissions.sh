@@ -14,6 +14,15 @@ case "$PERMISSION_MODE" in
         ;;
 esac
 
+# Options for /usr/local/bin/claude, so that it does not load bashio at every launch. Root-owned,
+# unlike /data/options.json: a session running as abc must not be able to change its own mode.
+HEADROOM_WRAP=false
+if bashio::config.true 'install_headroom' && bashio::config.true 'headroom_wrap_claude_code'; then
+    HEADROOM_WRAP=true
+fi
+install -m 644 -o root -g root /dev/null /run/claude-wrapper.conf
+printf '%s\n%s\n' "$PERMISSION_MODE" "$HEADROOM_WRAP" > /run/claude-wrapper.conf
+
 # Managed-value semantics, matching the ANTHROPIC_BASE_URL handling in 82-claude_tools.sh:
 # auto/bypass set permissions.defaultMode to the add-on-managed value, and strict removes it
 # only while it still holds one of those managed values — a defaultMode the user set by hand

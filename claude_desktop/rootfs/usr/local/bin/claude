@@ -1,11 +1,17 @@
-#!/usr/bin/with-contenv bashio
+#!/usr/bin/with-contenv bash
 # shellcheck shell=bash
-set -o pipefail
+set -euo pipefail
 
 REAL_CLAUDE="/usr/bin/claude"
 HEADROOM_BIN="$(command -v headroom || true)"
 HEADROOM_URL="http://127.0.0.1:8787"
-PERMISSION_MODE="$(bashio::config 'permission_mode')"
+# Set from the add-on options by 83-claude_permissions.sh; without it, strict mode and no Headroom
+PERMISSION_MODE="strict"
+HEADROOM_WRAP="false"
+if [ -r /run/claude-wrapper.conf ]; then
+    # Read as data, never sourced: one value per line
+    { read -r PERMISSION_MODE && read -r HEADROOM_WRAP; } < /run/claude-wrapper.conf || true
+fi
 declare -a CLAUDE_PERMISSION_ARGS=()
 
 case "$PERMISSION_MODE" in
@@ -38,7 +44,7 @@ if [ "$PERMISSION_MODE" = "bypass" ] && [ "$(id -u)" -eq 0 ]; then
     exit 1
 fi
 
-if bashio::config.true 'install_headroom' && bashio::config.true 'headroom_wrap_claude_code'; then
+if [ "$HEADROOM_WRAP" = "true" ]; then
     if [ -x "$HEADROOM_BIN" ] && curl -fsS --max-time 2 "${HEADROOM_URL}/health" > /dev/null 2>&1; then
         # Put /usr/bin before /usr/local/bin while Headroom resolves its upstream `claude`
         # executable; otherwise it would resolve this wrapper recursively.
