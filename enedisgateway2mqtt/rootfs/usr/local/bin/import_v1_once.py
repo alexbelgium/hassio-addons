@@ -19,7 +19,7 @@ def v1_source(config):
         with config.open() as stream:
             storage_uri = (yaml.safe_load(stream) or {}).get("storage_uri")
         if storage_uri:
-            return storage_uri
+            return storage_uri.removeprefix("sqlite:///")  # SQLite URL to path
     cache = config.with_name("cache.db")
     return str(cache) if cache.is_file() else None
 
