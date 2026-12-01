@@ -29,49 +29,34 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ## About
 
-MyElectricalData allows an automated access to your Enedis data. See its github for all informations : https://github.com/m4dm4rtig4n/myelectricaldata
+MyElectricalData V2 synchronizes your Enedis Linky data and can export it to Home Assistant, MQTT, and VictoriaMetrics. [MyElectricalData V2 source](https://github.com/MyElectricalData/myelectricaldata_new)
 
 ## Configuration
 
-Use the add-on `env_vars` option to pass extra environment variables (uppercase or lowercase names). See https://github.com/alexbelgium/hassio-addons/wiki/Add-Environment-variables-to-your-Addon-2 for details.
+Create an account on the V2 portal, grant Enedis consent for each meter you want to synchronize, and copy your V2 client credentials to the add-on options. [MyElectricalData V2 portal](https://www.v2.myelectricaldata.fr)
 
-Webui can be found at <http://homeassistant:5000> or through Ingress.
-Initial setup requires starting the addon once to initialize configuration templates.
+| Option | Default | Description |
+|--------|---------|-------------|
+| `MED_CLIENT_ID` | Empty | V2 client ID from the portal |
+| `MED_CLIENT_SECRET` | Empty | V2 client secret from the portal |
+| `CONFIG_LOCATION` | `/config/myelectricaldata/config.yaml` | Location of the V1 configuration used to locate the history database for import |
+| `TZ` | `Europe/Paris` | Add-on timezone |
+| `env_vars` | `[]` | Extra environment variables, supplied as name and value pairs |
 
-### Setup Steps
+Use the add-on's **Open Web UI** button or sidebar panel to access the client through Home Assistant Ingress. The direct UI at `http://homeassistant:5000` has no login. Leave the host port disabled if you only need Ingress.
 
-1. Start the addon to initialize configuration files
-2. Configure your Enedis credentials in the config.yaml file
-3. Set up MQTT connection details
-4. Access the web interface to monitor data retrieval
+Configure exporters in the V2 UI. For the Home Assistant Mosquitto add-on, the MQTT broker is `core-mosquitto` on port `1883`. Enter your broker credentials in the MQTT exporter. For the Home Assistant exporter, use your Home Assistant URL and a long-lived access token created in your Home Assistant user profile.
 
-### Options
+## Migrating from V1
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `CONFIG_LOCATION` | str | `/config/myelectricaldata/config.yaml` | Path to configuration file |
-| `TZ` | str | `Europe/Paris` | Timezone (e.g., `Europe/London`) |
-| `mqtt_autodiscover` | bool | `true` | Enable MQTT autodiscovery |
-| `verbose` | bool | `true` | Enable verbose logging |
+1. **Back up before updating.** Create a Home Assistant backup that includes this add-on and keep a copy of the V1 `config.yaml` and `cache.db`. If V1 uses PostgreSQL, back up that database too.
+2. **Create your V2 account and renew consent.** The V1 API has been retired. Create a new account and grant Enedis consent again for each Linky meter. Get your V2 client ID and secret from the portal. [MyElectricalData V2 portal](https://www.v2.myelectricaldata.fr)
+3. **Update the add-on in place.** Set `MED_CLIENT_ID` and `MED_CLIENT_SECRET` in the add-on options. If you had a custom V1 `CONFIG_LOCATION`, keep it pointed at the old `config.yaml`. V2 uses that file only to find the V1 database. It reads a configured `storage_uri` or looks for `cache.db` beside the file. The `mqtt_autodiscover` and `verbose` options have been removed.
+4. **Start the add-on and check the Dashboard.** The history import runs automatically after the first V2 meter synchronization. Check the add-on log for the import report. If any V1 meters were missing from V2, synchronize them and restart the add-on to retry. The import leaves V1 files untouched and covers meter history. Tempo, EcoWatt, and configuration are excluded.
+5. **Set up exporters again in the V2 UI.** Linky and Tempo entity IDs are retained. Update references to EcoWatt `J0` to use `j0` and remove references to the retired `_last5day` and `_history` entities. Update MQTT subscribers for the V2 topics. VictoriaMetrics replaces InfluxDB.
+6. **Check the Energy settings before the first export.** Home Assistant Energy statistic IDs have changed. The V2 **Complet (réinitialise)** export deletes V1 statistics under the same prefix. To keep them, set a different `statistic_id_prefix` in the Home Assistant exporter before the first export. Select the V2 statistics in your Energy dashboard as needed. The V2 Energy panel covers the load curve period only.
 
-### Example Configuration
-
-```yaml
-CONFIG_LOCATION: "/config/myelectricaldata/config.yaml"
-TZ: "Europe/London"
-mqtt_autodiscover: true
-verbose: false
-```
-
-### Configuration File
-
-The main configuration is done via `/config/myelectricaldata/config.yaml`. This file contains:
-- Enedis API credentials
-- MQTT broker settings
-- Data retrieval intervals
-- Device configurations
-
-For complete configuration options, see: https://github.com/m4dm4rtig4n/myelectricaldata/wiki/03.-Configuration
+The V2 database is stored at `/data/myelectricaldata.db` and included in add-on backups. To roll back, restore the add-on backup. The restored V1 client can display existing data but can no longer fetch new data.
 
 ## Installation
 

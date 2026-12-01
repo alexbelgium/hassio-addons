@@ -1,0 +1,8 @@
+#!/usr/bin/env bashio
+# shellcheck shell=bash
+set -e
+
+SECRET_KEY=$(cat /data/secret_key)
+export SECRET_KEY
+export DATABASE_URL=sqlite+aiosqlite:////data/myelectricaldata.db
+exec /entrypoint.sh

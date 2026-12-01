@@ -1,80 +1,19 @@
 arch:
   - aarch64
   - amd64
-description: Use Enedis Gateway API to send data in your MQTT Broker (latest channel)
-devices:
-  - /dev/dri
-  - /dev/dri/card0
-  - /dev/dri/card1
-  - /dev/dri/renderD128
-  - /dev/vchiq
-  - /dev/video10
-  - /dev/video11
-  - /dev/video12
-  - /dev/video13
-  - /dev/video14
-  - /dev/video15
-  - /dev/video16
-  - /dev/ttyUSB0
-  - /dev/sda
-  - /dev/sdb
-  - /dev/sdc
-  - /dev/sdd
-  - /dev/sde
-  - /dev/sdf
-  - /dev/sdg
-  - /dev/nvme
-  - /dev/nvme0
-  - /dev/nvme0n1
-  - /dev/nvme0n1p1
-  - /dev/nvme0n1p2
-  - /dev/nvme0n1p3
-  - /dev/nvme1n1
-  - /dev/nvme1n1p1
-  - /dev/nvme1n1p2
-  - /dev/nvme1n1p3
-  - /dev/nvme2n1
-  - /dev/nvme2n1p1
-  - /dev/nvme2n1p2
-  - /dev/nvme2n3p3
-  - /dev/mmcblk
-  - /dev/fuse
-  - /dev/sda1
-  - /dev/sdb1
-  - /dev/sdc1
-  - /dev/sdd1
-  - /dev/sde1
-  - /dev/sdf1
-  - /dev/sdg1
-  - /dev/sda2
-  - /dev/sdb2
-  - /dev/sdc2
-  - /dev/sdd2
-  - /dev/sde2
-  - /dev/sdf2
-  - /dev/sdg2
-  - /dev/sda3
-  - /dev/sdb3
-  - /dev/sda4
-  - /dev/sdb4
-  - /dev/sda5
-  - /dev/sda6
-  - /dev/sda7
-  - /dev/sda8
-  - /dev/nvme0
-  - /dev/nvme1
-  - /dev/nvme2
+description: MyElectricalData V2 client for Enedis Linky data and Home Assistant exports
 image: ghcr.io/alexbelgium/myelectricaldata-{arch}
 ingress: true
+init: false
 map:
   - config:rw
 name: MyElectricalData
 options:
   env_vars: []
   CONFIG_LOCATION: /config/myelectricaldata/config.yaml
+  MED_CLIENT_ID: ""
+  MED_CLIENT_SECRET: ""
   TZ: Europe/Paris
-  mqtt_autodiscover: true
-  verbose: true
 panel_admin: false
 panel_icon: mdi:lightning-bolt-outline
 ports:
@@ -86,12 +25,9 @@ schema:
     - name: match(^[A-Za-z0-9_]+$)
       value: str?
   CONFIG_LOCATION: str
+  MED_CLIENT_ID: str?
+  MED_CLIENT_SECRET: password?
   TZ: str?
-  mqtt_autodiscover: bool
-  verbose: bool
-services:
-  - mqtt:want
 slug: enedisgateway2mqtt
-udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "0.13.4.1"
+version: "2.16.0"

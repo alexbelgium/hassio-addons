@@ -1,3 +1,13 @@
+## 2.16.0 (2026-12-01)
+
+- **BREAKING** The V1 API has been retired ([issue #3317](https://github.com/alexbelgium/hassio-addons/issues/3317)). Create a new V2 account, grant Enedis consent, and enter `MED_CLIENT_ID` and `MED_CLIENT_SECRET` in the add-on options. [MyElectricalData V2](https://www.v2.myelectricaldata.fr)
+- **BREAKING** V2 ignores `config.yaml` for runtime configuration. The `mqtt_autodiscover` and `verbose` options are removed. Set up exporters again in the V2 UI.
+- **BREAKING** Linky and Tempo entity IDs are retained. EcoWatt uses `j0` in place of `J0`, and the `_last5day` and `_history` entities are gone. MQTT topics have changed, and VictoriaMetrics replaces InfluxDB.
+- **BREAKING** Home Assistant Energy statistic IDs have changed. The V2 **Complet (réinitialise)** export deletes V1 statistics under the same prefix. To keep them, change `statistic_id_prefix` before the first V2 export. The V2 Energy panel covers the load curve period only.
+- Meter history imports automatically after the first V2 meter synchronization. Tempo, EcoWatt, and configuration are excluded from the import. The V1 `cache.db` and `config.yaml` stay in place and are opened read-only for import.
+- Back up the add-on and its V1 files before updating. To roll back, restore the add-on backup. The restored V1 client can no longer fetch data. The V2 database lives in `/data` and is included in add-on backups.
+- The direct web UI on port 5000 has no login.
+
 ## 0.13.4.1 (2026-11-17)
 
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
