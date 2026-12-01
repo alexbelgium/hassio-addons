@@ -66,7 +66,7 @@ RUN conf=/etc/nginx/conf.d/default.conf && \
     grep -q "$listen" "$conf" && \
     sed -i \
         -e "/$listen/a\    sub_filter '<head>' '<head><base href=\"/\">';" \
-        -e "s/$listen/    listen 5000;\n    access_log off;/" "$conf"
+        -e "s/$listen/    listen 8100;\n    access_log off;/" "$conf"
 
 ################
 # 4 Entrypoint #
@@ -121,5 +121,5 @@ HEALTHCHECK \
     --retries=5 \
     --start-period=60s \
     --timeout=10s \
-    CMD curl -fsS http://127.0.0.1:5000/ >/dev/null && \
+    CMD curl -fsS http://127.0.0.1:8100/ >/dev/null && \
         curl -fsS http://127.0.0.1:8000/ping >/dev/null

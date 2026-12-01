@@ -6,8 +6,8 @@
 - **BREAKING** Home Assistant Energy statistic IDs have changed. The V2 **Complet (réinitialise)** export deletes all statistics under its prefix, V1 ones included. To keep them, change `statistic_id_prefix` before the first V2 export. With load curve data, the Energy dashboard covers the load curve period only.
 - Meter history imports automatically after the first V2 synchronization. V2 itself can only fetch 3 years of daily data and 2 years of load curves again. Tempo, EcoWatt, and configuration are excluded from the import. The V1 `cache.db` and `config.yaml` are never changed: the import reads a temporary copy.
 - Make a full Home Assistant backup before updating. To roll back, restore the add-on backup. The restored V1 client can no longer fetch data. The V2 database lives in `/data` and is included in add-on backups.
-- Consumption and production synchronization stop at the first Enedis 429 or gateway 502/503/504 error and retry at the next run, instead of sending over 100 requests in a row (patch adapted from [Marlboro62](https://github.com/Marlboro62/hassio-addons), [upstream issue #229](https://github.com/MyElectricalData/myelectricaldata_new/issues/229)).
-- **BREAKING** Port 5000 is disabled by default: V2 has no login and anyone reaching it can read the saved Home Assistant token and MQTT password. Use the sidebar panel, or set the port in the add-on network settings.
+- Each daily or load curve synchronization of consumption and production stops at the first reported Enedis 429 or gateway 502/503/504 error and retries at a later run, instead of sending over 100 requests in a row (patch adapted from [Marlboro62](https://github.com/Marlboro62/hassio-addons), [upstream issue #229](https://github.com/MyElectricalData/myelectricaldata_new/issues/229)).
+- **BREAKING** V2 has no login, and anyone who can open it can read the saved Home Assistant token and MQTT password. The sidebar panel is therefore limited to administrators, and the direct port moves from 5000 to 8100 and is disabled by default, so port mappings saved with V1 no longer apply.
 
 ## 0.13.4.1 (2026-11-17)
 
