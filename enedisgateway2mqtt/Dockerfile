@@ -30,7 +30,9 @@ RUN npm ci && npm run build -- --base=./
 
 FROM ghcr.io/myelectricaldata/myelectricaldata_new/client:${BUILD_UPSTREAM}
 
-ENV VITE_API_BASE_URL=./api
+# The upstream default database is outside /data and would be lost with the container
+ENV VITE_API_BASE_URL=./api \
+    DATABASE_URL=sqlite+aiosqlite:////data/myelectricaldata.db
 
 RUN rm -rf /usr/share/nginx/html
 COPY --from=web /src/apps/web/dist/ /usr/share/nginx/html/
@@ -59,7 +61,7 @@ RUN conf=/etc/nginx/conf.d/default.conf && \
     grep -q "$listen" "$conf" && \
     sed -i \
         -e "/$listen/a\    sub_filter '<head>' '<head><base href=\"/\">';" \
-        -e "s/$listen/    listen 5000;/" "$conf"
+        -e "s/$listen/    listen 5000;\n    access_log off;/" "$conf"
 
 ################
 # 4 Entrypoint #
@@ -114,5 +116,5 @@ HEALTHCHECK \
     --retries=5 \
     --start-period=60s \
     --timeout=10s \
-    CMD curl -A "HealthCheck: Docker/1.0" -fsS http://127.0.0.1:5000/ >/dev/null && \
-        curl -A "HealthCheck: Docker/1.0" -fsS http://127.0.0.1:8000/ping >/dev/null
+    CMD curl -fsS http://127.0.0.1:5000/ >/dev/null && \
+        curl -fsS http://127.0.0.1:8000/ping >/dev/null

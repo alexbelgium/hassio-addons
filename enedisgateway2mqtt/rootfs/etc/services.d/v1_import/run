@@ -2,8 +2,4 @@
 # shellcheck shell=bash
 set -e
 
-SECRET_KEY=$(cat /data/secret_key)
-export SECRET_KEY
-# An env_vars override must reach the client and the importer alike
-export DATABASE_URL="${DATABASE_URL:-sqlite+aiosqlite:////data/myelectricaldata.db}"
 exec python /usr/local/bin/import_v1_once.py "$(bashio::config 'CONFIG_LOCATION')"

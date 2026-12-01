@@ -4,7 +4,7 @@
 - **BREAKING** V2 ignores `config.yaml` for runtime configuration. The `mqtt_autodiscover` and `verbose` options are removed. Set up exporters again in the V2 UI.
 - **BREAKING** Linky and Tempo entity IDs are retained. EcoWatt uses `j0` in place of `J0`, and the `_last5day` and `_history` entities are gone. MQTT topics have changed, and VictoriaMetrics replaces InfluxDB.
 - **BREAKING** Home Assistant Energy statistic IDs have changed. The V2 **Complet (réinitialise)** export deletes all statistics under its prefix, V1 ones included. To keep them, change `statistic_id_prefix` before the first V2 export. With load curve data, the Energy dashboard covers the load curve period only.
-- Meter history imports automatically once V2 lists your meters. V2 itself can only fetch 3 years of daily data and 2 years of load curves again. Tempo, EcoWatt, and configuration are excluded from the import. The V1 `cache.db` and `config.yaml` stay in place and are opened read-only for import.
+- Meter history imports automatically after the first V2 synchronization. V2 itself can only fetch 3 years of daily data and 2 years of load curves again. Tempo, EcoWatt, and configuration are excluded from the import. The V1 `cache.db` and `config.yaml` stay in place and are opened read-only for import.
 - Make a full Home Assistant backup before updating. To roll back, restore the add-on backup. The restored V1 client can no longer fetch data. The V2 database lives in `/data` and is included in add-on backups.
 - The direct web UI on port 5000 has no login.
 

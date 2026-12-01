@@ -1,6 +1,7 @@
 arch:
   - aarch64
   - amd64
+backup: cold
 description: Enedis Linky data and Home Assistant exports (MyElectricalData V2)
 image: ghcr.io/alexbelgium/myelectricaldata-{arch}
 ingress: true

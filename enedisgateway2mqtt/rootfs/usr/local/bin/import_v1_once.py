@@ -21,21 +21,25 @@ def v1_source(config):
 
 
 async def import_history(source):
-    from sqlalchemy import text
+    from sqlalchemy import select
     from sqlalchemy.exc import DBAPIError
 
     from scripts.import_v1 import print_report
+    from src.models.client_mode import SyncStatus, SyncStatusType
     from src.models.database import async_session_maker
     from src.services.import_v1 import TargetDatabaseError, V1SchemaError, run_import, to_source_url
 
-    ready = False
-    while not ready:
+    # Importing during a sync can leave V1 and V2 load curve points of different
+    # steps on the same day, so wait for five quiet minutes after the first sync.
+    quiet = 0
+    while quiet < 5:
         await asyncio.sleep(60)
         try:
             async with async_session_maker() as db:
-                ready = (await db.execute(text("SELECT 1 FROM pdls LIMIT 1"))).first() is not None
+                statuses = set(await db.scalars(select(SyncStatus.status)))
+            quiet = quiet + 1 if statuses and SyncStatusType.RUNNING not in statuses else 0
         except DBAPIError:
-            pass  # The client has not created its schema yet.
+            quiet = 0  # The client has not created its schema yet.
 
     try:
         async with async_session_maker() as db:
@@ -57,7 +61,7 @@ def main():
             print("V1 import skipped. No V1 database found.")
             return
 
-        print("V1 import is waiting for V2 to list its meters.")
+        print("V1 import is waiting for the first V2 synchronization to finish.")
         if asyncio.run(import_history(source)):
             MARKER.touch()
             return
