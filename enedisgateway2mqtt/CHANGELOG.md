@@ -4,10 +4,10 @@
 - **BREAKING** V2 ignores `config.yaml` for runtime configuration. The `mqtt_autodiscover` and `verbose` options are removed. Set up exporters again in the V2 UI.
 - **BREAKING** Linky and Tempo entity IDs are retained. EcoWatt uses `j0` in place of `J0`, and the `_last5day` and `_history` entities are gone. MQTT topics have changed, and VictoriaMetrics replaces InfluxDB.
 - **BREAKING** Home Assistant Energy statistic IDs have changed. The V2 **Complet (réinitialise)** export deletes all statistics under its prefix, V1 ones included. To keep them, change `statistic_id_prefix` before the first V2 export. With load curve data, the Energy dashboard covers the load curve period only.
-- Meter history imports automatically after the first V2 synchronization. V2 itself can only fetch 3 years of daily data and 2 years of load curves again. Tempo, EcoWatt, and configuration are excluded from the import. The V1 `cache.db` and `config.yaml` stay in place and are opened read-only for import.
+- Meter history imports automatically after the first V2 synchronization. V2 itself can only fetch 3 years of daily data and 2 years of load curves again. Tempo, EcoWatt, and configuration are excluded from the import. The V1 `cache.db` and `config.yaml` are never changed: the import reads a temporary copy.
 - Make a full Home Assistant backup before updating. To roll back, restore the add-on backup. The restored V1 client can no longer fetch data. The V2 database lives in `/data` and is included in add-on backups.
-- Synchronization stops at the first Enedis 429 or gateway 5xx error and retries at the next one, instead of sending over 100 requests in a row (patch adapted from [Marlboro62](https://github.com/Marlboro62/hassio-addons), [upstream issue #229](https://github.com/MyElectricalData/myelectricaldata_new/issues/229)).
-- The direct web UI on port 5000 has no login.
+- Consumption and production synchronization stop at the first Enedis 429 or gateway 502/503/504 error and retry at the next run, instead of sending over 100 requests in a row (patch adapted from [Marlboro62](https://github.com/Marlboro62/hassio-addons), [upstream issue #229](https://github.com/MyElectricalData/myelectricaldata_new/issues/229)).
+- **BREAKING** Port 5000 is disabled by default: V2 has no login and anyone reaching it can read the saved Home Assistant token and MQTT password. Use the sidebar panel, or set the port in the add-on network settings.
 
 ## 0.13.4.1 (2026-11-17)
 

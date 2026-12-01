@@ -18,9 +18,9 @@ options:
 panel_admin: false
 panel_icon: mdi:lightning-bolt-outline
 ports:
-  5000/tcp: 5000
+  5000/tcp: null
 ports_description:
-  5000/tcp: Portail
+  5000/tcp: Web UI without login (not required for Ingress)
 schema:
   env_vars:
     - name: match(^[A-Za-z0-9_]+$)

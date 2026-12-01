@@ -7,6 +7,7 @@ import sqlite3
 import sys
 import tempfile
 from contextlib import closing
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import yaml  # Installed by the API image's uvicorn[standard] dependency.
@@ -18,8 +19,9 @@ def v1_source(config):
     if config.is_file():
         with config.open() as stream:
             storage_uri = (yaml.safe_load(stream) or {}).get("storage_uri")
-        if storage_uri:
-            return storage_uri.removeprefix("sqlite:///")  # SQLite URL to path
+        # V1 ignored SQLite URLs and always used cache.db
+        if storage_uri and not storage_uri.startswith("sqlite"):
+            return storage_uri
     cache = config.with_name("cache.db")
     return str(cache) if cache.is_file() else None
 
@@ -56,8 +58,11 @@ async def import_history(source):
         await asyncio.sleep(60)
         try:
             async with async_session_maker() as db:
-                statuses = set(await db.scalars(select(SyncStatus.status)))
-            quiet = quiet + 1 if statuses and SyncStatusType.RUNNING not in statuses else 0
+                rows = (await db.execute(select(SyncStatus.status, SyncStatus.last_sync_at))).all()
+            # A row left running by a killed sync must not block the import forever
+            recent = datetime.now(timezone.utc) - timedelta(hours=6)
+            running = any(s == SyncStatusType.RUNNING and last and last > recent for s, last in rows)
+            quiet = quiet + 1 if rows and not running else 0
         except DBAPIError:
             quiet = 0  # The client has not created its schema yet.
 
