@@ -2,7 +2,11 @@
 
 import asyncio
 import os
+import shutil
+import sqlite3
 import sys
+import tempfile
+from contextlib import closing
 from pathlib import Path
 
 import yaml  # Installed by the API image's uvicorn[standard] dependency.
@@ -18,6 +22,22 @@ def v1_source(config):
             return storage_uri
     cache = config.with_name("cache.db")
     return str(cache) if cache.is_file() else None
+
+
+def recovered_copy(cache, folder):
+    """Copy cache.db with its sidecars and let SQLite roll back an interrupted write.
+
+    An add-on update can kill V1 mid-write, and the upstream importer opens its
+    source read-only, which SQLite refuses while a rollback journal is pending.
+    """
+    for suffix in ("", "-journal", "-wal", "-shm"):
+        sidecar = Path(f"{cache}{suffix}")
+        if sidecar.is_file():
+            shutil.copy(sidecar, folder)
+    copy = Path(folder) / Path(cache).name
+    with closing(sqlite3.connect(copy)) as db:
+        db.execute("SELECT count(*) FROM sqlite_master").fetchone()
+    return str(copy)
 
 
 async def import_history(source):
@@ -62,7 +82,11 @@ def main():
             return
 
         print("V1 import is waiting for the first V2 synchronization to finish.")
-        if asyncio.run(import_history(source)):
+        with tempfile.TemporaryDirectory() as folder:
+            if "://" not in source:
+                source = recovered_copy(source, folder)
+            complete = asyncio.run(import_history(source))
+        if complete:
             MARKER.touch()
             return
     except Exception as error:

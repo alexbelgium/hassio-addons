@@ -45,7 +45,7 @@ Create an account on the V2 portal, grant Enedis consent for each meter you want
 
 Use the add-on's **Open Web UI** button or sidebar panel to access the client through Home Assistant Ingress. The direct UI at `http://homeassistant:5000` has no login. It is published by default: clear the host port in the add-on network settings if you only need Ingress.
 
-Configure exporters in the V2 UI. For the Home Assistant Mosquitto add-on, the MQTT broker is `core-mosquitto` on port `1883`. Enter your broker credentials in the MQTT exporter. For the Home Assistant exporter, use your Home Assistant URL and a long-lived access token created in your Home Assistant user profile.
+Configure exporters in the V2 UI. The forms are prefilled for the Home Assistant Mosquitto add-on (`core-mosquitto`, port `1883`) and for `http://homeassistant:8123`. Enter your broker credentials in the MQTT exporter. For the Home Assistant exporter, use your Home Assistant URL and a long-lived access token created in your Home Assistant user profile.
 
 ## Migrating from V1
 

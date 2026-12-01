@@ -32,7 +32,9 @@ FROM ghcr.io/myelectricaldata/myelectricaldata_new/client:${BUILD_UPSTREAM}
 
 # The upstream default database is outside /data and would be lost with the container
 ENV VITE_API_BASE_URL=./api \
-    DATABASE_URL=sqlite+aiosqlite:////data/myelectricaldata.db
+    DATABASE_URL=sqlite+aiosqlite:////data/myelectricaldata.db \
+    VITE_DEFAULT_MQTT_BROKER=core-mosquitto \
+    VITE_DEFAULT_HA_URL=http://homeassistant:8123
 
 RUN rm -rf /usr/share/nginx/html
 COPY --from=web /src/apps/web/dist/ /usr/share/nginx/html/
