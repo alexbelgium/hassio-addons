@@ -1,0 +1,240 @@
+--- a/apps/web/public/manifest.json
++++ b/apps/web/public/manifest.json
+@@ -2,35 +2,35 @@
+   "name": "MyElectricalData - Passerelle API Enedis",
+   "short_name": "MyElectricalData",
+   "description": "Accédez à vos données Linky via les APIs professionnelles Enedis. Visualisez votre consommation, comparez les offres d'électricité et optimisez vos dépenses énergétiques.",
+-  "start_url": "/",
++  "start_url": "./",
+   "display": "standalone",
+   "background_color": "#ffffff",
+   "theme_color": "#4f46e5",
+   "orientation": "portrait-primary",
+-  "scope": "/",
++  "scope": "./",
+   "lang": "fr-FR",
+   "categories": ["utilities", "productivity", "lifestyle"],
+   "icons": [
+     {
+-      "src": "/logo.png",
++      "src": "./logo.png",
+       "sizes": "192x192",
+       "type": "image/png",
+       "purpose": "any"
+     },
+     {
+-      "src": "/logo.png",
++      "src": "./logo.png",
+       "sizes": "192x192",
+       "type": "image/png",
+       "purpose": "maskable"
+     },
+     {
+-      "src": "/logo-512.png",
++      "src": "./logo-512.png",
+       "sizes": "512x512",
+       "type": "image/png",
+       "purpose": "any"
+     },
+     {
+-      "src": "/favicon.svg",
++      "src": "./favicon.svg",
+       "sizes": "any",
+       "type": "image/svg+xml"
+     }
+@@ -41,22 +41,22 @@
+       "name": "Tableau de bord",
+       "short_name": "Dashboard",
+       "description": "Accéder à votre tableau de bord",
+-      "url": "/dashboard",
+-      "icons": [{ "src": "/logo.png", "sizes": "192x192" }]
++      "url": "./dashboard",
++      "icons": [{ "src": "./logo.png", "sizes": "192x192" }]
+     },
+     {
+       "name": "Consommation",
+       "short_name": "Conso",
+       "description": "Voir votre consommation électrique",
+-      "url": "/consumption_kwh",
+-      "icons": [{ "src": "/logo.png", "sizes": "192x192" }]
++      "url": "./consumption_kwh",
++      "icons": [{ "src": "./logo.png", "sizes": "192x192" }]
+     },
+     {
+       "name": "Comparateur",
+       "short_name": "Simulateur",
+       "description": "Comparer les offres d'électricité",
+-      "url": "/simulator",
+-      "icons": [{ "src": "/logo.png", "sizes": "192x192" }]
++      "url": "./simulator",
++      "icons": [{ "src": "./logo.png", "sizes": "192x192" }]
+     }
+   ],
+   "related_applications": [],
+--- a/apps/web/src/api/info.ts
++++ b/apps/web/src/api/info.ts
+@@ -11,7 +11,8 @@
+    */
+   async getInfo(): Promise<AppInfo> {
+     // The root endpoint returns info directly, not wrapped in APIResponse
+-    const response = await fetch('/api/', {
++    const apiBaseUrl = window.__ENV__?.VITE_API_BASE_URL || import.meta.env.VITE_API_BASE_URL || '/api'
++    const response = await fetch(`${apiBaseUrl.replace(/\/+$/, '')}/`, {
+       credentials: 'include',
+     })
+     return response.json()
+--- a/apps/web/src/components/DonationModal.tsx
++++ b/apps/web/src/components/DonationModal.tsx
+@@ -44,7 +44,7 @@
+             className="flex items-center gap-4 p-4 bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-200 dark:border-blue-700 rounded-xl hover:border-blue-400 dark:hover:border-blue-500 transition-all duration-300 group"
+           >
+             <div className="bg-white p-3 rounded-xl shadow-md group-hover:shadow-lg transition-shadow flex items-center justify-center w-20 h-20">
+-              <img src="/Paypal_2014_logo.png" alt="PayPal" className="w-14 h-14 object-contain" />
++              <img src="./Paypal_2014_logo.png" alt="PayPal" className="w-14 h-14 object-contain" />
+             </div>
+             <div className="flex-1">
+               <h4 className="text-lg font-bold text-gray-900 dark:text-white">PayPal</h4>
+@@ -61,7 +61,7 @@
+             className="flex items-center gap-4 p-4 bg-yellow-50 dark:bg-yellow-900/20 border-2 border-yellow-200 dark:border-yellow-700 rounded-xl hover:border-yellow-400 dark:hover:border-yellow-500 transition-all duration-300 group"
+           >
+             <div className="bg-[#FFDD00] p-3 rounded-xl shadow-md group-hover:shadow-lg transition-shadow flex items-center justify-center w-20 h-20">
+-              <img src="/buy_me_coffee.png" alt="Buy Me a Coffee" className="w-14 h-14 object-contain" />
++              <img src="./buy_me_coffee.png" alt="Buy Me a Coffee" className="w-14 h-14 object-contain" />
+             </div>
+             <div className="flex-1">
+               <h4 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+@@ -81,13 +81,13 @@
+             <div className="flex justify-center gap-28">
+               <div className="text-center">
+                 <div className="bg-white p-4 rounded-xl shadow-lg inline-block hover:shadow-xl transition-shadow">
+-                  <img src="/paypal.png" alt="QR PayPal" className="w-36 h-36" />
++                  <img src="./paypal.png" alt="QR PayPal" className="w-36 h-36" />
+                 </div>
+                 <p className="mt-3 text-sm font-medium text-gray-700 dark:text-gray-300">PayPal</p>
+               </div>
+               <div className="text-center">
+                 <div className="bg-white p-4 rounded-xl shadow-lg inline-block hover:shadow-xl transition-shadow">
+-                  <img src="/qr-code-coffee.png" alt="QR Buy Me a Coffee" className="w-36 h-36" />
++                  <img src="./qr-code-coffee.png" alt="QR Buy Me a Coffee" className="w-36 h-36" />
+                 </div>
+                 <p className="mt-3 text-sm font-medium text-gray-700 dark:text-gray-300">Buy Me a Coffee</p>
+               </div>
+--- a/apps/web/src/components/HelpButton.tsx
++++ b/apps/web/src/components/HelpButton.tsx
+@@ -122,7 +122,7 @@
+             <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
+               Besoin d'aide supplémentaire ? Consultez la{' '}
+               <a
+-                href="/faq"
++                href="./faq"
+                 className="text-primary-600 dark:text-primary-400 hover:underline"
+                 onClick={() => setIsOpen(false)}
+               >
+--- a/apps/web/src/components/Layout.tsx
++++ b/apps/web/src/components/Layout.tsx
+@@ -239,9 +239,9 @@
+         <div className="h-16 flex items-center justify-center border-b border-gray-300 dark:border-gray-700">
+           <Link to="/" className="flex items-center">
+             {!sidebarCollapsed ? (
+-              <img src={isDark ? "/logo-full-white.png" : "/logo-full-black.png"} alt="MyElectricalData" className="h-10 w-auto" />
++              <img src={isDark ? "./logo-full-white.png" : "./logo-full-black.png"} alt="MyElectricalData" className="h-10 w-auto" />
+             ) : (
+-              <img src="/logo.png" alt="MyElectricalData" className="h-8 w-8" />
++              <img src="./logo.png" alt="MyElectricalData" className="h-8 w-8" />
+             )}
+           </Link>
+         </div>
+@@ -658,7 +658,7 @@
+         {/* Logo */}
+         <div className="h-16 flex-shrink-0 flex items-center px-4 border-b border-gray-300 dark:border-gray-700">
+           <Link to="/" onClick={() => setMobileMenuOpen(false)}>
+-            <img src={isDark ? "/logo-full-white.png" : "/logo-full-black.png"} alt="MyElectricalData" className="h-10 w-auto" />
++            <img src={isDark ? "./logo-full-white.png" : "./logo-full-black.png"} alt="MyElectricalData" className="h-10 w-auto" />
+           </Link>
+         </div>
+ 
+--- a/apps/web/src/main.tsx
++++ b/apps/web/src/main.tsx
+@@ -86,6 +86,7 @@
+       }}
+     >
+       <BrowserRouter
++        basename={new URL(document.baseURI).pathname.replace(/\/$/, '')}
+         future={{
+           v7_startTransition: true,
+           v7_relativeSplatPath: true
+--- a/apps/web/src/pages/ConsumptionKwh/components/DataFetchSection.tsx
++++ b/apps/web/src/pages/ConsumptionKwh/components/DataFetchSection.tsx
+@@ -37,7 +37,7 @@
+         {activePdls.length === 0 && (
+           <div className="text-sm text-gray-500 dark:text-gray-400">
+             Aucun point de livraison actif disponible. Veuillez en ajouter un depuis votre{' '}
+-            <a href="/dashboard" className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 underline">
++            <a href="./dashboard" className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 underline">
+               tableau de bord
+             </a>.
+           </div>
+--- a/apps/web/src/pages/ConsumptionKwh/components/PDLSelector.tsx
++++ b/apps/web/src/pages/ConsumptionKwh/components/PDLSelector.tsx
+@@ -72,7 +72,7 @@
+         {activePdls.length === 0 && (
+           <div className="text-sm text-gray-500 dark:text-gray-400">
+             Aucun point de livraison actif disponible. Veuillez en ajouter un depuis votre{' '}
+-            <a href="/dashboard" className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 underline">
++            <a href="./dashboard" className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 underline">
+               tableau de bord
+             </a>.
+           </div>
+--- a/apps/web/src/pages/Dashboard.tsx
++++ b/apps/web/src/pages/Dashboard.tsx
+@@ -941,7 +941,7 @@
+                     aria-describedby="consent-tooltip"
+                   >
+                     <img
+-                      src="/enedis_azure.png"
++                      src="./enedis_azure.png"
+                       alt="Consentement Enedis"
+                       className="h-14 w-auto"
+                     />
+--- a/apps/web/src/pages/Production/components/DataFetchSection.tsx
++++ b/apps/web/src/pages/Production/components/DataFetchSection.tsx
+@@ -37,7 +37,7 @@
+         {activePdls.length === 0 && (
+           <div className="text-sm text-gray-500 dark:text-gray-400">
+             Aucun point de livraison avec production activée disponible. Veuillez en ajouter un depuis votre{' '}
+-            <a href="/dashboard" className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 underline">
++            <a href="./dashboard" className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 underline">
+               tableau de bord
+             </a>.
+           </div>
+--- a/apps/web/src/pages/Production/components/PDLSelector.tsx
++++ b/apps/web/src/pages/Production/components/PDLSelector.tsx
+@@ -76,7 +76,7 @@
+         {activePdls.length === 0 && (
+           <div className="text-sm text-gray-500 dark:text-gray-400">
+             Aucun point de livraison avec production activée disponible. Veuillez en ajouter un depuis votre{' '}
+-            <a href="/dashboard" className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 underline">
++            <a href="./dashboard" className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 underline">
+               tableau de bord
+             </a>.
+           </div>
+--- a/apps/web/src/pages/Simulator.tsx
++++ b/apps/web/src/pages/Simulator.tsx
+@@ -1463,7 +1463,7 @@
+         <div className="card p-8 text-center">
+           <p className="text-gray-600 dark:text-gray-400">
+             Aucun point de livraison disponible.{' '}
+-            <a href="/dashboard" className="text-primary-600 dark:text-primary-400 hover:underline">
++            <a href="./dashboard" className="text-primary-600 dark:text-primary-400 hover:underline">
+               Veuillez en ajouter un depuis votre tableau de bord.
+             </a>
+           </p>
+@@ -3915,7 +3915,7 @@
+                     🎯 En réduisant simplement votre consommation ces quelques jours dans l'année, vous pouvez significativement diminuer votre facture avec ces offres.
+                   </p>
+                   <p className="text-blue-600 dark:text-blue-400 mt-2">
+-                    💬 Votre fournisseur n'est pas listé ? <a href="/contribute" className="font-semibold underline hover:text-blue-800 dark:hover:text-blue-200">Contribuez au simulateur</a> en demandant son ajout !
++                    💬 Votre fournisseur n'est pas listé ? <a href="./contribute" className="font-semibold underline hover:text-blue-800 dark:hover:text-blue-200">Contribuez au simulateur</a> en demandant son ajout !
+                   </p>
+                 </div>
+               </div>

@@ -1,0 +1,7 @@
+#!/usr/bin/env bashio
+# shellcheck shell=bash
+set -e
+
+SECRET_KEY=$(cat /data/secret_key)
+export SECRET_KEY
+exec /entrypoint.sh

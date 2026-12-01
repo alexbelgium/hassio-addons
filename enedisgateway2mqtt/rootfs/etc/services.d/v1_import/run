@@ -1,0 +1,5 @@
+#!/usr/bin/env bashio
+# shellcheck shell=bash
+set -e
+
+exec python /usr/local/bin/import_v1_once.py "$(bashio::config 'CONFIG_LOCATION')"

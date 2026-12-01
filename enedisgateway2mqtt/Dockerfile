@@ -14,63 +14,72 @@
 # 1 Build Image #
 #################
 
-ARG BUILD_UPSTREAM="0.13.4"
-FROM m4dm4rtig4n/myelectricaldata:latest
+ARG BUILD_UPSTREAM="2.16.0"
+FROM node:20-alpine AS web
+ARG BUILD_UPSTREAM
 
+RUN apk add --no-cache curl patch
+WORKDIR /src
+COPY patches/ /tmp/patches/
+RUN curl -fsSL "https://codeload.github.com/MyElectricalData/myelectricaldata_new/tar.gz/refs/tags/${BUILD_UPSTREAM}" -o /tmp/web.tar.gz && \
+    tar -xzf /tmp/web.tar.gz --strip-components=1 "myelectricaldata_new-${BUILD_UPSTREAM}/apps" && \
+    patch -p1 --fuzz=0 < /tmp/patches/ingress.patch && \
+    patch -p1 --fuzz=0 < /tmp/patches/sync.patch
 
-##################
-# 2 Modify Image #
-##################
+WORKDIR /src/apps/web
+RUN npm ci && npm run build -- --base=./
 
-# Set S6 wait time
-ENV S6_CMD_WAIT_FOR_SERVICES=1 \
-    S6_CMD_WAIT_FOR_SERVICES_MAXTIME=0 \
-    S6_SERVICES_GRACETIME=0
+FROM ghcr.io/myelectricaldata/myelectricaldata_new/client:${BUILD_UPSTREAM}
+
+# The upstream default database is outside /data and would be lost with the container
+ENV VITE_API_BASE_URL=./api \
+    DATABASE_URL=sqlite+aiosqlite:////data/myelectricaldata.db \
+    VITE_DEFAULT_MQTT_BROKER=core-mosquitto \
+    VITE_DEFAULT_HA_URL=http://homeassistant:8123
+
+RUN rm -rf /usr/share/nginx/html
+COPY --from=web /src/apps/web/dist/ /usr/share/nginx/html/
+COPY --from=web /src/apps/api/src/adapters/myelectricaldata.py /app/src/adapters/
+COPY --from=web /src/apps/api/src/services/sync.py /app/src/services/
 
 ##################
 # 3 Install apps #
 ##################
 
-# Add rootfs
 COPY rootfs/ /
-RUN find . -type f \( -name "*.sh" -o -name "run" -o -name "finish" \) -print -exec chmod +x {} \;
-
-# Uses /bin for compatibility purposes
-# hadolint ignore=DL4005
-RUN if [ ! -f /bin/sh ] && [ -f /usr/bin/sh ]; then ln -s /usr/bin/sh /bin/sh; fi && \
-    if [ ! -f /bin/bash ] && [ -f /usr/bin/bash ]; then ln -s /usr/bin/bash /bin/bash; fi
+RUN find /etc/cont-init.d /etc/services.d -type f \( -name "*.sh" -o -name "run" \) -exec chmod +x {} \;
 
 # Modules
 ARG MODULES="00-banner.sh 01-custom_script.sh 00-global_var.sh"
-
-# Automatic modules download
 COPY ha_automodules.sh /ha_automodules.sh
-RUN chmod 744 /ha_automodules.sh && /ha_automodules.sh "$MODULES" && rm /ha_automodules.sh
-
-# Manual apps
-ENV PACKAGES="nginx yamllint"
+RUN chmod 744 /ha_automodules.sh && /ha_automodules.sh "$MODULES" && \
+    rm /ha_automodules.sh /etc/cont-init.d/01-config_yaml.sh
 
 # Automatic apps & bashio
+ENV PACKAGES=""
 COPY ha_autoapps.sh /ha_autoapps.sh
 RUN chmod 744 /ha_autoapps.sh && /ha_autoapps.sh "$PACKAGES" && rm /ha_autoapps.sh
+
+# Serve direct requests on the add-on port and resolve assets on SPA routes.
+RUN conf=/etc/nginx/conf.d/default.conf && \
+    listen='^[[:space:]]*listen[[:space:]]\+80;[[:space:]]*$' && \
+    grep -q "$listen" "$conf" && \
+    sed -i \
+        -e "/$listen/a\    sub_filter '<head>' '<head><base href=\"/\">';" \
+        -e "s/$listen/    listen 8100;\n    access_log off;/" "$conf"
 
 ################
 # 4 Entrypoint #
 ################
 
-# Add entrypoint
-ENV S6_STAGE2_HOOK=/ha_entrypoint.sh
 COPY ha_entrypoint.sh /ha_entrypoint.sh
-RUN chmod 777 /ha_entrypoint.sh
-
-# Install bashio
-COPY bashio-standalone.sh /usr/local/lib/bashio-standalone.sh
-RUN chmod 0755 /usr/local/lib/bashio-standalone.sh
-
-
+RUN chmod 0755 /ha_entrypoint.sh
 ENTRYPOINT [ "/usr/bin/env" ]
 CMD ["/ha_entrypoint.sh"]
-VOLUME [ "/data" ]
+VOLUME ["/data"]
+
+COPY bashio-standalone.sh /usr/local/lib/bashio-standalone.sh
+RUN chmod 0755 /usr/local/lib/bashio-standalone.sh
 
 ############
 # 5 Labels #
@@ -107,27 +116,10 @@ LABEL \
 # 6 Healthcheck #
 #################
 
-# Avoid spamming logs
-# hadolint ignore=SC2016
-RUN \
-    # Handle Apache configuration
-    if [ -d /etc/apache2/sites-available ]; then \
-        for file in /etc/apache2/sites-*/*.conf; do \
-            sed -i '/<VirtualHost/a \ \n    # Match requests with the custom User-Agent "HealthCheck" \n    SetEnvIf User-Agent "HealthCheck" dontlog \n    # Exclude matching requests from access logs \n    CustomLog ${APACHE_LOG_DIR}/access.log combined env=!dontlog' "$file"; \
-        done; \
-    fi && \
-    \
-    # Handle Nginx configuration
-    if [ -f /etc/nginx/nginx.conf ]; then \
-        awk '/http \{/{print; print "map $http_user_agent $dontlog {\n  default 0;\n  \"~*HealthCheck\" 1;\n}\naccess_log /var/log/nginx/access.log combined if=$dontlog;"; next}1' /etc/nginx/nginx.conf > /etc/nginx/nginx.conf.new && \
-        mv /etc/nginx/nginx.conf.new /etc/nginx/nginx.conf; \
-    fi
-
-ENV HEALTH_PORT="5000" \
-    HEALTH_URL=""
 HEALTHCHECK \
     --interval=30s \
     --retries=5 \
-    --start-period=30s \
-    --timeout=25s \
-    CMD curl -A "HealthCheck: Docker/1.0" -s -f "http://127.0.0.1:${HEALTH_PORT}${HEALTH_URL}" &>/dev/null || exit 1
+    --start-period=60s \
+    --timeout=10s \
+    CMD curl -fsS http://127.0.0.1:8100/ >/dev/null && \
+        curl -fsS http://127.0.0.1:8000/ping >/dev/null
