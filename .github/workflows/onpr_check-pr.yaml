@@ -102,7 +102,7 @@ jobs:
           persist-credentials: false
 
       - name: 🔎 Run Home Assistant Add-on Lint
-        uses: frenck/action-addon-linter@d51677290aef26cdfc835271dd3c7343ce502809 # v2
+        uses: frenck/action-addon-linter@479f4f053b96ed00a83ce2c7d8f858e22475aa98 # v2
         with:
           path: "./${{ matrix.addon }}"
 
