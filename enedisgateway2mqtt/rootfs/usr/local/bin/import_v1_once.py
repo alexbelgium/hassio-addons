@@ -2,15 +2,11 @@
 
 import asyncio
 import os
-import sqlite3
 import sys
-import time
-from contextlib import closing
 from pathlib import Path
 
 import yaml  # Installed by the API image's uvicorn[standard] dependency.
 
-DATABASE = Path("/data/myelectricaldata.db")
 MARKER = Path("/data/.v1_imported")
 
 
@@ -24,18 +20,22 @@ def v1_source(config):
     return str(cache) if cache.is_file() else None
 
 
-def pdls_ready():
-    try:
-        with closing(sqlite3.connect(f"{DATABASE.as_uri()}?mode=ro", uri=True)) as db:
-            return db.execute("SELECT 1 FROM pdls LIMIT 1").fetchone() is not None
-    except sqlite3.OperationalError:
-        return False
-
-
 async def import_history(source):
+    from sqlalchemy import text
+    from sqlalchemy.exc import DBAPIError
+
     from scripts.import_v1 import print_report
     from src.models.database import async_session_maker
     from src.services.import_v1 import TargetDatabaseError, V1SchemaError, run_import, to_source_url
+
+    ready = False
+    while not ready:
+        await asyncio.sleep(60)
+        try:
+            async with async_session_maker() as db:
+                ready = (await db.execute(text("SELECT 1 FROM pdls LIMIT 1"))).first() is not None
+        except DBAPIError:
+            pass  # The client has not created its schema yet.
 
     try:
         async with async_session_maker() as db:
@@ -57,10 +57,7 @@ def main():
             print("V1 import skipped. No V1 database found.")
             return
 
-        print("V1 import is waiting for the first V2 meter synchronization.")
-        while not pdls_ready():
-            time.sleep(60)
-
+        print("V1 import is waiting for V2 to list its meters.")
         if asyncio.run(import_history(source)):
             MARKER.touch()
             return
