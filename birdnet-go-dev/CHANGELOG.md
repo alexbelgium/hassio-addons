@@ -1,3 +1,6 @@
+## 20261201 (01-12-2026)
+- Rebuild against the latest upstream BirdNET-Go main (10 commits: OpenVINO device check and migration shutdown fixes) and the current open fork PRs
+
 ## 20261130 (30-11-2026)
 - Rebuild with the current open fork PRs (upstream main unchanged). The Telegram model name PR (#89) conflicted with main and with the Telegram photo PR (#4); it is updated and the model line now counts toward the visible-character caption limit
 
