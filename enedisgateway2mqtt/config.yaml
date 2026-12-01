@@ -1,7 +1,7 @@
 arch:
   - aarch64
   - amd64
-description: MyElectricalData V2 client for Enedis Linky data and Home Assistant exports
+description: Enedis Linky data and Home Assistant exports (MyElectricalData V2)
 image: ghcr.io/alexbelgium/myelectricaldata-{arch}
 ingress: true
 init: false
