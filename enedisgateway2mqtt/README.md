@@ -56,7 +56,7 @@ Configure exporters in the V2 UI. For the Home Assistant Mosquitto add-on, the M
 5. **Decide about the Energy statistics before the first export.** Home Assistant Energy statistic IDs have changed. The V2 **Complet (réinitialise)** export deletes **all** statistics under its prefix, including V1 ones and those of meters absent from the export. To keep them, set a different `statistic_id_prefix` in the Home Assistant exporter before the first export. Then select the V2 statistics in your Energy dashboard, and do not select both sets: overlapping periods would be added together. When a meter has load curve data, only the load curve period appears in the Energy dashboard.
 6. **Set up exporters again in the V2 UI.** Linky and Tempo entity IDs are retained. Update references to EcoWatt `J0` to use `j0` and remove references to the retired `_last5day` and `_history` entities. Update MQTT subscribers for the V2 topics. VictoriaMetrics replaces InfluxDB.
 
-The V2 database is stored at `/data/myelectricaldata.db` and included in add-on backups. To roll back, restore the add-on backup made in step 1 (Home Assistant statistics deleted by a V2 export are only in a full backup). The restored V1 client can display existing data but can no longer fetch new data.
+The V2 database is stored at `/data/myelectricaldata.db` by default and included in add-on backups. A `DATABASE_URL` set through `env_vars` that points elsewhere must be backed up separately. To roll back, restore the add-on backup made in step 1 (Home Assistant statistics deleted by a V2 export are only in a full backup). The restored V1 client can display existing data but can no longer fetch new data.
 
 ## Installation
 
