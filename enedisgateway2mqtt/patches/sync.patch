@@ -1,0 +1,75 @@
+Stop a sync type on Enedis 429 / gateway 5xx and survive errors inside a transaction
+(upstream issue #229). Adapted from Marlboro62/hassio-addons (MIT), zzz-sync-erreur-passerelle.patch.
+--- a/apps/api/src/adapters/myelectricaldata.py
++++ b/apps/api/src/adapters/myelectricaldata.py
+@@ -188,6 +188,10 @@
+             logger.error(f"[MED] API error: {e.response.status_code}")
+             logger.error(f"[MED] Response: {e.response.text}")
+ 
++            # Passerelle indisponible : le statut doit parvenir à l'appelant, et le corps est souvent du HTML
++            if e.response.status_code >= 500:
++                raise
++
+             # Try to parse error response
+             try:
+                 error_data = e.response.json()
+--- a/apps/api/src/services/sync.py
++++ b/apps/api/src/services/sync.py
+@@ -84,6 +84,15 @@
+     return isinstance(response, dict) and NO_SERVICE_CODE in str(response.get("error") or "")
+ 
+ 
++def _is_enedis_throttled(response: Any) -> bool:
++    """HTTP 429 d'Enedis relayé par la passerelle en ENEDIS_ERROR (issue amont #229)"""
++    if not isinstance(response, dict) or response.get("success") is not False:
++        return False
++    error = response.get("error")
++    message = str(error.get("message") or "") if isinstance(error, dict) else str(error or "")
++    return "429 Too Many Requests" in message or "Message throttled out" in message
++
++
+ def _no_service_before(sync_status: Any, now: datetime) -> date | None:
+     """Date avant laquelle la courbe de charge n'est pas souscrite, mémorisée depuis moins de NO_SERVICE_RETRY"""
+     message = sync_status.error_message or ""
+@@ -1129,6 +1138,10 @@
+                             f"({current_start} - {current_end}): error={response.get('error')}"
+                         )
+ 
++                    if _is_enedis_throttled(response):
++                        errors.append("Enedis limite le débit (HTTP 429), nouvel essai à la prochaine synchro")
++                        break
++
+                     if granularity == DataGranularity.DETAILED and _is_no_service(response):
+                         # Aucune courbe de charge souscrite jusqu'à cette semaine : les semaines plus
+                         # anciennes ne le sont pas non plus, inutile de les demander
+@@ -1151,6 +1164,7 @@
+ 
+                 except RateLimitExceededError as e:
+                     await self.db.rollback()
++                    await self.db.refresh(sync_status)
+                     rate_limit_error = e
+                     logger.warning(
+                         f"[SYNC] Quota Enedis/passerelle atteint pour {usage_point_id} "
+@@ -1160,11 +1174,14 @@
+                     break
+                 except Exception as e:
+                     await self.db.rollback()
++                    await self.db.refresh(sync_status)
+                     logger.warning(
+                         f"[SYNC] Erreur fetch {data_type}/{granularity.value} "
+                         f"pour {usage_point_id} ({current_start} - {current_end}): {e}"
+                     )
+                     errors.append(str(e))
++                    if isinstance(e, httpx.HTTPStatusError) and e.response.status_code >= 500:
++                        break
+ 
+             # Update sync status
+             if rate_limit_error:
+@@ -1210,6 +1227,7 @@
+ 
+         except Exception as e:
+             await self.db.rollback()
++            await self.db.refresh(sync_status)
+             sync_status.status = SyncStatusType.FAILED
+             sync_status.error_message = str(e)
+             sync_status.error_count = (sync_status.error_count or 0) + 1

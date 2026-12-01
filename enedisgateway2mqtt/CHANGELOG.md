@@ -6,6 +6,7 @@
 - **BREAKING** Home Assistant Energy statistic IDs have changed. The V2 **Complet (réinitialise)** export deletes all statistics under its prefix, V1 ones included. To keep them, change `statistic_id_prefix` before the first V2 export. With load curve data, the Energy dashboard covers the load curve period only.
 - Meter history imports automatically after the first V2 synchronization. V2 itself can only fetch 3 years of daily data and 2 years of load curves again. Tempo, EcoWatt, and configuration are excluded from the import. The V1 `cache.db` and `config.yaml` stay in place and are opened read-only for import.
 - Make a full Home Assistant backup before updating. To roll back, restore the add-on backup. The restored V1 client can no longer fetch data. The V2 database lives in `/data` and is included in add-on backups.
+- Synchronization stops at the first Enedis 429 or gateway 5xx error and retries at the next one, instead of sending over 100 requests in a row (patch adapted from [Marlboro62](https://github.com/Marlboro62/hassio-addons), [upstream issue #229](https://github.com/MyElectricalData/myelectricaldata_new/issues/229)).
 - The direct web UI on port 5000 has no login.
 
 ## 0.13.4.1 (2026-11-17)
