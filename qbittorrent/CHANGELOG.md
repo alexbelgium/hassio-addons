@@ -1,4 +1,7 @@
- 
+## 5.3.1.1 (2026-12-02)
+
+- Fix: the VPN proxy (`vpn_proxy_enabled`) refused other add-ons with `Unauthorized connection from "fd0c:ac1e:2100::..."` because they reach it over the IPv6 add-on network, which was not allowed. The IPv6 add-on network is now allowed (#3250)
+
 ## 5.3.1 (2026-11-28)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from linuxserver/docker-qbittorrent (changelog : https://github.com/linuxserver/docker-qbittorrent/releases)
