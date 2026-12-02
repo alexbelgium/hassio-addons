@@ -42,7 +42,10 @@ Timeout 600
 LogLevel Notice
 # Clients: this container and the Home Assistant add-on network only, never the VPN side
 Allow 127.0.0.1
+Allow ::1
 Allow 172.30.32.0/23
+# Same add-on network over IPv6 (Supervisor's hassio network); add-on hostnames resolve to it first
+Allow fd0c:ac1e:2100::/48
 CONFEOF
 
 bashio::log.info "Starting VPN proxy on port ${VPN_PROXY_PORT}: outgoing traffic leaves through ${VPN_INTERFACE} (${VPN_IP})."
