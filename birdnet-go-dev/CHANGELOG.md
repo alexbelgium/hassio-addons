@@ -1,3 +1,5 @@
+## 20261203 (03-12-2026)
+- Minor bugs fixed
 ## 20261201 (01-12-2026)
 - Rebuild against the latest upstream BirdNET-Go main (10 commits: OpenVINO device check and migration shutdown fixes) and the current open fork PRs
 
