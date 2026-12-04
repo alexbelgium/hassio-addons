@@ -1,4 +1,8 @@
  
+## 2.44.0.3 (2026-12-04)
+
+- Set `CSRF_ALLOW_NO_ORIGIN=1` in the add-on environment, for consistency with the other Portainer add-ons
+
 ## 2.44.0.2 (2026-08-29)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from portainer/agent

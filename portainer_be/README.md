@@ -98,6 +98,7 @@ This addon supports custom scripts and environment variables through the `app_co
 
 - **Custom scripts**: See [Running Custom Scripts in Addons](https://github.com/alexbelgium/hassio-addons/wiki/Running-custom-scripts-in-Addons)
 - **env_vars option**: Use the add-on `env_vars` option to pass extra environment variables (uppercase or lowercase names). See https://github.com/alexbelgium/hassio-addons/wiki/Add-Environment-variables-to-your-Addon-2 for details.
+- **CSRF_ALLOW_NO_ORIGIN**: set to `1` by default, which lets logged-in requests with neither an `Origin` nor a `Sec-Fetch-Site` header pass Portainer's CSRF check. Set it to `0` through `env_vars` to reject them.
 
 ## Security
 

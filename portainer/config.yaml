@@ -7,6 +7,8 @@ backup_exclude:
 description: Manage your Docker environment with ease
 docker_api: true
 hassio_api: true
+environment:
+  CSRF_ALLOW_NO_ORIGIN: "1"
 image: ghcr.io/alexbelgium/portainer-{arch}
 ingress: true
 ingress_port: 1337
@@ -42,4 +44,4 @@ schema:
 slug: portainer
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2.45.4"
+version: "2.45.4.1"
