@@ -72,15 +72,14 @@ if [[ ! -e /config/sync.conf ]]; then
     cp /defaults/sync.conf /config/sync.conf
 fi
 jq '.storage_path = "/config"' /config/sync.conf | sponge /config/sync.conf
+
+# Add directories to dir_whitelist if missing (/mnt holds networkdisks and localdisks mounts)
+# Only an existing whitelist is extended; none is created where the user removed it
+echo "Checking dir_whitelist in /config/sync.conf"
+if jq -e '.webui.dir_whitelist | type == "array"' /config/sync.conf > /dev/null 2>&1; then
+    jq '.webui.dir_whitelist += (["/backup", "/media", "/share", "/addons", "/mnt"] - .webui.dir_whitelist)' /config/sync.conf > /config/sync.conf.tmp \
+        && mv /config/sync.conf.tmp /config/sync.conf
+fi
+
 chown -R "$PUID":"$PGID" /config
 chmod -R 777 /config
-
-# Add directories to dir_whitelist if missing
-DIRS_TO_ADD=("/backup" "/media" "/share" "/addons")
-echo "Checking dir_whitelist in /config/sync.json"
-for DIR in "${DIRS_TO_ADD[@]}"; do
-    if ! jq -e ".webui.dir_whitelist | index(\"$DIR\")" /config/sync.json > /dev/null; then
-        echo "Adding $DIR to dir_whitelist"
-        jq ".webui.dir_whitelist += [\"$DIR\"]" /config/sync.json | sponge /config/sync.json
-    fi
-done

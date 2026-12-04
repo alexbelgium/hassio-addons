@@ -1,3 +1,5 @@
+## 3.1.2.1076.1 (2026-12-04)
+- Fix `dir_whitelist` update: the startup script edited a non-existent `/config/sync.json` instead of `/config/sync.conf` and aborted, so `/backup`, `/media`, `/share` and `/addons` were never added. `/mnt` (where `networkdisks` and `localdisks` are mounted) is now added as well (#3325)
 - Local disks: `localdisks` can now mount a single folder of a disk with `disk/folder` (e.g. `sda1/public` or `NAS/public`, mounted at `/mnt/<disk>/<folder>`). Existing values are unchanged.
 - Migrate legacy add-on configuration map names to current app configuration terminology.
 
