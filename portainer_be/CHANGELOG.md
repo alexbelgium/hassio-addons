@@ -1,4 +1,8 @@
  
+## 3.1.0.1 (2026-12-04)
+
+- Set `CSRF_ALLOW_NO_ORIGIN=1` by default, so Portainer no longer answers "Forbidden" to logged-in requests that carry neither an `Origin` nor a `Sec-Fetch-Site` header. This relaxes Portainer's CSRF protection for such requests; add `CSRF_ALLOW_NO_ORIGIN` with value `0` to `env_vars` to restore it
+
 ## 3.1.0 (2026-11-21)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from portainer/portainer-ee

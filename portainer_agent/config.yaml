@@ -7,6 +7,8 @@ description: An agent used to manage all the resources in a Swarm cluster
 docker_api: true
 full_access: true
 hassio_api: true
+environment:
+  CSRF_ALLOW_NO_ORIGIN: "1"
 image: ghcr.io/alexbelgium/portainer_agent-{arch}
 init: false
 map:
@@ -41,4 +43,4 @@ schema:
 slug: portainer_agent
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2.44.0.2"
+version: "2.44.0.3"
