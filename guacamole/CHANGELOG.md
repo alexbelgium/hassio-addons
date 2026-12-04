@@ -1,3 +1,6 @@
+## 1.6.0.5 (2026-12-04)
+- Ingress: keep keyboard focus in the remote session after switching away from the Home Assistant window or tab. Returning to HA now focuses the Guacamole panel again instead of sending the first keys to Home Assistant's shortcuts (#3274, #3285)
+
 ## 1.6.0.4 (2026-11-25)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Ingress: clicking inside the remote session now gives it keyboard focus in the Home Assistant sidebar. Guacamole blocks the browser's usual focus-on-click there, so keys kept going to Home Assistant, whose keyboard shortcuts could then open dialogs over the session (#3285)
