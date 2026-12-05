@@ -1,4 +1,7 @@
  
+## v1.1.0 (2026-12-05)
+- Update to latest version from Unpackerr/unpackerr (changelog : https://github.com/Unpackerr/unpackerr/releases)
+ 
 ## v1.0.1 (2026-10-31)
 - Update to latest version from Unpackerr/unpackerr (changelog : https://github.com/Unpackerr/unpackerr/releases)
  
