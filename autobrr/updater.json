@@ -1,8 +1,8 @@
 {
-  "last_update": "2026-11-21",
+  "last_update": "2026-12-05",
   "repository": "alexbelgium/hassio-addons",
   "slug": "autborr",
   "source": "github",
   "upstream_repo": "autobrr/autobrr",
-  "upstream_version": "1.91.1"
+  "upstream_version": "1.92.0"
 }
