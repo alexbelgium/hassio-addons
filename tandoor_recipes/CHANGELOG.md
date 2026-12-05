@@ -1,4 +1,7 @@
  
+## 2.7.9 (2026-12-05)
+- Update to latest version from TandoorRecipes/recipes (changelog : https://github.com/TandoorRecipes/recipes/releases)
+ 
 ## 2.7.8 (2026-11-28)
 - Update to latest version from TandoorRecipes/recipes (changelog : https://github.com/TandoorRecipes/recipes/releases)
  
