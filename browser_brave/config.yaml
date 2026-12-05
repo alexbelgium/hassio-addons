@@ -69,5 +69,5 @@ slug: brave
 tmpfs: true
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "1.100.59-ls148"
+version: "1.100.62-ls150"
 video: true
