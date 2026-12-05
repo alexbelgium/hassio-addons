@@ -1,9 +1,9 @@
 {
   "github_beta": "false",
-  "last_update": "2026-10-24",
+  "last_update": "2026-12-05",
   "repository": "alexbelgium/hassio-addons",
   "slug": "emby",
   "source": "github",
   "upstream_repo": "linuxserver/docker-emby",
-  "upstream_version": "4.10.2.0"
+  "upstream_version": "4.10.3.0"
 }
