@@ -1,3 +1,6 @@
+ 
+## 2.22.1 (2026-12-05)
+- Update to latest version from MyElectricalData/myelectricaldata_new (changelog : https://github.com/MyElectricalData/myelectricaldata_new/releases)
 ## 2.16.0 (2026-12-01)
 
 - **BREAKING** The V1 API has been retired ([issue #3317](https://github.com/alexbelgium/hassio-addons/issues/3317)). Create a new V2 account, grant Enedis consent, and enter `MED_CLIENT_ID` and `MED_CLIENT_SECRET` in the add-on options. [MyElectricalData V2](https://www.v2.myelectricaldata.fr)

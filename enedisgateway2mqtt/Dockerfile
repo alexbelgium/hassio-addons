@@ -14,7 +14,7 @@
 # 1 Build Image #
 #################
 
-ARG BUILD_UPSTREAM="2.16.0"
+ARG BUILD_UPSTREAM="2.22.1"
 FROM node:20-alpine AS web
 ARG BUILD_UPSTREAM
 
