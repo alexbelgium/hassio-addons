@@ -1,4 +1,8 @@
  
+## 4.4.28.9 (2026-12-05)
+- Update to latest version from ente/ente (changelog : https://github.com/ente/ente/releases)
+- Upstream tag : 2.0.0
+ 
 ## 4.4.28.8 (2026-11-28)
 - Update to latest version from ente/ente (changelog : https://github.com/ente/ente/releases)
 - Upstream tag : 1.0.13
