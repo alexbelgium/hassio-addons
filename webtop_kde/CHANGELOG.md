@@ -1,4 +1,8 @@
  
+## 4.16.0.106 (2026-12-05)
+- Update to latest version from linuxserver/docker-webtop (changelog : https://github.com/linuxserver/docker-webtop/releases)
+- Upstream tag : 4.16-r0-ls93
+ 
 ## 4.16.0.105 (2026-11-17)
 - Update to latest version from linuxserver/docker-webtop (changelog : https://github.com/linuxserver/docker-webtop/releases)
 - Upstream tag : 4.16-r0-ls94
