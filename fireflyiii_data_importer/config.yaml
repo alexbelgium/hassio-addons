@@ -101,5 +101,5 @@ schema:
 slug: fireflyiii_data_importer
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2.3.6"
+version: "2.3.10"
 webui: "[PROTO:ssl]://[HOST]:[PORT:8080]"
