@@ -1,4 +1,8 @@
  
+## 17.10.1.4 (2026-12-05)
+- Update to latest version from ghcr.io/immich-app/postgres
+- Upstream tag : 17-vectorchord1.5.0-pgvector0.8.7
+ 
 ## 17.10.1.3 (2026-11-30)
 
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
