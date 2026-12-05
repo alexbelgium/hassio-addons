@@ -1,3 +1,6 @@
+ 
+## 0.65.0 (2026-12-05)
+- Update to latest version from navidrome/navidrome (changelog : https://github.com/navidrome/navidrome/releases)
 - Exclude **/artwork/hashed/** @theodorx7
 
 ## 0.64.2 (2026-09-26)

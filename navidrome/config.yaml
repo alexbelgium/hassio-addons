@@ -120,5 +120,5 @@ schema:
 slug: navidrome
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/tree/master/navidrome
-version: "0.64.2.1"
+version: "0.65.0"
 webui: "[PROTO:ssl]://[HOST]:[PORT:4533]"
