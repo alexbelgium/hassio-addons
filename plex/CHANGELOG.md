@@ -1,4 +1,8 @@
  
+## 1.43.6.11212.336 (2026-12-05)
+- Update to latest version from linuxserver/docker-plex (changelog : https://github.com/linuxserver/docker-plex/releases)
+- Upstream tag : 1.43.6.11212-fa660d0cd-ls336
+ 
 ## 1.43.5.11079.334 (2026-11-28)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from linuxserver/docker-plex (changelog : https://github.com/linuxserver/docker-plex/releases)
