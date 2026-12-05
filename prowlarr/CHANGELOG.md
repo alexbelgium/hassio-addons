@@ -1,4 +1,8 @@
  
+## 3.1.0.5829.36 (2026-12-05)
+- Update to latest version from linuxserver/docker-prowlarr (changelog : https://github.com/linuxserver/docker-prowlarr/releases)
+- Upstream tag : nightly-3.1.0.5829-ls36
+ 
 ## 3.1.0.5810.33 (2026-11-28)
 - Update to latest version from linuxserver/docker-prowlarr (changelog : https://github.com/linuxserver/docker-prowlarr/releases)
 - Upstream tag : nightly-3.1.0.5810-ls33
