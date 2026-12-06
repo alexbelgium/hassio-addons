@@ -143,7 +143,7 @@ http://###.###.#.#:9090/api/media/recipes/{{ state_attr('sensor.mealie_todays_me
 
 ### Global infos
 
-Read here : https://hay-kot.github.io/mealie/documentation/community-guide/home-assistant/
+Read here : https://docs.mealie.io/documentation/community-guide/home-assistant/
 
 ## Installation
 
