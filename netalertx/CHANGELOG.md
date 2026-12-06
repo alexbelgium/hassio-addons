@@ -1,4 +1,7 @@
- 
+## 26.11.1.1 (2026-12-06)
+- Fix password-protected login redirects through Home Assistant ingress.
+- Add an optional `ingress_only` setting to block direct LAN access to the WebUI.
+
 ## 26.11.1 (2026-12-05)
 - Update to latest version from jokob-sk/NetAlertX (changelog : https://github.com/jokob-sk/NetAlertX/releases)
  

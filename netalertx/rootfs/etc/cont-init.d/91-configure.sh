@@ -10,6 +10,26 @@ sed -i "/add_header X-Forwarded-Prefix/a sub_filter '\"/server' '\"$(bashio::app
 sed -i "/add_header X-Forwarded-Prefix/a sub_filter_types *;" /services/config/nginx/netalertx.conf.template
 sed -i "/add_header X-Forwarded-Prefix/a sub_filter_once off;" /services/config/nginx/netalertx.conf.template
 
+# Keep nginx variables literal when preserving the ingress prefix on PHP redirects.
+# shellcheck disable=SC2016
+sed -i '/^http {/a\
+    map "$http_x_ingress_path|$upstream_http_location" $ingress_location {\
+        "~^(?<ingress_prefix>/[^|]+)[|](?<redirect_path>/(?:[^/].*)?)$" "$ingress_prefix$redirect_path";\
+        default $upstream_http_location;\
+    }' /services/config/nginx/netalertx.conf.template
+# shellcheck disable=SC2016
+sed -i '/location ~\* \\\.php\$ {/a\
+            fastcgi_hide_header Location;\
+            add_header Location $ingress_location always;' /services/config/nginx/netalertx.conf.template
+
+if bashio::config.true 'ingress_only'; then
+    sed -i '/add_header X-Forwarded-Prefix/a\
+        allow 172.30.32.2;\
+        allow 127.0.0.1;\
+        deny all;' /services/config/nginx/netalertx.conf.template
+    bashio::log.info "Restricting NetAlertX WebUI access to Home Assistant ingress and localhost."
+fi
+
 ####################
 # Update structure #
 ####################
