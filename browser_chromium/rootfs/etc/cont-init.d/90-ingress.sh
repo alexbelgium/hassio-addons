@@ -6,6 +6,20 @@ set -e
 NGINX_CONFIG=/etc/nginx/sites-available/ingress.conf
 SUBFOLDER="$(bashio::app.ingress_entry)/"
 
+# linuxserver baseimage-selkies >= 2.3 no longer ships nginx or /defaults/default.conf:
+# Selkies serves the web client itself on CUSTOM_PORT (http) and CUSTOM_HTTPS_PORT (https).
+# Point Selkies' http listener at the ingress port instead of rewriting an nginx config.
+if [ ! -f /defaults/default.conf ]; then
+    INGRESS_PORT="$(bashio::app.ingress_port)"
+    for envdir in /run/s6/container_environment /var/run/s6/container_environment; do
+        if [ -d "$envdir" ]; then
+            printf '%s' "$INGRESS_PORT" > "$envdir/CUSTOM_PORT"
+        fi
+    done
+    bashio::log.info "Selkies without nginx detected: serving ingress directly on port ${INGRESS_PORT}"
+    exit 0
+fi
+
 # Copy template
 cp /defaults/default.conf "${NGINX_CONFIG}"
 # Remove ssl part
