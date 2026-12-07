@@ -27,7 +27,12 @@ if bashio::config.true 'ingress_only'; then
         allow 172.30.32.2;\
         allow 127.0.0.1;\
         deny all;' /services/config/nginx/netalertx.conf.template
-    bashio::log.info "Restricting NetAlertX WebUI access to Home Assistant ingress and localhost."
+    bashio::log.info "Restricting NetAlertX WebUI access to Home Assistant ingress and localhost, and GraphQL/MCP backend access to localhost."
+    if grep -Fq 'host="0.0.0.0"' /app/server/api_server/api_server_start.py; then
+        sed -i 's/host="0\.0\.0\.0"/host="127.0.0.1"/' /app/server/api_server/api_server_start.py
+    else
+        bashio::log.warning "Could not restrict the NetAlertX GraphQL/MCP backend on port 20212 to localhost."
+    fi
 fi
 
 ####################

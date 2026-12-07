@@ -56,7 +56,7 @@ comparison to installing any other Hass.io add-on.
 
 Webui can be found at <http://homeassistant.local:20211> or using HA ingress
 
-- **ingress_only** (optional): Set to `true` to allow WebUI access only through Home Assistant ingress and via the host loopback address (`127.0.0.1`). Host networking remains enabled, so processes on the Home Assistant host and in other host-network add-ons or containers can also reach the WebUI via `127.0.0.1`. The separate GraphQL and MCP backend on port `20212` is outside this restriction and remains protected by its API token.
+- **ingress_only** (optional): Set to `true` to allow WebUI access only through Home Assistant ingress and via the host loopback address (`127.0.0.1`). Host networking remains enabled, so processes on the Home Assistant host and in other host-network add-ons or containers can also reach the WebUI via `127.0.0.1`. With `ingress_only` enabled, the GraphQL/MCP backend on port `20212` binds only to `127.0.0.1`, so external API/MCP clients on the LAN can no longer reach it.
 
 <img width="500" alt="image" src="https://github.com/user-attachments/assets/fd74af43-091a-4f38-9879-037ca64cfab9" />
 
