@@ -1,3 +1,6 @@
+## 26.11.1.2 (2026-12-07)
+- `ingress_only` now also restricts the GraphQL/MCP backend (port 20212) to localhost.
+
 ## 26.11.1.1 (2026-12-06)
 - Fix password-protected login redirects through Home Assistant ingress.
 - Add an optional `ingress_only` setting to block direct LAN access to the WebUI.
