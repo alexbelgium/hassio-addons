@@ -1,4 +1,8 @@
  
+## 2026.12.06 (2026-12-06)
+- Update to latest version from charlocharlie/epicgames-freegames
+- Upstream tag : debian-2026-12-06
+ 
 ## 2026.11.12 (2026-11-12)
 - Update to latest version from charlocharlie/epicgames-freegames
 - Upstream tag : debian-2026-11-12
