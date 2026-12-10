@@ -1,4 +1,7 @@
  
+## 2026.11.28.1 (2026-12-10)
+- Support linuxserver Selkies 2.3, which removed nginx: Selkies serves ingress directly on the ingress port, and `use_own_certs` copies the certificates to where Selkies reads them. The DevTools proxy on port 9221 is not available on such a base image.
+
 ## 2026.11.28 (2026-11-28)
 - Update to latest version from linuxserver/docker-chromium (changelog : https://github.com/linuxserver/docker-chromium/releases)
 - Upstream tag : version-b8f70cfa

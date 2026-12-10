@@ -20,10 +20,12 @@ if bashio::config.true 'use_own_certs'; then
             mkdir -p /config/ssl
             cp /ssl/"$CERTFILE" /config/ssl/cert.pem
             cp /ssl/"$KEYFILE" /config/ssl/cert.key
+            # Selkies runs as abc, not root as nginx did
+            chown "$(bashio::config 'PUID')":"$(bashio::config 'PGID')" /config/ssl/cert.pem /config/ssl/cert.key
         fi
         echo "... done"
     else
-        bashio::log.warning "...  certificate /ssl/$CERTFILE and /ssl/$KEYFILE and not found, using self-generated certificates"
+        bashio::log.warning "...  certificate /ssl/$CERTFILE and /ssl/$KEYFILE not found, using the certificate already in /config/ssl (self-generated, or the last one copied there)"
     fi
 
 fi

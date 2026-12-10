@@ -1,6 +1,6 @@
  
 ## 1.100.62-ls150.1 (2026-12-06)
-- Fix ingress (502 Bad Gateway) with linuxserver Selkies 2.3, which removed nginx and /defaults/default.conf: Selkies now serves ingress directly on the ingress port. `use_own_certs` copies the certificates to where Selkies reads them.
+- Fix ingress (502 Bad Gateway) with linuxserver Selkies 2.3, which removed nginx and /defaults/default.conf: Selkies now serves ingress directly on the ingress port. `use_own_certs` copies the certificates to where Selkies reads them. The DevTools proxy on port 9221 is not available on this base image.
 
 ## 1.100.62-ls150 (2026-12-05)
 - Update to latest version from linuxserver/docker-brave (changelog : https://github.com/linuxserver/docker-brave/releases)
