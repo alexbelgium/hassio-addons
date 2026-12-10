@@ -1,4 +1,7 @@
  
+## 3.22.17 (2026-12-10)
+- Update to latest version from wiserain/flexget
+ 
 ## 3.22.14 (2026-11-28)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from wiserain/flexget
