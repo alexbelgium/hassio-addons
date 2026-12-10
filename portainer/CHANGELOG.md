@@ -1,4 +1,7 @@
  
+## 2.45.5 (2026-12-10)
+- Update to latest version from portainer/portainer (changelog : https://github.com/portainer/portainer/releases)
+ 
 ## 2.45.4.1 (2026-12-04)
 
 - Set `CSRF_ALLOW_NO_ORIGIN=1` by default, so Portainer no longer answers "Forbidden" to logged-in requests that carry neither an `Origin` nor a `Sec-Fetch-Site` header. This relaxes Portainer's CSRF protection for such requests; add `CSRF_ALLOW_NO_ORIGIN` with value `0` to `env_vars` to restore it
