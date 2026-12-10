@@ -1,0 +1,213 @@
+# Daily upstream update for a chosen list of add-ons.
+#
+# The weekly addons_updater keeps handling every add-on. This workflow checks a few add-ons
+# every day (MyElectricalData/myelectricaldata_new#270), test-builds the update (amd64),
+# and only then delivers it, so an upstream release that breaks the build (for example a
+# local patch that no longer applies) never reaches master: it opens an issue instead.
+#
+# Which add-ons, first match wins:
+#   1. the "addons" input of a manual run (space or comma separated)
+#   2. the repository variable DAILY_UPDATE_ADDONS (Settings > Secrets and variables > Variables)
+#   3. DEFAULT_ADDONS below
+#
+# Delivery:
+#   - with a DAILY_UPDATER_TOKEN secret (a PAT with contents:write), the update is pushed to
+#     master like the weekly updater, and onpush_builder builds and publishes it.
+#     A push made with the default GITHUB_TOKEN would not start onpush_builder.
+#   - without it, or with delivery "pr", a pull request is opened instead.
+name: Daily add-on updater
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      addons:
+        description: "Add-ons to check (space or comma separated). Empty uses the default list."
+        required: false
+        default: ""
+      delivery:
+        description: "auto: push when DAILY_UPDATER_TOKEN is set, else open a PR. pr: always a PR. dry-run: check and build only."
+        type: choice
+        options: [auto, pr, dry-run]
+        default: auto
+
+env:
+  DEFAULT_ADDONS: "enedisgateway2mqtt"
+  LASTVERSION_VERSION: "3.6.20"
+  AWESOMEVERSION_VERSION: "25.8.0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-addon-updater
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check upstream versions
+    runs-on: ubuntu-latest
+    outputs:
+      updates: ${{ steps.check.outputs.updates }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A manual run from another branch still updates master
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Install lastversion
+        run: pip install --no-cache-dir "lastversion==${LASTVERSION_VERSION}" "awesomeversion==${AWESOMEVERSION_VERSION}"
+
+      - name: Find add-ons with a newer upstream release
+        id: check
+        env:
+          INPUT_ADDONS: ${{ inputs.addons }}
+          VAR_ADDONS: ${{ vars.DAILY_UPDATE_ADDONS }}
+          GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          list="${INPUT_ADDONS:-${VAR_ADDONS:-$DEFAULT_ADDONS}}"
+          read -r -a addons <<<"${list//,/ }"
+          echo "Add-ons: ${addons[*]}"
+          updates="$(bash .github/scripts/daily_addon_updater.sh check "${addons[@]}")"
+          echo "Updates: $updates"
+          echo "updates=$updates" >> "$GITHUB_OUTPUT"
+
+  update:
+    name: Update ${{ matrix.addon }}
+    needs: check
+    if: ${{ needs.check.outputs.updates != '' && needs.check.outputs.updates != '[]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    strategy:
+      fail-fast: false
+      # One at a time: each delivery rebases on the previous one
+      max-parallel: 1
+      matrix:
+        include: ${{ fromJSON(needs.check.outputs.updates) }}
+    env:
+      ADDON: ${{ matrix.addon }}
+      UPSTREAM: ${{ matrix.upstream }}
+      VERSION: ${{ matrix.version }}
+      DELIVERY: ${{ inputs.delivery || 'auto' }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A manual run from another branch still updates master
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Install tools
+        run: pip install --no-cache-dir "awesomeversion==${AWESOMEVERSION_VERSION}"
+
+      - name: Apply update
+        id: apply
+        run: |
+          set -euo pipefail
+          subject="$(bash .github/scripts/daily_addon_updater.sh apply "$ADDON" "$UPSTREAM")"
+          echo "subject=$subject" >> "$GITHUB_OUTPUT"
+          git diff --stat
+
+      # Only used when an add-on has no amd64 build and is tested on aarch64
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Test build
+        id: build
+        run: bash .github/scripts/daily_addon_updater.sh build "$ADDON"
+
+      - name: Report failed build
+        if: ${{ failure() && steps.build.outcome == 'failure' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          title="🐛 [$ADDON] Daily update to $UPSTREAM failed its test build"
+          body="The daily updater found upstream $UPSTREAM for \`$ADDON\`, but the amd64 test build failed, so nothing was pushed. It retries every day until the build passes or the add-on changes.
+
+          Run: $RUN_URL"
+          existing=""
+          for page in $(seq 1 10); do
+            issues="$(gh api "repos/$REPO/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100&page=$page")"
+            existing="$(jq -r --arg t "$title" '.[] | select(.title == $t) | .number' <<<"$issues" | head -n 1)"
+            if [ -n "$existing" ] || [ "$(jq length <<<"$issues")" -lt 100 ]; then
+              break
+            fi
+          done
+          if [ -z "$existing" ]; then
+            gh api "repos/$REPO/issues" -f title="$title" -f body="$body" --jq .html_url
+          fi
+
+      - name: Deliver
+        if: ${{ env.DELIVERY != 'dry-run' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUSH_TOKEN: ${{ secrets.DAILY_UPDATER_TOKEN }}
+          SUBJECT: ${{ steps.apply.outputs.subject }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- "$ADDON"
+          git commit -m "$SUBJECT"
+
+          auth() { printf 'AUTHORIZATION: basic %s' "$(printf 'x-access-token:%s' "$1" | base64 -w0)"; }
+
+          if [ "$DELIVERY" = auto ] && [ -n "$PUSH_TOKEN" ]; then
+            header="$(auth "$PUSH_TOKEN")"
+            for attempt in 1 2 3; do
+              if git -c "http.https://github.com/.extraheader=$header" push origin "HEAD:$BASE"; then
+                echo "Pushed $SUBJECT to $BASE"
+                exit 0
+              fi
+              # master moved meanwhile. If the add-on folder is unchanged there, the tested
+              # update still applies as is: move it onto the new tip. Otherwise stop, and let
+              # the next run check and test again from the new state.
+              echo "Push rejected (attempt $attempt), checking the new $BASE"
+              git -c "http.https://github.com/.extraheader=$header" fetch --depth=1 origin "$BASE"
+              if [ "$(git rev-parse "HEAD^:$ADDON")" != "$(git rev-parse "FETCH_HEAD:$ADDON")" ]; then
+                echo "::warning::$ADDON changed on $BASE during this run; nothing pushed, the next run retries"
+                exit 0
+              fi
+              tested="$(git rev-parse HEAD)"
+              git reset --hard FETCH_HEAD
+              git checkout "$tested" -- "$ADDON"
+              git commit -m "$SUBJECT"
+            done
+            echo "::error::Could not push after 3 attempts"
+            exit 1
+          fi
+
+          # Pull request. PRs opened with GITHUB_TOKEN do not start the PR checks; the test
+          # build above stands in for them.
+          branch="daily-updater/$ADDON-$UPSTREAM"
+          header="$(auth "$GH_TOKEN")"
+          if [ -n "$(git -c "http.https://github.com/.extraheader=$header" ls-remote --heads origin "refs/heads/$branch")" ]; then
+            echo "Branch $branch already exists: this update was already proposed"
+            exit 0
+          fi
+          git -c "http.https://github.com/.extraheader=$header" push origin "HEAD:refs/heads/$branch"
+          owner="${REPO%%/*}"
+          open="$(gh api "repos/$REPO/pulls?state=open&head=$owner:$branch" --jq 'length')"
+          body="Daily update of \`$ADDON\` to upstream $UPSTREAM (add-on version $VERSION). The amd64 test build passed.
+
+          Run: $RUN_URL"
+          if [ "$open" = 0 ]; then
+            gh api "repos/$REPO/pulls" -f title="$SUBJECT" -f head="$branch" -f base="$BASE" -f body="$body" --jq .html_url
+          else
+            echo "PR for $branch already open, branch updated"
+          fi
