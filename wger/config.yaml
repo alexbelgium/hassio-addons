@@ -6,6 +6,7 @@ image: ghcr.io/alexbelgium/wger-{arch}
 map:
   - share:rw
   - addon_config:rw
+  - homeassistant_config:ro
   - ssl:ro
 name: Wger
 options:

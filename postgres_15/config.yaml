@@ -13,6 +13,7 @@ image: ghcr.io/alexbelgium/postgres-{arch}
 init: false
 map:
   - app_config:rw
+  - homeassistant_config:ro
   - media:rw
 name: Postgres 15
 options:

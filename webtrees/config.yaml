@@ -76,6 +76,7 @@ image: ghcr.io/alexbelgium/webtrees-{arch}
 init: false
 map:
   - app_config:rw
+  - homeassistant_config:ro
   - share:rw
   - ssl
 name: Webtrees
