@@ -31,10 +31,10 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 This app now only has read-only access to the Home Assistant configuration folder (`/homeassistant`), so it can still read `secrets.yaml` for `!secret` values. All its data lives in its own app config folder (`/app_configs/xxx-postgres_15`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Nothing is deleted by this change.
 
-- **Updated regularly?** Nothing changes for you: your data was moved automatically by earlier versions.
 - **Upgrading from a very old version?** Your data was not moved and is still in `/homeassistant/addons_config/postgres`. Stop the app, copy the content of that folder into `/app_configs/xxx-postgres_15`, then start the app again.
-- **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. You can delete them once you have checked the app works.
-- **Options pointing to `/homeassistant/...`** can no longer be written to. Use a path in `/config` (this app's folder), `/share` or `/media` instead.
+- **PostgreSQL data path:** if you copy an old `postgresql.conf` by hand, replace `/data/database` with `/config/database` in it, as the old migration did.
+- **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. Earlier migrations could skip files without warning, so compare them with this app's folder and copy anything missing before deleting them.
+- **Options pointing to `/homeassistant/...`** can no longer be written to. Use a path in `/config` (this app's folder) or `/media` instead.
 
 ## About
 

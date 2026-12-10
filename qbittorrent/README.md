@@ -31,10 +31,9 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 This app no longer has access to the Home Assistant configuration folder (`/homeassistant`). All its data lives in its own app config folder (`/app_configs/xxx-qbittorrent`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Nothing is deleted by this change.
 
-- **Updated regularly?** Nothing changes for you: your data was moved automatically by earlier versions.
 - **Upgrading from a very old version?** Your data was not moved and is still in the Home Assistant config folder. Stop the app, copy `/homeassistant/addons_config/qBittorrent` into `/app_configs/xxx-qbittorrent/qBittorrent`, `/homeassistant/openvpn` into `/app_configs/xxx-qbittorrent/openvpn`, and `/homeassistant/addons_config/qbittorrent/config.yaml` into `/app_configs/xxx-qbittorrent`, then start the app again.
 - **Custom startup script:** if you still have `/homeassistant/addons_autoscripts/qbittorrent.sh`, copy it into `/app_configs/xxx-qbittorrent` as well.
-- **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. You can delete them once you have checked the app works.
+- **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. Earlier migrations could skip files without warning, so compare them with this app's folder and copy anything missing before deleting them.
 - **Options pointing to `/homeassistant/...`** no longer work. Use a path in `/config` (this app's folder), `/share` or `/media` instead.
 
 ## About
