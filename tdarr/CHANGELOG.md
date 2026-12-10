@@ -1,4 +1,7 @@
  
+## 3.12.00 (2026-12-10)
+- Update to latest version from haveagitgat/tdarr
+ 
 ## 3.11.00 (2026-12-05)
 - Update to latest version from haveagitgat/tdarr
  
