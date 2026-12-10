@@ -33,6 +33,7 @@ This app no longer has access to the Home Assistant configuration folder (`/home
 
 - **Updated regularly?** Nothing changes for you: your data was moved automatically by earlier versions.
 - **Upgrading from a very old version?** Your data was not moved and is still in `/homeassistant/addons_config/sabnzbd`. Stop the app, copy the content of that folder into `/app_configs/xxx-sabnzbd`, then start the app again.
+- **Custom startup script:** if you still have `/homeassistant/addons_autoscripts/sabnzbd.sh`, copy it into `/app_configs/xxx-sabnzbd` as well.
 - **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. You can delete them once you have checked the app works.
 - **Options pointing to `/homeassistant/...`** no longer work. Use a path in `/config` (this app's folder), `/share` or `/media` instead.
 

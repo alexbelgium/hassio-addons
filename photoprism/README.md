@@ -36,7 +36,7 @@ This app no longer has access to the Home Assistant configuration folder (`/home
 - **Updated regularly?** Nothing changes for you: your data was moved automatically by earlier versions.
 - **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. You can delete them once you have checked the app works.
 - **Options pointing to `/homeassistant/...`** no longer work. Use a path in `/config` (this app's folder), `/share` or `/media` instead.
-- **Using `!secret` in the options?** Copy your `secrets.yaml` into this app's config folder (`/config/secrets.yaml`), as the Home Assistant one can no longer be read.
+- **Using `!secret` in this app's `config.yaml`?** Copy your `secrets.yaml` into this app's config folder (`/config/secrets.yaml`), as the Home Assistant one can no longer be read.
 
 ## About
 
