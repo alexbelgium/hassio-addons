@@ -34,6 +34,7 @@ env:
   # Add-ons checked every day: one add-on folder name per line
   ADDONS: >-
     enedisgateway2mqtt
+    enedisgateway2mqtt_dev
   LASTVERSION_VERSION: "3.6.20"
   AWESOMEVERSION_VERSION: "25.8.0"
 
