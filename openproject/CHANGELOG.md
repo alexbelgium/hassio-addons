@@ -1,4 +1,7 @@
  
+## 18.0.2 (2026-12-10)
+- Update to latest version from opf/openproject (changelog : https://github.com/opf/openproject/releases)
+ 
 ## 18.0.1 (2026-12-05)
 - Update to latest version from opf/openproject (changelog : https://github.com/opf/openproject/releases)
  
