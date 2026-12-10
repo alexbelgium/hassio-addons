@@ -14,7 +14,7 @@
 # 1 Build Image #
 #################
 
-ARG BUILD_UPSTREAM="2.22.1"
+ARG BUILD_UPSTREAM="2.33.3"
 FROM node:20-alpine AS web
 ARG BUILD_UPSTREAM
 
@@ -23,8 +23,7 @@ WORKDIR /src
 COPY patches/ /tmp/patches/
 RUN curl -fsSL "https://codeload.github.com/MyElectricalData/myelectricaldata_new/tar.gz/refs/tags/${BUILD_UPSTREAM}" -o /tmp/web.tar.gz && \
     tar -xzf /tmp/web.tar.gz --strip-components=1 "myelectricaldata_new-${BUILD_UPSTREAM}/apps" && \
-    patch -p1 --fuzz=0 < /tmp/patches/ingress.patch && \
-    patch -p1 --fuzz=0 < /tmp/patches/sync.patch
+    patch -p1 --fuzz=0 < /tmp/patches/ingress.patch
 
 WORKDIR /src/apps/web
 RUN npm ci && npm run build -- --base=./
@@ -39,8 +38,6 @@ ENV VITE_API_BASE_URL=./api \
 
 RUN rm -rf /usr/share/nginx/html
 COPY --from=web /src/apps/web/dist/ /usr/share/nginx/html/
-COPY --from=web /src/apps/api/src/adapters/myelectricaldata.py /app/src/adapters/
-COPY --from=web /src/apps/api/src/services/sync.py /app/src/services/
 
 ##################
 # 3 Install apps #

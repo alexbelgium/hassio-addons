@@ -1,4 +1,8 @@
  
+## 2.33.3 (2026-12-10)
+- Update to latest version from MyElectricalData/myelectricaldata_new (changelog : https://github.com/MyElectricalData/myelectricaldata_new/releases)
+- Drop patches/sync.patch: upstream now stops a sync on gateway errors (5xx, timeouts) and on Enedis rate limits, and reloads the sync status after a rollback (MED-131, MED-153)
+ 
 ## 2.22.1 (2026-12-05)
 - Update to latest version from MyElectricalData/myelectricaldata_new (changelog : https://github.com/MyElectricalData/myelectricaldata_new/releases)
 ## 2.16.0 (2026-12-01)
