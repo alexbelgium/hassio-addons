@@ -1,9 +1,9 @@
 {
   "github_fulltag": "true",
-  "last_update": "2026-12-05",
+  "last_update": "2026-12-10",
   "repository": "alexbelgium/hassio-addons",
   "slug": "plex",
   "source": "github",
   "upstream_repo": "linuxserver/docker-plex",
-  "upstream_version": "1.43.6.11212-fa660d0cd-ls336"
+  "upstream_version": "1.43.6.11212-fa660d0cd-ls337"
 }
