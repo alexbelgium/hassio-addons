@@ -1,4 +1,7 @@
  
+## 1.30.3 (2026-12-10)
+- Update to latest version from gotson/komga (changelog : https://github.com/gotson/komga/releases)
+ 
 ## 1.30.2.1 (2026-12-03)
 - Fix the web UI not loading through ingress since Home Assistant 2026.12: nginx now drops the new X-Forwarded-Prefix header, which made Komga build its asset urls without the /komga path (thanks @lolimanko, #3322)
  
