@@ -1,7 +1,4 @@
  
-## 2.33.3 (2026-12-10)
-- Update to latest version from MyElectricalData/myelectricaldata_new (changelog : https://github.com/MyElectricalData/myelectricaldata_new/releases)
- 
 ## 2.22.1 (2026-12-05)
 - Update to latest version from MyElectricalData/myelectricaldata_new (changelog : https://github.com/MyElectricalData/myelectricaldata_new/releases)
 ## 2.16.0 (2026-12-01)
