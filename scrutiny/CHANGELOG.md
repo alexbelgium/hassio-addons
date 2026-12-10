@@ -1,4 +1,7 @@
  
+## v1.80.6 (2026-12-10)
+- Update to latest version from Starosdev/scrutiny (changelog : https://github.com/Starosdev/scrutiny/releases)
+ 
 ## v1.80.2 (2026-11-14)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - README: document the Full Access workaround for SMART access to a disk Home Assistant OS uses itself, such as a moved data disk (#3261)
