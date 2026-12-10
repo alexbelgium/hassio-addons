@@ -128,7 +128,7 @@ When an upstream version is bumped, update `version` in `config.yaml`. If the ad
 
 **Upstream updates**: the `addons_updater` add-on, run outside GitHub Actions, bumps add-on versions to match upstream and pushes `Updater bot :` commits.
 
-**Daily upstream updates** (`daily_addon_updater.yaml` + `.github/scripts/daily_addon_updater.sh`): for a short list of add-ons (input `addons`, else repo variable `DAILY_UPDATE_ADDONS`, else `DEFAULT_ADDONS` in the workflow), repeats the addons_updater change daily, test-builds it, then pushes to master with the `DAILY_UPDATER_TOKEN` secret (or opens a PR without it). A failed test build opens an issue and pushes nothing.
+**Daily upstream updates** (`daily_addon_updater.yaml` + `.github/scripts/daily_addon_updater.sh`): for the add-ons in the workflow's `ADDONS` list (a manual run can pass others in its `addons` input), repeats the addons_updater change daily, test-builds it, then pushes to master with the `DAILY_UPDATER_TOKEN` secret (or opens a PR without it). A failed test build opens an issue and pushes nothing.
 
 Other automation workflows:
 - `daily_README.yaml` – Regenerates the root `README.md` add-on table.
