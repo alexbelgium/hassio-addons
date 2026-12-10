@@ -24,6 +24,7 @@ environment:
   shm_size: 1gb
 image: ghcr.io/alexbelgium/chromium-{arch}
 ingress: true
+ingress_port: 3000
 init: false
 map:
   - app_config:rw
