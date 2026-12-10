@@ -15,7 +15,8 @@
 #################
 
 ARG BUILD_UPSTREAM="2.33.3"
-FROM node:20-alpine AS web
+# Static files, identical on every arch: build them natively instead of under QEMU
+FROM --platform=$BUILDPLATFORM node:20-alpine AS web
 ARG BUILD_UPSTREAM
 
 RUN apk add --no-cache curl patch
