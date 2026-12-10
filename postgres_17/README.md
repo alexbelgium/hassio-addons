@@ -27,6 +27,15 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ![downloads evolution](https://raw.githubusercontent.com/alexbelgium/hassio-addons/master/postgres/stats.png)
 
+## ⚠ Home Assistant config folder no longer mounted
+
+This app no longer has access to the Home Assistant configuration folder (`/homeassistant`). All its data lives in its own app config folder (`/app_configs/xxx-postgres_17`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Nothing is deleted by this change.
+
+- **Updated regularly?** Nothing changes for you: your data was moved automatically by earlier versions.
+- **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. You can delete them once you have checked the app works.
+- **Options pointing to `/homeassistant/...`** no longer work. Use a path in `/config` (this app's folder), `/share` or `/media` instead.
+- **Using `!secret` in the options?** Copy your `secrets.yaml` into this app's config folder (`/config/secrets.yaml`), as the Home Assistant one can no longer be read.
+
 ## About
 
 PostgreSQL, often simply "Postgres", is an object-relational database management system (ORDBMS) with an emphasis on extensibility and standards-compliance. As a database server, its primary function is to store data, securely and supporting best practices, and retrieve it later, as requested by other software applications, be it those on the same computer or those running on another computer across a network (including the Internet). It can handle workloads ranging from small single-machine applications to large Internet-facing applications with many concurrent users. Recent versions also provide replication of the database itself for security and scalability.

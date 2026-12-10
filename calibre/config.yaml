@@ -79,7 +79,6 @@ map:
   - media:rw
   - share:rw
   - app_config:rw
-  - homeassistant_config:rw
   - ssl
 name: Calibre
 options:

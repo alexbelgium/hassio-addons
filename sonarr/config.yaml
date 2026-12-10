@@ -75,7 +75,6 @@ ingress_entry: sonarr
 init: false
 map:
   - app_config:rw
-  - homeassistant_config:rw
   - share:rw
   - media:rw
   - ssl

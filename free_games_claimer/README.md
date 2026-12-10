@@ -18,6 +18,15 @@ takes a significant amount of time.
 [donation-badge]: https://img.shields.io/badge/Buy%20me%20a%20coffee-%23d32f2f?logo=buy-me-a-coffee&style=flat&logoColor=white
 [paypal-badge]: https://img.shields.io/badge/Donate%20via%20PayPal-0070BA?logo=paypal&style=flat&logoColor=white
 
+## ⚠ Home Assistant config folder no longer mounted
+
+This app no longer has access to the Home Assistant configuration folder (`/homeassistant`). All its data lives in its own app config folder (`/app_configs/xxx-free_games_claimer`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Nothing is deleted by this change.
+
+- **Updated regularly?** Nothing changes for you: your data was moved automatically by earlier versions.
+- **Upgrading from a very old version?** Your data was not moved and is still in `/homeassistant/addons_config/free_games_claimer`. Stop the app, copy the content of that folder into `/app_configs/xxx-free_games_claimer`, then start the app again.
+- **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. You can delete them once you have checked the app works.
+- **Options pointing to `/homeassistant/...`** no longer work. Use a path in `/config` (this app's folder), `/share` or `/media` instead.
+
 ## About
 
 This add-on is based on

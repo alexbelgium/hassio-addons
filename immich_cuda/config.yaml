@@ -85,7 +85,6 @@ init: false
 map:
   - app_config:rw
   - backup:rw
-  - homeassistant_config:rw
   - media:rw
   - share:rw
   - ssl:rw

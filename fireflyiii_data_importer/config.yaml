@@ -70,7 +70,6 @@ image: ghcr.io/alexbelgium/fireflyiii_data_importer-{arch}
 init: false
 map:
   - app_config:rw
-  - homeassistant_config:rw
   - share:rw
   - ssl
 name: Firefly iii Data Importer

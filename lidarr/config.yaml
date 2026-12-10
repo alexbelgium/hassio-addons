@@ -72,7 +72,6 @@ image: ghcr.io/alexbelgium/lidarr_nas-{arch}
 init: false
 map:
   - app_config:rw
-  - homeassistant_config:rw
   - share:rw
   - media:rw
 name: Lidarr NAS

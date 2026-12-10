@@ -29,6 +29,15 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ![downloads evolution](https://raw.githubusercontent.com/alexbelgium/hassio-addons/master/photoprism/stats.png)
 
+## ⚠ Home Assistant config folder no longer mounted
+
+This app no longer has access to the Home Assistant configuration folder (`/homeassistant`). All its data lives in its own app config folder (`/app_configs/xxx-photoprism`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Nothing is deleted by this change.
+
+- **Updated regularly?** Nothing changes for you: your data was moved automatically by earlier versions.
+- **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. You can delete them once you have checked the app works.
+- **Options pointing to `/homeassistant/...`** no longer work. Use a path in `/config` (this app's folder), `/share` or `/media` instead.
+- **Using `!secret` in the options?** Copy your `secrets.yaml` into this app's config folder (`/config/secrets.yaml`), as the Home Assistant one can no longer be read.
+
 ## About
 
 A server-based application for browsing, organizing and sharing your personal photo collection.
