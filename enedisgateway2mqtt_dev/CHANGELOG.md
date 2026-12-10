@@ -1,3 +1,13 @@
+## 2.33.3 (2026-12-10)
+
+- **BREAKING** The dev channel moves to the MyElectricalData V2 client, like the main add-on, and follows V2 pre-releases. It shares its files with the main add-on.
+- **BREAKING** The V1 API has been retired ([issue #3317](https://github.com/alexbelgium/hassio-addons/issues/3317)). Create a new V2 account, grant Enedis consent, and enter `MED_CLIENT_ID` and `MED_CLIENT_SECRET` in the add-on options. [MyElectricalData V2](https://www.v2.myelectricaldata.fr)
+- **BREAKING** V2 ignores `config.yaml` for runtime configuration. The `mqtt_autodiscover` and `verbose` options are removed. Set up exporters again in the V2 UI.
+- **BREAKING** Linky and Tempo entity IDs are retained. EcoWatt uses `j0` in place of `J0`, and the `_last5day` and `_history` entities are gone. MQTT topics have changed, and VictoriaMetrics replaces InfluxDB.
+- **BREAKING** Home Assistant Energy statistic IDs have changed. The V2 **Complet (réinitialise)** export deletes all statistics under its prefix, V1 ones included. To keep them, change `statistic_id_prefix` before the first V2 export. With load curve data, the Energy dashboard covers the load curve period only.
+- Meter history imports automatically after the first V2 synchronization. V2 itself can only fetch 3 years of daily data and 2 years of load curves again. Tempo, EcoWatt, and configuration are excluded from the import. The V1 `cache.db` and `config.yaml` are never changed: the import reads a temporary copy.
+- Make a full Home Assistant backup before updating. To roll back, restore the add-on backup. The restored V1 client can no longer fetch data. The V2 database lives in `/data` and is included in add-on backups.
+- **BREAKING** V2 has no login, and anyone who can open it can read the saved Home Assistant token and MQTT password. The sidebar panel is therefore limited to administrators, and the direct port moves from 5000 to 8100 and is disabled by default, so port mappings saved with V1 no longer apply.
 
 ## 0.13.4 (2026-01-14)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
