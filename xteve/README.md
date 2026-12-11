@@ -34,8 +34,8 @@ From version 2.5.3.5, this app keeps its `config.yaml` and custom script in its 
 - **The Home Assistant config folder is now read-only** for this app. It is still read for `!secret` values in `secrets.yaml`.
 - **Options pointing to `/homeassistant/...` or `/config/addons_config/...`** must be changed to a path in `/config` (this app's folder), `/share` or `/media`.
 - **If a file could not be copied**, or a different file with the same name is already there, the log lists it and the app stops instead of starting with incomplete data. Fix the cause and start the app again: the copy is retried.
-- **Paths saved inside the app settings** that still point to `/config/addons_config/...` are listed in the log after the copy. Change them in the app.
-- **To copy again**, stop the app, delete `.migrated_from_homeassistant` from its app config folder, then start it. Files already there are kept.
+- **xTeVe's own settings** are not checked for old paths. If they point to `/config/addons_config/...`, change them in the app.
+- **To copy again**, stop the app, delete `.migrated_from_homeassistant` from its app config folder, then start it. Files already there are kept. Only do this when the first copy did not complete: a file the app has changed since then differs from the old one, so the app would stop.
 
 ## About
 

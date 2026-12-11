@@ -31,14 +31,14 @@ if [ ! -f "$MARKER" ]; then
         bashio::log.warning "Copying $src into this app's config folder ($dst)"
         mkdir -p "$dst"
         cp -a -n "$src"/. "$dst"/ || true
-        while IFS= read -r file; do
+        while IFS= read -r -d '' file; do
             file="${file#./}"
             if [ -L "$src/$file" ]; then
-                [ -L "$dst/$file" ] || missing="$missing $src/$file"
+                [ "$(readlink "$src/$file")" = "$(readlink "$dst/$file")" ] || missing="$missing $src/$file"
             elif ! cmp -s "$src/$file" "$dst/$file"; then
                 missing="$missing $src/$file"
             fi
-        done < <(cd "$src" && find . ! -type d)
+        done < <(cd "$src" && find . ! -type d -print0)
         if grep -rIlq --include='*.json' --include='*.xml' --include='*.conf' --include='*.yaml' --include='*.yml' "/config/addons_config" "$dst" 2> /dev/null; then
             bashio::log.warning "Some files in $dst still refer to /config/addons_config. Update those paths in the app settings:"
             grep -rIl --include='*.json' --include='*.xml' --include='*.conf' --include='*.yaml' --include='*.yml' "/config/addons_config" "$dst" 2> /dev/null || true
@@ -51,7 +51,7 @@ if [ ! -f "$MARKER" ]; then
         [ -f "$src" ] || continue
         found=true
         cp -n "$src" "$dst" || true
-        [ -f "$dst" ] || missing="$missing $src"
+        cmp -s "$src" "$dst" || missing="$missing $src"
     done
     if [ -n "$missing" ]; then
         bashio::log.error "These files are missing or differ in /config after the copy:$missing"
