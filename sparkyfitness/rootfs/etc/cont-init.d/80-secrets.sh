@@ -9,8 +9,11 @@ ensure_secret() {
     local name="$1" generator="$2" file="/config/secrets/$1"
     if bashio::config.has_value "$name"; then
         # Keep a copy (the exported value, with any !secret resolved), so clearing
-        # the option later restores this value instead of generating a new one
-        (umask 077 && printf '%s' "${!name}" > "$file")
+        # the option later restores this value instead of generating a new one.
+        # Never replace a saved value with an empty one.
+        if [ -n "${!name:-}" ]; then
+            (umask 077 && printf '%s' "${!name}" > "$file")
+        fi
         return 0
     fi
     if [ ! -s "$file" ]; then
