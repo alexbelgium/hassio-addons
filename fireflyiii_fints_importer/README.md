@@ -27,6 +27,15 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ![downloads evolution](https://raw.githubusercontent.com/alexbelgium/hassio-addons/master/fireflyiii_fints_importer/stats.png)
 
+## ⚠ Home Assistant config folder is now read-only
+
+This app now only has read-only access to the Home Assistant configuration folder (`/homeassistant`), so it can still read `secrets.yaml` for `!secret` values. Its configuration lives in its own app config folder (`/app_configs/xxx-fireflyiii_fints_importer`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Files stored in `/share`, such as a media library or downloads, are not in that folder and are not part of that backup.
+
+- **Upgrading from a very old version?** Your data was not moved and is still in `/homeassistant/addons_config/fireflyiii_fints_importer`. Stop the app, copy the content of that folder into `/app_configs/xxx-fireflyiii_fints_importer/configurations`, then start the app again.
+- **Custom startup script:** if you still have `/homeassistant/addons_autoscripts/fireflyiii-fints-importer.sh`, copy it into `/app_configs/xxx-fireflyiii_fints_importer` as well.
+- **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. Earlier migrations could skip files without warning, so compare them with this app's folder and copy anything missing before deleting them.
+- **Options pointing to `/homeassistant/...`** can no longer be written to, and the app may fail to start until you change them. Use a path in `/config` (this app's folder) or `/share` instead. Stop the app and copy the existing files to the new path before you change the option.
+
 ## About
 
 ["Firefly III"](https://www.firefly-iii.org) is a (self-hosted) manager for your personal finances. It can help you keep track of your expenses and income, so you can spend less and save more. This tool allows you to import transactions from your FinTS enabled bank into Firefly III. It comes with a web GUI that guides you through the process.
@@ -81,8 +90,6 @@ The `Updates` option allows you to schedule automatic imports:
 
 Bank configurations (`.json` files) and import settings are stored in the add-on config folder:
 `/addon_configs/xxx_fireflyiii_fints_importer/configurations/`
-
-Files from the previous location `/config/addons_config/fireflyiii_fints_importer/` are moved there automatically on first start.
 
 For configuration file format, see: https://github.com/bnw/firefly-iii-fints-importer#storing-configurations
 

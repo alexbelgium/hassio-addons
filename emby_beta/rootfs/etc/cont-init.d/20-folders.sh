@@ -24,18 +24,6 @@ for dir in "${!directories[@]}"; do
     chown -R "$PUID:$PGID" "$dir"
 done
 
-if [ -d /homeassistant/emby ]; then
-    log "Migrate previous config location"
-    cp -rf /homeassistant/emby/* "$config_location"/
-    mv /homeassistant/emby /homeassistant/emby_migrated
-    chown -R "$PUID:$PGID" "$config_location"
-fi
-
-if [ -f /homeassistant/addons_autoscripts/emby-nas.sh ]; then
-    cp -rf /homeassistant/addons_autoscripts/emby-nas.sh "$config_location"/
-    mv /homeassistant/addons_autoscripts/emby-nas.sh /homeassistant/addons_autoscripts/emby-nas_migrated.sh
-fi
-
 declare -A links=(
     ["/emby/cache"]="$data_location/cache"
     ["/emby/config"]="$config_location"
