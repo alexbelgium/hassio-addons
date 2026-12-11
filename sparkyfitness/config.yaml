@@ -1,0 +1,53 @@
+arch:
+  - aarch64
+  - amd64
+backup: cold
+description: Self-hosted, privacy-first nutrition, fitness and health tracker for the whole family
+image: ghcr.io/alexbelgium/sparkyfitness-{arch}
+ingress: true
+ingress_stream: true
+init: false
+map:
+  - app_config:rw
+name: SparkyFitness
+options:
+  env_vars: []
+  ALLOW_PRIVATE_NETWORK_CORS: true
+  GARMIN_ENABLED: false
+  SPARKY_FITNESS_FRONTEND_URL: http://homeassistant.local:3004
+  USE_EXTERNAL_DB: false
+panel_icon: mdi:heart-pulse
+ports:
+  3004/tcp: 3004
+ports_description:
+  3004/tcp: Web interface and API (direct access, mobile apps, OAuth callbacks)
+schema:
+  env_vars:
+    - name: match(^[A-Za-z0-9_]+$)
+      value: str?
+  ALLOW_PRIVATE_NETWORK_CORS: bool
+  BETTER_AUTH_SECRET: password?
+  GARMIN_ENABLED: bool
+  SPARKY_FITNESS_ADMIN_EMAIL: str?
+  SPARKY_FITNESS_API_ENCRYPTION_KEY: password?
+  SPARKY_FITNESS_APP_DB_PASSWORD: password?
+  SPARKY_FITNESS_DB_HOST: str?
+  SPARKY_FITNESS_DB_NAME: str?
+  SPARKY_FITNESS_DB_PASSWORD: password?
+  SPARKY_FITNESS_DB_PORT: int?
+  SPARKY_FITNESS_DB_USER: str?
+  SPARKY_FITNESS_DISABLE_SIGNUP: bool?
+  SPARKY_FITNESS_EMAIL_FROM: str?
+  SPARKY_FITNESS_EMAIL_HOST: str?
+  SPARKY_FITNESS_EMAIL_PASS: password?
+  SPARKY_FITNESS_EMAIL_PORT: int?
+  SPARKY_FITNESS_EMAIL_SECURE: bool?
+  SPARKY_FITNESS_EMAIL_USER: str?
+  SPARKY_FITNESS_EXTRA_TRUSTED_ORIGINS: str?
+  SPARKY_FITNESS_FRONTEND_URL: str
+  SPARKY_FITNESS_LOG_LEVEL: list(DEBUG|INFO|WARN|ERROR|SILENT)?
+  TZ: str?
+  USE_EXTERNAL_DB: bool
+slug: sparkyfitness
+url: https://github.com/alexbelgium/hassio-addons/tree/master/sparkyfitness
+version: "1.13.2"
