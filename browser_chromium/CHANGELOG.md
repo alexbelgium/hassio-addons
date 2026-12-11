@@ -1,3 +1,6 @@
+## 2026.12.11 (2026-12-11)
+- Reuse the shared legacy/native Selkies compatibility scripts, including early native WM activation (#3349), one nginx HTTP listener on legacy images, and secure custom TLS handling. Existing published ports are unchanged; PASSWORD also protects ingress on a shared listener. DevTools remains legacy-only.
+
  
 ## 2026.12.10 (2026-12-10)
 - Update to latest version from linuxserver/docker-chromium (changelog : https://github.com/linuxserver/docker-chromium/releases)

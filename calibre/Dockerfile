@@ -146,4 +146,5 @@ HEALTHCHECK \
     --retries=5 \
     --start-period=30s \
     --timeout=25s \
-    CMD curl -A "HealthCheck: Docker/1.0" -s -f "http://127.0.0.1:${HEALTH_PORT}${HEALTH_URL}" &>/dev/null || exit 1
+    CMD status="$(curl -A "HealthCheck: Docker/1.0" -s --max-time 20 -o /dev/null -w '%{http_code}' "http://127.0.0.1:${HEALTH_PORT}${HEALTH_URL}")" && \
+        case "$status" in 2??|3??|401) exit 0 ;; *) exit 1 ;; esac

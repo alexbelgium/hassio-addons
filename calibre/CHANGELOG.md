@@ -1,3 +1,6 @@
+## 9.20.0.1 (2026-12-11)
+- Support both legacy nginx and native Selkies 2.3+ upstream images, including the native WM startup fix from Claude Desktop (#3349). Ingress uses the existing HTTP port 8080; HTTPS 8181, content server 8081 and wireless 9090 remain unchanged. The health check accepts an authentication challenge from a password-protected listener. PASSWORD also protects ingress on the shared HTTP listener.
+
  
 ## 9.20.0 (2026-12-05)
 - Update to latest version from linuxserver/docker-calibre (changelog : https://github.com/linuxserver/docker-calibre/releases)

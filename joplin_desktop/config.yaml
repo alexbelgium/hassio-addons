@@ -51,6 +51,7 @@ environment:
   TITLE: Joplin
 image: ghcr.io/alexbelgium/joplin_desktop-{arch}
 ingress: true
+ingress_port: 3000
 init: false
 map:
   - app_config:rw
@@ -103,5 +104,5 @@ schema:
 slug: joplin_desktop
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/tree/master/joplin_desktop
-version: "3.7.24"
+version: "3.7.24.1"
 video: true
