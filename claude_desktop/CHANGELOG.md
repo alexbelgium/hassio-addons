@@ -1,3 +1,6 @@
+## 20261211.1 (2026-12-11)
+- Fix empty desktop after the Selkies 2.3 migration by enabling its built-in window manager before the session starts, so it runs the existing Claude Desktop autostart script even with the add-on's parallel startup.
+
 ## 20261211 (2026-12-11)
 - Fix Home Assistant ingress returning 502 after the Selkies 2.3 migration: connect to its native HTTP listener on port 3000 instead of the removed nginx ingress listener (#3347).
 - Keep port 3000 internal and preserve the optional HTTPS port 3001.
