@@ -34,7 +34,7 @@ This app now only has read-only access to the Home Assistant configuration folde
 
 - **Upgrading from a very old version?** Your data was not moved and is still in `/homeassistant/addons_config/radarr`. Stop the app, copy the content of that folder into `/app_configs/xxx-radarr_nas`, then start the app again.
 - **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. Earlier migrations could skip files without warning, so compare them with this app's folder and copy anything missing before deleting them.
-- **Options pointing to `/homeassistant/...`** can no longer be written to. Use a path in `/config` (this app's folder), `/share` or `/media` instead. Stop the app and copy the existing files to the new path before you change the option, because the app does not move them.
+- **Options pointing to `/homeassistant/...`** can no longer be written to. Use a path in `/config` (this app's folder), `/share` or `/media` instead. Stop the app and copy the existing files to the new path before you change the option.
 
 ## About
 

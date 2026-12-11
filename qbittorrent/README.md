@@ -32,9 +32,9 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 This app now only has read-only access to the Home Assistant configuration folder (`/homeassistant`), so it can still read `secrets.yaml` for `!secret` values. Its configuration lives in its own app config folder (`/app_configs/xxx-qbittorrent`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Files stored in `/share` or `/media`, such as a media library or downloads, are not in that folder and are not part of that backup. Nothing is deleted by this change.
 
 - **Upgrading from a very old version?** Your data was not moved and is still in the Home Assistant config folder. Stop the app, copy the content of `/homeassistant/addons_config/qBittorrent` into `/app_configs/xxx-qbittorrent/qBittorrent`, the content of `/homeassistant/openvpn` into `/app_configs/xxx-qbittorrent/openvpn`, and `/homeassistant/addons_config/qbittorrent/config.yaml` into `/app_configs/xxx-qbittorrent`, then start the app again.
-- **Custom startup script:** if you still have `/homeassistant/addons_autoscripts/qbittorrent.sh`, copy it into `/app_configs/xxx-qbittorrent` as well.
+- **Custom startup script:** if you still have `/homeassistant/addons_autoscripts/qbittorrent.sh` or `/homeassistant/addons_autoscrips/qbittorrent.sh`, copy it into `/app_configs/xxx-qbittorrent` as well.
 - **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. Earlier migrations could skip files without warning, so compare them with this app's folder and copy anything missing before deleting them.
-- **Options pointing to `/homeassistant/...`** can no longer be written to. Use a path in `/config` (this app's folder), `/share` or `/media` instead. Stop the app and copy the existing files to the new path before you change the option, because the app does not move them.
+- **Options pointing to `/homeassistant/...`** can no longer be written to. Use a path in `/config` (this app's folder), `/share` or `/media` instead. Stop the app and copy the existing files to the new path before you change the option.
 
 ## About
 
