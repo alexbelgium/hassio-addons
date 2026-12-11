@@ -29,14 +29,6 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ![downloads evolution](https://raw.githubusercontent.com/alexbelgium/hassio-addons/master/immich_openvino/stats.png)
 
-## ⚠ Home Assistant config folder is now read-only
-
-This app now only has read-only access to the Home Assistant configuration folder (`/homeassistant`), so it can still read `secrets.yaml` for `!secret` values. Its configuration lives in its own app config folder (`/app_configs/xxx-immich_openvino`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Files stored in `/share` or `/media`, such as a media library or downloads, are not in that folder and are not part of that backup. The PostgreSQL database runs in a separate app or server (`DB_HOSTNAME`) and needs its own backup.
-
-- **Upgrading from a very old version of the immich app?** Data that was never moved is still in `/homeassistant/addons_config/immich`. Stop the app, copy the content of that folder into `/app_configs/xxx-immich_openvino`, then start the app again.
-- **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. Earlier migrations could skip files without warning, so compare them with this app's folder and copy anything missing before deleting them.
-- **Options pointing to `/homeassistant/...`** can no longer be written to, and the app may fail to start until you change them. Use a path in `/config` (this app's folder), `/share` or `/media` instead. Stop the app and copy the existing files to the new path before you change the option.
-
 ## About
 
 Self-hosted photo and video backup solution directly from your mobile phone with OpenVINO hardware acceleration support. This is the OpenVINO-enabled variant of Immich that provides hardware acceleration for machine learning tasks using Intel GPUs and CPUs.

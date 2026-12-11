@@ -27,14 +27,6 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ![downloads evolution](https://raw.githubusercontent.com/alexbelgium/hassio-addons/master/postgres/stats.png)
 
-## ⚠ Home Assistant config folder is now read-only
-
-This app now only has read-only access to the Home Assistant configuration folder (`/homeassistant`), so it can still read `secrets.yaml` for `!secret` values. Its configuration lives in its own app config folder (`/app_configs/xxx-postgres_latest`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Files stored in `/media`, such as a media library or downloads, are not in that folder and are not part of that backup.
-
-- **PostgreSQL data path:** if you copy an old `postgresql.conf` by hand, replace `/data/database` with `/config/database` in it.
-- **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. Earlier migrations could skip files without warning, so compare them with this app's folder and copy anything missing before deleting them.
-- **Options pointing to `/homeassistant/...`** can no longer be written to, and the app may fail to start until you change them. Use a path in `/config` (this app's folder) or `/media` instead. Stop the app and copy the existing files to the new path before you change the option.
-
 ## About
 
 PostgreSQL, often simply "Postgres", is an object-relational database management system (ORDBMS) with an emphasis on extensibility and standards-compliance. As a database server, its primary function is to store data, securely and supporting best practices, and retrieve it later, as requested by other software applications, be it those on the same computer or those running on another computer across a network (including the Internet). It can handle workloads ranging from small single-machine applications to large Internet-facing applications with many concurrent users. Recent versions also provide replication of the database itself for security and scalability.

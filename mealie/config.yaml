@@ -79,7 +79,7 @@ image: ghcr.io/alexbelgium/mealie-{arch}
 ingress: true
 map:
   - app_config:rw
-  - homeassistant_config:ro
+  - homeassistant_config:rw
   - share:rw
   - ssl:rw
 name: Mealie

@@ -79,7 +79,7 @@ init: false
 map:
   - app_config:rw
   - all_app_configs:rw
-  - homeassistant_config:ro
+  - homeassistant_config:rw
   - media:rw
   - share:rw
   - ssl

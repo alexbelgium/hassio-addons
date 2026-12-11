@@ -89,7 +89,7 @@ if bashio::config.has_value "library_location"; then
 
     # Create symbolic link only if it doesn't already exist or is incorrect
     if [ ! -L "$DATA_LOCATION/library" ] || [ "$(readlink -f "$DATA_LOCATION/library")" != "$LIBRARY_LOCATION" ]; then
-        ln -sfn "$LIBRARY_LOCATION" "$DATA_LOCATION/library"
+        ln -sf "$LIBRARY_LOCATION" "$DATA_LOCATION/library"
     fi
 fi
 

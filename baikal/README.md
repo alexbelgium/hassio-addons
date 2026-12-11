@@ -28,13 +28,6 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ![downloads evolution](https://raw.githubusercontent.com/alexbelgium/hassio-addons/master/baikal/stats.png)
 
-## ⚠ Home Assistant config folder is now read-only
-
-This app now only has read-only access to the Home Assistant configuration folder (`/homeassistant`), so it can still read `secrets.yaml` for `!secret` values. Its calendars, contacts and settings are kept in the app's internal storage, which is included in this app's own backups. A MySQL database on another server is not included and needs its own backup.
-
-- **Upgrading from a very old version?** If `/homeassistant/addons_config/baikal` still exists, it holds data from that version that this app no longer reads. Keep it until you have checked that all your calendars and contacts are in the app.
-- **Options pointing to `/homeassistant/...`** can no longer be written to, and the app may fail to start until you change them. Use a path in `/config` (this app's folder) or `/share` instead. Stop the app and copy the existing files to the new path before you change the option.
-
 ## About
 
 ---

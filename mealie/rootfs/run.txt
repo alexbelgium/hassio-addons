@@ -79,6 +79,20 @@ done
 # MIGRATE DATA DIR #
 ####################
 
+# Migrate files
+if [ -d /homeassistant/addons_config/mealie_data ] && [ ! -f /homeassistant/addons_config/mealie_data/migrated ]; then
+    bashio::log.warning "Migrating data, current data will not be touched"
+    cp -rnf /homeassistant/addons_config/mealie_data/* /config/ || true
+    touch /homeassistant/addons_config/mealie_data/migrated
+    bashio::app.option "DATA_DIR" "/config"
+fi
+if [ -f /homeassistant/addons_config/mealie/config.yaml ] && [ ! -f /homeassistant/addons_config/mealie/migrated ]; then
+    bashio::log.warning "Migrating config.yaml, current data will not be touched"
+    cp -nf /homeassistant/addons_config/mealie/config.yaml /config/ || true
+    touch /homeassistant/addons_config/mealie/migrated
+    bashio::app.option "DATA_DIR" "/config"
+fi
+
 # Solve issues in migration
 if [ -d /config/recipes ] && [ -d /config/backups ]; then
     [ -d /config/addons_config ] && rm -r /config/addons_config && bashio::log.warning "Deleted /config/addons_config, it shouldn't be there"

@@ -74,7 +74,7 @@ ingress: true
 init: false
 map:
   - app_config:rw
-  - homeassistant_config:ro
+  - homeassistant_config:rw
   - share:rw
   - media:rw
 name: Sabnzbd

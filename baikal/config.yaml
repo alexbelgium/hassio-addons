@@ -67,7 +67,7 @@ devices:
 image: ghcr.io/alexbelgium/baikal-{arch}
 map:
   - app_config:rw
-  - homeassistant_config:ro
+  - homeassistant_config:rw
   - share:rw
   - ssl:ro
 name: Baikal
