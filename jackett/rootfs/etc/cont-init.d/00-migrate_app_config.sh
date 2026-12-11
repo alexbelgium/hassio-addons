@@ -45,11 +45,15 @@ if [ ! -f "$MARKER" ]; then
             grep -rIl --include='*.json' --include='*.xml' --include='*.conf' --include='*.yaml' --include='*.yml' "/config/addons_config" "$dst" 2> /dev/null || true
         fi
     done
-    if [ -f "$LEGACY_SCRIPT" ]; then
+    # Files stored by slug: the custom script and the env_vars config.yaml (01-config_yaml.sh)
+    for pair in "$LEGACY_SCRIPT:/config/${slug}.sh" "/homeassistant/addons_config/${slug}/config.yaml:/config/config.yaml"; do
+        src="${pair%%:*}"
+        dst="${pair#*:}"
+        [ -f "$src" ] || continue
         found=true
-        cp -n "$LEGACY_SCRIPT" "/config/${slug}.sh" || true
-        [ -f "/config/${slug}.sh" ] || missing="$missing $LEGACY_SCRIPT"
-    fi
+        cp -n "$src" "$dst" || true
+        [ -f "$dst" ] || missing="$missing $src"
+    done
     if [ -n "$missing" ]; then
         bashio::log.error "These files are missing or differ in /config after the copy:$missing"
         bashio::log.error "The app is stopped to protect your data. The old files were not changed. Fix the cause (for example free disk space, or move away a different file with the same name in /config) and start the app again."
