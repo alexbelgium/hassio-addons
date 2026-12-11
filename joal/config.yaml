@@ -8,6 +8,7 @@ ingress: true
 ingress_entry: entry
 map:
   - app_config:rw
+  - homeassistant_config:ro
 name: Joal
 options:
   env_vars: []
