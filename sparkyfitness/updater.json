@@ -1,0 +1,8 @@
+{
+  "last_update": "2026-12-11",
+  "repository": "alexbelgium/hassio-addons",
+  "slug": "sparkyfitness",
+  "source": "github",
+  "upstream_repo": "CodeWithCJ/SparkyFitness",
+  "upstream_version": "1.13.2"
+}

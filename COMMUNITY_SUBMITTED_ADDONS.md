@@ -25,6 +25,7 @@ When an issue mentions one of these add-ons (in the title or body), a GitHub Act
 | `omniroute` | [@veronoicc](https://github.com/veronoicc) |
 | `openproject` | [@baldarn](https://github.com/baldarn) |
 | `resiliosync` | [@tyjtyj](https://github.com/tyjtyj) |
+| `sparkyfitness` | [@veronoicc](https://github.com/veronoicc) |
 | `spotweb` | [@woutercoppens](https://github.com/woutercoppens) |
 | `tor` | [@akrigator](https://github.com/akrigator) |
 | `whatsapper` | [@baldarn](https://github.com/baldarn) |
