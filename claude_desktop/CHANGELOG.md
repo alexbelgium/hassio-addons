@@ -1,3 +1,7 @@
+## 20261211 (2026-12-11)
+- Fix Home Assistant ingress returning 502 after the Selkies 2.3 migration: connect to its native HTTP listener on port 3000 instead of the removed nginx ingress listener (#3347).
+- Keep port 3000 internal and preserve the optional HTTPS port 3001.
+
  
 ## 20261210 (2026-12-10)
 - Update to latest version from aaddrick/claude-desktop-debian (changelog : https://github.com/aaddrick/claude-desktop-debian/releases)

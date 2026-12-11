@@ -61,7 +61,7 @@ Git synchronization hooks. A repository is indexed only when it is listed in
 
 ## Features
 
-- Claude Desktop in single-app Selkies mode with Home Assistant ingress.
+- Claude Desktop in single-app Selkies mode with Home Assistant ingress (native HTTP port 3000; do not override `CUSTOM_PORT` or `SUBFOLDER` when using ingress).
 - Official Claude Code stable package powering Desktop cowork/dispatch
   sessions.
 - Persistent `$HOME` at the configured `data_location` (default `/data/data`),
@@ -96,7 +96,7 @@ Git synchronization hooks. A repository is indexed only when it is listed in
 | `PUID` / `PGID` | `1000` / `1000` | Numeric user and group of the shared `abc` desktop account that owns the data location and runs Claude Desktop. In bypass mode, a root `PUID` is automatically replaced at runtime by UID `1000` while the configured group is retained. |
 | `TZ` | | Optional timezone, for example `Europe/Brussels`. |
 | `KEYBOARD` | | Optional Selkies keyboard layout. |
-| `PASSWORD` | | Optional password for direct Selkies ports. |
+| `PASSWORD` | | Optional Selkies password. With the native Selkies web server, it also applies to ingress. |
 | `DRINODE` | | Optional GPU device override for Selkies. |
 | `MAX_RES` | _(unset)_ | Optional cap on the virtual screen, as `WIDTHxHEIGHT` (100-9999 per axis). Unset means the base image default, 15360x8640 — Selkies resizes dynamically below whatever the cap is, so this only sets the ceiling. Named `MAX_RES` because that is the environment variable the base image's Xvfb service reads. Setting it lowers the area Xvfb and the Selkies capture loop track for damage; the framebuffer itself is lazily populated, so this is a CPU saving, not a memory one. |
 | `DNS_server` | `8.8.8.8` | DNS server used by the standard DNS module. |
