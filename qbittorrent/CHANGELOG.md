@@ -1,3 +1,7 @@
+## 5.3.1.2 (2026-12-11)
+- ⚠ Breaking: the Home Assistant config folder (`/homeassistant`) is now mounted read-only. It is still read for `!secret` values in `secrets.yaml`. Options pointing to `/homeassistant/...` can no longer be written to: move them to `/config`, `/share` or `/media` (see the README)
+- Removed the legacy migration from `/homeassistant/addons_config`, which finished long ago. Data still there is not touched; the README explains how to recover it if needed (#3346)
+
 ## 5.3.1.1 (2026-12-02)
 
 - Fix: the VPN proxy (`vpn_proxy_enabled`) refused other add-ons with `Unauthorized connection from "fd0c:ac1e:2100::..."` because they reach it over the IPv6 add-on network, which was not allowed. The IPv6 add-on network is now allowed (#3250)

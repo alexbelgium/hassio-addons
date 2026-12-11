@@ -1,3 +1,7 @@
+## 35.0.3.2 (2026-12-11)
+- ⚠ Breaking: the Home Assistant config folder (`/homeassistant`) is now mounted read-only. It is still read for `!secret` values in `secrets.yaml`. Options pointing to `/homeassistant/...` can no longer be written to: move them to `/config`, `/share` or `/media` (see the README)
+- Removed the legacy migration from `/homeassistant/addons_config`, which finished long ago. Data still there is not touched; the README explains how to recover it if needed (#3346)
+
 ## 35.0.3.1 (2026-11-28)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from linuxserver/docker-nextcloud (changelog : https://github.com/linuxserver/docker-nextcloud/releases)

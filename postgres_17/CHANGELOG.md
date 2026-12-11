@@ -1,4 +1,8 @@
  
+## 17.10.1.5 (2026-12-11)
+- ⚠ Breaking: the Home Assistant config folder (`/homeassistant`) is now mounted read-only. It is still read for `!secret` values in `secrets.yaml`. Options pointing to `/homeassistant/...` can no longer be written to: move them to `/config`, `/share` or `/media` (see the README)
+- Removed the legacy migration from `/homeassistant/addons_config`, which finished long ago. Data still there is not touched; the README explains how to recover it if needed (#3346)
+
 ## 17.10.1.4 (2026-12-05)
 - Update to latest version from ghcr.io/immich-app/postgres
 - Upstream tag : 17-vectorchord1.5.0-pgvector0.8.7
