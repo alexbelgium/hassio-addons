@@ -359,11 +359,27 @@ jobs:
           labels: ${{ steps.info.outputs.labels }}
           build-args: ${{ steps.info.outputs.build_args }}
 
-      # Give temporary registry/network failures time to recover.
+      # Give temporary registry/network failures time to recover: wait 60 s, then
+      # up to about 20 more minutes while Docker Hub or ghcr.io does not answer.
+      # A fixed 60 s was too short for the Docker Hub outage that reverted #3346
+      # (run 48862624833). The pull is the one that failed there, and it leaves
+      # the BuildKit image in the local store.
       # A second failure remains fatal and ALWAYS triggers revert-on-failure.
       - name: Backoff before second build attempt
         if: steps.build.outcome == 'failure'
-        run: sleep 60
+        continue-on-error: true
+        run: |
+          sleep 60
+          deadline=$((SECONDS + 1200))
+          # ghcr.io answers 401 to an anonymous request when it is up
+          until timeout -k 10 60 docker pull -q moby/buildkit:buildx-stable-1 &&
+            [ "$(curl -s -m 20 -o /dev/null -w '%{http_code}' https://ghcr.io/v2/)" = 401 ]; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::warning::Docker Hub or ghcr.io still unreachable, retrying the build anyway"
+              break
+            fi
+            sleep 30
+          done
 
       # Retry the same build once. Do not use continue-on-error here.
       - name: Build ${{ matrix.addon }} add-on (retry after failed attempt)

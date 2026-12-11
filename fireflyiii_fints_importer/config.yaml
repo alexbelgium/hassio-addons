@@ -71,7 +71,7 @@ environment:
 image: ghcr.io/alexbelgium/fireflyiii_fints_importer-{arch}
 map:
   - app_config:rw
-  - homeassistant_config:rw
+  - homeassistant_config:ro
   - share:rw
   - ssl
 name: Firefly iii FinTS Importer
