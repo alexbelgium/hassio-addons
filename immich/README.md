@@ -31,7 +31,7 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ## ⚠ Home Assistant config folder is now read-only
 
-This app now only has read-only access to the Home Assistant configuration folder (`/homeassistant`), so it can still read `secrets.yaml` for `!secret` values. Its configuration lives in its own app config folder (`/app_configs/xxx-immich`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Files stored in `/share` or `/media`, such as a media library or downloads, are not in that folder and are not part of that backup. Nothing is deleted by this change.
+This app now only has read-only access to the Home Assistant configuration folder (`/homeassistant`), so it can still read `secrets.yaml` for `!secret` values. Its configuration lives in its own app config folder (`/app_configs/xxx-immich`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Files stored in `/share` or `/media`, such as a media library or downloads, are not in that folder and are not part of that backup. The PostgreSQL database runs in a separate app or server (`DB_HOSTNAME`) and needs its own backup. Nothing is deleted by this change.
 
 - **Upgrading from a very old version?** Your data was not moved and is still in `/homeassistant/addons_config/immich`. Stop the app, copy the content of that folder into `/app_configs/xxx-immich`, then start the app again.
 - **Custom startup script:** if you still have `/homeassistant/addons_autoscripts/immich.sh`, copy it into `/app_configs/xxx-immich` as well.
