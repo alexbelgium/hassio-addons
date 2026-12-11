@@ -29,11 +29,11 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ## ⚠ Home Assistant config folder is now read-only
 
-This app now only has read-only access to the Home Assistant configuration folder (`/homeassistant`), so it can still read `secrets.yaml` for `!secret` values. All its data lives in its own app config folder (`/app_configs/xxx-readarr`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Nothing is deleted by this change.
+This app now only has read-only access to the Home Assistant configuration folder (`/homeassistant`), so it can still read `secrets.yaml` for `!secret` values. Its configuration lives in its own app config folder (`/app_configs/xxx-readarr_nas`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Files stored in `/share` or `/media`, such as a media library or downloads, are not in that folder and are not part of that backup. Nothing is deleted by this change.
 
-- **Upgrading from a very old version?** Your data was not moved and is still in `/homeassistant/addons_config/readarr`. Stop the app, copy the content of that folder into `/app_configs/xxx-readarr`, then start the app again.
+- **Upgrading from a very old version?** Your data was not moved and is still in `/homeassistant/addons_config/readarr`. Stop the app, copy the content of that folder into `/app_configs/xxx-readarr_nas`, then start the app again.
 - **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. Earlier migrations could skip files without warning, so compare them with this app's folder and copy anything missing before deleting them.
-- **Options pointing to `/homeassistant/...`** can no longer be written to. Use a path in `/config` (this app's folder), `/share` or `/media` instead.
+- **Options pointing to `/homeassistant/...`** can no longer be written to. Use a path in `/config` (this app's folder), `/share` or `/media` instead. Stop the app and copy the existing files to the new path before you change the option, because the app does not move them.
 
 ## About
 

@@ -18,7 +18,7 @@ if [ "$old_config_dir" != "$new_config_dir" ] && [ -d "$old_config_dir" ]; then
     echo "Migrating $old_config_dir to /app_configs/xxx-$slug"
     cp -rnf "$old_config_dir"/. "$new_config_dir"/ || true
     echo "Migrated to internal config folder accessible at /app_configs/xxx-$slug" \
-        > "$old_config_dir/.migrate"
+        > "$old_config_dir/.migrate" || true
 fi
 
 if [ "$old_config_location" != "$new_config_location" ]; then
