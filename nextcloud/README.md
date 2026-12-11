@@ -115,7 +115,7 @@ This addon supports custom scripts and environment variables through the `app_co
 
 ### Custom Script Example
 
-Create `/config/addons_autoscripts/nextcloud-ocr.sh` for custom initialization:
+Create `nextcloud-ocr.sh` in this app's config folder (`/app_configs/xxx-nextcloud_ocr`, which the app sees as `/config`) for custom initialization:
 
 ```bash
 #!/usr/bin/with-contenv bashio
@@ -126,7 +126,7 @@ Create `/config/addons_autoscripts/nextcloud-ocr.sh` for custom initialization:
 
 mkdir -p /scripts
 if [ ! -f /app/www/public/occ ]; then
-    cp /config/addons_autoscripts/"$(basename "${BASH_SOURCE}")" /scripts/ && exit 0
+    cp "${BASH_SOURCE}" /scripts/ && exit 0
 fi
 
 echo "Scanning files"
