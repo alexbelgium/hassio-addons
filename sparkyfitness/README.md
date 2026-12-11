@@ -113,7 +113,7 @@ Consequences worth knowing:
 
 The bundled PostgreSQL 18 stores its data in `/config/postgres`. `backup: cold` means the add-on is stopped during Home Assistant backups so the database files are consistent.
 
-To use an external database, enable `USE_EXTERNAL_DB` and set `SPARKY_FITNESS_DB_HOST` and `SPARKY_FITNESS_DB_PASSWORD` (and the port, name and user if they differ from the defaults). It needs PostgreSQL 15 or later. The owner role needs `CREATEROLE` (to create the `sparky_app` role), and for Admin > Backup restores also `CREATEDB` and `pg_signal_backend` (`GRANT pg_signal_backend TO <user>;`). A superuser has all of these.
+To use an external database, enable `USE_EXTERNAL_DB` and set `SPARKY_FITNESS_DB_HOST` and `SPARKY_FITNESS_DB_PASSWORD` (and the port, name and user if they differ from the defaults). It needs PostgreSQL 15 or later, and the database must already exist, owned by `SPARKY_FITNESS_DB_USER` (for example `CREATE DATABASE sparkyfitness_db OWNER sparky;`): the add-on does not create it. That owner role needs `CREATEROLE` to create the `sparky_app` role, plus `CREATEDB` and `pg_signal_backend` (`GRANT pg_signal_backend TO <user>;`) for Admin > Backup restores. A superuser has all of these. See the upstream [external database guide](https://github.com/CodeWithCJ/SparkyFitness/blob/v1.13.2/docs/src/install/external-database.md).
 
 Switching between the bundled and an external database does not migrate data. Use SparkyFitness' own backup and restore (Admin, Backup) to move it.
 
