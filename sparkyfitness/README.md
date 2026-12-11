@@ -107,12 +107,13 @@ Consequences worth knowing:
 - The mobile apps, MCP clients, passkeys, magic-link emails and the OAuth callbacks of the provider integrations use `SPARKY_FITNESS_FRONTEND_URL`. Connect those over the direct URL (port `3004`), not ingress.
 - Opening SparkyFitness by LAN IP address works because of `ALLOW_PRIVATE_NETWORK_CORS`.
 - An `https://` `SPARKY_FITNESS_FRONTEND_URL` together with `ALLOW_PRIVATE_NETWORK_CORS: false` makes cookies `Secure`, which breaks ingress when Home Assistant is served over plain HTTP.
+- Browsers do not separate cookies by port. If the direct URL and Home Assistant share a hostname (for example both on `homeassistant.local`), a session opened on the direct URL is also sent to the panel, and logging out in the panel can leave you signed in as that direct-URL user. Log out of the direct URL in the same browser, or reach it under a different hostname (such as the IP address).
 
 ## Database
 
 The bundled PostgreSQL 18 stores its data in `/config/postgres`. `backup: cold` means the add-on is stopped during Home Assistant backups so the database files are consistent.
 
-To use an external database, enable `USE_EXTERNAL_DB` and set `SPARKY_FITNESS_DB_HOST` and `SPARKY_FITNESS_DB_PASSWORD` (and the port, name and user if they differ from the defaults). It needs PostgreSQL 15 or later. The owner role needs `CREATEROLE` and must not be a superuser, or restores are refused.
+To use an external database, enable `USE_EXTERNAL_DB` and set `SPARKY_FITNESS_DB_HOST` and `SPARKY_FITNESS_DB_PASSWORD` (and the port, name and user if they differ from the defaults). It needs PostgreSQL 15 or later. The owner role needs `CREATEROLE` (to create the `sparky_app` role), and for Admin > Backup restores also `CREATEDB` and `pg_signal_backend` (`GRANT pg_signal_backend TO <user>;`). A superuser has all of these.
 
 Switching between the bundled and an external database does not migrate data. Use SparkyFitness' own backup and restore (Admin, Backup) to move it.
 

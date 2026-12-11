@@ -8,6 +8,7 @@ if ! bashio::config.true 'GARMIN_ENABLED'; then
 fi
 
 bashio::log.info "Starting the Garmin Connect microservice..."
-export GARMIN_SERVICE_PORT=8000
 cd /opt/sparkyfitness-garmin
-exec /opt/sparkyfitness-garmin/venv/bin/python main.py
+# main.py binds 0.0.0.0, which would expose the service to every container on
+# the hassio network: only the server in this container needs it
+exec /opt/sparkyfitness-garmin/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000
