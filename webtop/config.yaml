@@ -76,6 +76,7 @@ environment:
 host_dbus: true
 image: ghcr.io/alexbelgium/webtop-{arch}
 ingress: true
+ingress_port: 3000
 init: false
 map:
   - config:rw
@@ -138,5 +139,5 @@ slug: webtop-kde
 tmpfs: true
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "4.16.0.95.7"
+version: "4.16.0.95.8"
 video: true

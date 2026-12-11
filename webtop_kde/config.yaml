@@ -73,6 +73,7 @@ environment:
   shm_size: 1gb
 image: ghcr.io/alexbelgium/webtop_kde-{arch}
 ingress: true
+ingress_port: 3000
 init: false
 map:
   - app_config:rw
@@ -143,5 +144,5 @@ slug: webtop
 tmpfs: true
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "4.16.0.107"
+version: "4.16.0.107.1"
 video: true

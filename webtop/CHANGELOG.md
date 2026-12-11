@@ -1,3 +1,6 @@
+## 4.16.0.95.8 (2026-12-11)
+- Keep the pinned KasmVNC/legacy nginx image working while preparing for native Selkies 2.3+. Use one HTTP listener on 3000, retain existing direct ports and start the native WM before the desktop session when supported (#3349). PASSWORD also protects ingress on the shared HTTP listener.
+
 - Local disks: `localdisks` can now mount a single folder of a disk with `disk/folder` (e.g. `sda1/public` or `NAS/public`, mounted at `/mnt/<disk>/<folder>`). Existing values are unchanged.
 ## 4.16.0.95.7 (2026-08-01)
 

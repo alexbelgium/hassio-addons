@@ -1,3 +1,6 @@
+## 1.101.63-ls151.1 (2026-12-11)
+- Reuse the shared legacy/native Selkies compatibility scripts, including early native WM activation (#3349) and secure custom TLS handling. Keep ingress on 8099 and HTTPS on 3001. On native Selkies, PASSWORD also protects ingress; DevTools remains legacy-only.
+
  
 ## 1.101.63-ls151 (2026-12-10)
 - Update to latest version from linuxserver/docker-brave (changelog : https://github.com/linuxserver/docker-brave/releases)

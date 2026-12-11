@@ -1,5 +1,7 @@
 # Home assistant add-on: Webtop KDE Alpine
 
+**Desktop web server compatibility:** Ingress and direct HTTP share port 3000 with both legacy nginx and native Selkies. The configured `PASSWORD` also protects ingress. Direct HTTPS remains on port 3001. Native Selkies serves from the root path for Home Assistant ingress; do not override `CUSTOM_PORT`, `SUBFOLDER` or `SELKIES_SUBFOLDER` when using ingress. See the [Selkies compatibility and cleanup notes](../.templates/SELKIES_COMPATIBILITY.md).
+
 
 I maintain this and other Home Assistant add-ons in my free time: keeping up with upstream changes, HA changes, and testing on real hardware takes a lot of time (and some money). I use around 5-10 of my >110 addons so regularly I install test machines (and purchase some test services such as vpn) that I don't use myself to troubleshoot and improve the addons
 

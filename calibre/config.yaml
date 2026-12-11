@@ -66,6 +66,7 @@ devices:
   - /dev/nvme2
 environment:
   CALIBRE_CONFIG_DIRECTORY: /config
+  CUSTOM_PORT: "8080"
   FM_HOME: /config
   HOME: /config
   PGID: "0"
@@ -74,6 +75,7 @@ environment:
   shm_size: 1gb
 image: ghcr.io/alexbelgium/calibre-{arch}
 ingress: true
+ingress_port: 8080
 init: false
 map:
   - media:rw
@@ -117,5 +119,5 @@ schema:
 slug: calibre
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/tree/master/calibre
-version: "9.20.0"
+version: "9.20.0.1"
 video: true

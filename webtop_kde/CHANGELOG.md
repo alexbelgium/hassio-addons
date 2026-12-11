@@ -1,3 +1,6 @@
+## 4.16.0.107.1 (2026-12-11)
+- Support both legacy nginx and native Selkies 2.3+ upstream images. Use ingress on HTTP 3000, preserve direct ports and custom TLS, and enable the native WM before parallel session startup without overwriting existing autostart (#3349). PASSWORD also protects ingress on the shared HTTP listener.
+
  
 ## 4.16.0.107 (2026-12-10)
 - Update to latest version from linuxserver/docker-webtop (changelog : https://github.com/linuxserver/docker-webtop/releases)

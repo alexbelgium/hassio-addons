@@ -1,5 +1,7 @@
 # Home assistant add-on: Brave
 
+**Desktop web server compatibility:** With native Selkies, ingress uses HTTP port 8099 and also requires the configured `PASSWORD`; direct HTTPS remains on 3001. The optional DevTools proxy on port 9221 is only supported by legacy nginx. Native Selkies serves from the root path for Home Assistant ingress; do not override `CUSTOM_PORT`, `SUBFOLDER` or `SELKIES_SUBFOLDER` when using ingress. See the [Selkies compatibility and cleanup notes](../.templates/SELKIES_COMPATIBILITY.md).
+
 I maintain this and other Home Assistant add-ons in my free time: keeping up with upstream changes, HA changes, and testing on real hardware takes a lot of time (and some money). I use around 5-10 of my >110 addons so regularly I install test machines (and purchase some test services such as vpn) that I don't use myself to troubleshoot and improve the addons
 
 If this add-on saves you time or makes your setup easier, I would be very grateful for your support!

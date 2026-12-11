@@ -24,6 +24,7 @@ environment:
   shm_size: 1gb
 image: ghcr.io/alexbelgium/brave-{arch}
 ingress: true
+ingress_port: 8099
 init: false
 map:
   - app_config:rw
@@ -69,5 +70,5 @@ slug: brave
 tmpfs: true
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "1.101.63-ls151"
+version: "1.101.63-ls151.1"
 video: true

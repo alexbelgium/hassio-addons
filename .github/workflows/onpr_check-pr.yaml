@@ -48,6 +48,9 @@ jobs:
             | { grep -E '^[A-Za-z0-9._-]+$' || true; } | jq -R -s -c 'split("\n") | map(select(length > 0))')
           echo "Changed addons: $changed_addons"
           echo "changed_addons=$changed_addons" >> "$GITHUB_OUTPUT"
+      - name: Test Selkies startup compatibility
+        if: ${{ contains(fromJSON(steps.find_addons.outputs.changed_addons), 'browser_chromium') || contains(fromJSON(steps.find_addons.outputs.changed_addons), 'browser_brave') || contains(fromJSON(steps.find_addons.outputs.changed_addons), 'webtop') || contains(fromJSON(steps.find_addons.outputs.changed_addons), 'webtop_kde') || contains(fromJSON(steps.find_addons.outputs.changed_addons), 'joplin_desktop') || contains(fromJSON(steps.find_addons.outputs.changed_addons), 'calibre') }}
+        run: bash .github/scripts/test_selkies_compat.sh
       - name: Find changelog
         id: changed-files
         env:
