@@ -6,7 +6,8 @@ set -e
 # Copy legacy data from /homeassistant/addons_config once #
 ###########################################################
 # /homeassistant is read-only, so the legacy folders are never changed or deleted.
-# Existing files in /config are never overwritten. If a file cannot be copied, the
+# Existing files in /config are never overwritten. If a file is missing or differs
+# after the copy, the app is stopped so it never starts on incomplete data, and the
 # copy is retried at the next start.
 
 MARKER="/config/.migrated_from_homeassistant"
@@ -32,8 +33,16 @@ if [ ! -f "$MARKER" ]; then
         cp -a -n "$src"/. "$dst"/ || true
         while IFS= read -r file; do
             file="${file#./}"
-            [ -e "$dst/$file" ] || [ -L "$dst/$file" ] || missing="$missing $src/$file"
+            if [ -L "$src/$file" ]; then
+                [ -L "$dst/$file" ] || missing="$missing $src/$file"
+            elif ! cmp -s "$src/$file" "$dst/$file"; then
+                missing="$missing $src/$file"
+            fi
         done < <(cd "$src" && find . ! -type d)
+        if grep -rIlq --include='*.json' --include='*.xml' --include='*.conf' --include='*.yaml' --include='*.yml' "/config/addons_config" "$dst" 2> /dev/null; then
+            bashio::log.warning "Some files in $dst still refer to /config/addons_config. Update those paths in the app settings:"
+            grep -rIl --include='*.json' --include='*.xml' --include='*.conf' --include='*.yaml' --include='*.yml' "/config/addons_config" "$dst" 2> /dev/null || true
+        fi
     done
     if [ -f "$LEGACY_SCRIPT" ]; then
         found=true
@@ -41,11 +50,13 @@ if [ ! -f "$MARKER" ]; then
         [ -f "/config/${slug}.sh" ] || missing="$missing $LEGACY_SCRIPT"
     fi
     if [ -n "$missing" ]; then
-        bashio::log.error "These files could not be copied, the copy will be retried at the next start:$missing"
+        bashio::log.error "These files are missing or differ in /config after the copy:$missing"
+        bashio::log.error "The app is stopped to protect your data. The old files were not changed. Fix the cause (for example free disk space, or move away a different file with the same name in /config) and start the app again."
+        bashio::app.stop
     else
         date > "$MARKER"
         if [ "$found" = true ]; then
-            bashio::log.info "Copy complete. The old files in /homeassistant were left unchanged: delete them once the app works."
+            bashio::log.info "Copy complete. The old files in /homeassistant were left unchanged."
         fi
     fi
 fi
