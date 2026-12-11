@@ -27,6 +27,14 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ![downloads evolution](https://raw.githubusercontent.com/alexbelgium/hassio-addons/master/guacamole/stats.png)
 
+## ⚠ Home Assistant config folder is now read-only
+
+This app now only has read-only access to the Home Assistant configuration folder (`/homeassistant`), so it can still read `secrets.yaml` for `!secret` values. Its configuration lives in its own app config folder (`/app_configs/xxx-guacamole`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Files stored in `/share` or `/media`, such as a media library or downloads, are not in that folder and are not part of that backup.
+
+- **Upgrading from a very old version?** If the app starts with none of your connections and they are still in `/homeassistant/addons_config/guacamole`, stop the app and back up `/app_configs/xxx-guacamole`. Rename its `postgres` folder to `postgres_new` (do not delete it), copy the content of the old folder into `/app_configs/xxx-guacamole`. If the old folder had no `.database-version` file, delete the one left in `/app_configs/xxx-guacamole` so the app upgrades the restored database. Then start the app again. Users or passwords created since the upgrade are only in `postgres_new`, so recreate them afterwards. If your connections are already there, the old folder is an outdated copy: do not copy it over the current database.
+- **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. Earlier migrations could skip files without warning, so compare them with this app's folder and copy anything missing before deleting them.
+- **Options pointing to `/homeassistant/...`** can no longer be written to, and the app may fail to start until you change them. Use a path in `/config` (this app's folder), `/share` or `/media` instead. Stop the app and copy the existing files to the new path before you change the option.
+
 ## About
 
 [Apache Guacamole](https://guacamole.apache.org/) is a clientless remote desktop gateway that supports standard protocols like VNC, RDP, and SSH. It provides a web-based interface for accessing remote systems without requiring any client software on the user's device. Guacamole acts as a proxy, translating between the web-based frontend and the actual remote desktop protocols.

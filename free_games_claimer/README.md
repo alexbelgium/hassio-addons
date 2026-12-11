@@ -18,6 +18,15 @@ takes a significant amount of time.
 [donation-badge]: https://img.shields.io/badge/Buy%20me%20a%20coffee-%23d32f2f?logo=buy-me-a-coffee&style=flat&logoColor=white
 [paypal-badge]: https://img.shields.io/badge/Donate%20via%20PayPal-0070BA?logo=paypal&style=flat&logoColor=white
 
+## ⚠ Home Assistant config folder is now read-only
+
+This app now only has read-only access to the Home Assistant configuration folder (`/homeassistant`), so it can still read `secrets.yaml` for `!secret` values. Its configuration lives in its own app config folder (`/app_configs/xxx-free_games_claimer`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups.
+
+- **Upgrading from a very old version?** Your data was not moved and is still in `/homeassistant/addons_config/free_games_claimer`. Stop the app, copy the content of that folder into `/app_configs/xxx-free_games_claimer`, then start the app again.
+- **Custom startup script:** if you still have `/homeassistant/addons_autoscripts/free_games_claimer.sh`, copy it into `/app_configs/xxx-free_games_claimer` as well.
+- **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. Earlier migrations could skip files without warning, so compare them with this app's folder and copy anything missing before deleting them.
+- **Options pointing to `/homeassistant/...`** can no longer be written to, and the app may fail to start until you change them. Use a path in `/config` (this app's folder) instead. Stop the app and copy the existing files to the new path before you change the option.
+
 ## About
 
 This add-on is based on
