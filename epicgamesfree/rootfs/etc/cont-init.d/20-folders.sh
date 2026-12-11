@@ -3,6 +3,6 @@
 set -e
 
 # Define home
-HOME="/config/addons_config/epicgamesfree"
+HOME="/config"
 mkdir -p $HOME
 chmod -R 777 $HOME

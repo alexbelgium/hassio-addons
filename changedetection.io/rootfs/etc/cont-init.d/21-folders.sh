@@ -7,7 +7,7 @@ PUID=$(bashio::config "PUID")
 PGID=$(bashio::config "PGID")
 
 # Check data location
-LOCATION="/config/addons_config/changedetection.io"
+LOCATION="/config"
 
 # Check structure
 mkdir -p "$LOCATION"

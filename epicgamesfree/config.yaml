@@ -67,11 +67,12 @@ devices:
   - /dev/nvme1
   - /dev/nvme2
 environment:
-  CONFIG_DIR: /config/addons_config/epicgamesfree
+  CONFIG_DIR: /config
 image: ghcr.io/alexbelgium/epicgamesfree-{arch}
 init: false
 map:
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
 name: Epic Games Free
 options:
   env_vars: []
@@ -88,5 +89,5 @@ schema:
 slug: epicgamesfree
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2026.12.06"
+version: "2026.12.06.1"
 webui: "[PROTO:ssl]://[HOST]:[PORT:3000]"
