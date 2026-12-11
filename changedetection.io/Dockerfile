@@ -14,9 +14,9 @@
 # 1 Build Image #
 #################
 
-ARG BUILD_FROM=lscr.io/linuxserver/changedetection.io:latest
+ARG BUILD_FROM
 ARG BUILD_VERSION
-FROM ${BUILD_FROM}
+FROM lscr.io/linuxserver/changedetection.io:latest
 
 ##################
 # 2 Modify Image #
