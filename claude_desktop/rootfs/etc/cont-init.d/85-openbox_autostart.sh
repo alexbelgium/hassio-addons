@@ -24,3 +24,18 @@ if [ -f /defaults/autostart ]; then
 else
     bashio::log.warning "/defaults/autostart missing; leaving any existing openbox autostart untouched"
 fi
+
+# Selkies 2.3's stock startwm is a sleep-only placeholder. Its built-in WM
+# reads Openbox's autostart itself, but LSIO normally enables it in the
+# init-selkies-config oneshot. Our custom entrypoint runs that oneshot and
+# svc-selkies concurrently and rewrites their with-contenv shebangs.
+# Publish the setting before either starts and export it in the service
+# itself so startup cannot miss it. Do not start a second Claude process.
+SELKIES_RUN=/etc/s6-overlay/s6-rc.d/svc-selkies/run
+if grep -qs '^# selkies-session$' /defaults/startwm.sh && [ -f "$SELKIES_RUN" ]; then
+    sed -i '/^# ADDON native Selkies WM$/,+1d' "$SELKIES_RUN"
+    sed -i '1a # ADDON native Selkies WM\nexport SELKIES_WM=true' "$SELKIES_RUN"
+    mkdir -p /run/s6/container_environment
+    printf '%s' true > /run/s6/container_environment/SELKIES_WM
+    bashio::log.info "Enabled native Selkies window manager and Openbox-compatible autostart before session startup"
+fi
