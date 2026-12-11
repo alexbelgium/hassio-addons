@@ -18,12 +18,13 @@ sed -i "s|%%ingress_entry%%|${ingress_entry}|g" /etc/nginx/servers/ingress.conf
 
 # The public URL is substituted into both nginx sites below
 frontend_url="$(bashio::config 'SPARKY_FITNESS_FRONTEND_URL')"
-if [[ ! "$frontend_url" =~ ^https?://[^/]+ ]]; then
+if [[ ! "$frontend_url" =~ ^https?://[^/?#]+ ]]; then
     bashio::log.fatal "SPARKY_FITNESS_FRONTEND_URL must start with http:// or https:// (got '${frontend_url}')"
     exit 1
 fi
 frontend_origin="${BASH_REMATCH[0]}"
-sed -i "s|%%frontend_origin%%|${frontend_origin}|g" /etc/nginx/servers/ingress.conf
+frontend_origin_sed="$(printf '%s' "$frontend_origin" | sed -e 's/[|&\\]/\\&/g')"
+sed -i "s|%%frontend_origin%%|${frontend_origin_sed}|g" /etc/nginx/servers/ingress.conf
 
 # Render the upstream frontend's site template the way its docker-entrypoint.sh does,
 # with the backend on localhost and the port fixed to 3004 (the add-on's direct port)
