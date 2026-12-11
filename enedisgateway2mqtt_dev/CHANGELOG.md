@@ -1,3 +1,6 @@
+ 
+## 2.35.2 (2026-12-11)
+- Update to latest version from MyElectricalData/myelectricaldata_new (changelog : https://github.com/MyElectricalData/myelectricaldata_new/releases)
 ## 2.33.3 (2026-12-10)
 
 - **BREAKING** The dev channel moves to the MyElectricalData V2 client, like the main add-on, and follows V2 pre-releases. It shares its files with the main add-on.
