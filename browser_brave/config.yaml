@@ -24,7 +24,6 @@ environment:
   shm_size: 1gb
 image: ghcr.io/alexbelgium/brave-{arch}
 ingress: true
-ingress_port: 8099
 init: false
 map:
   - app_config:rw
