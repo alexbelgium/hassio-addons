@@ -8,7 +8,8 @@ environment:
 host_network: true
 image: ghcr.io/alexbelgium/xteve-{arch}
 map:
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
   - share:rw
   - ssl:ro
 name: Xteve
@@ -25,5 +26,5 @@ schema:
 slug: xteve
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: 2.5.3-4
+version: "2.5.3.5"
 webui: "[PROTO:ssl]://[HOST]:[PORT:34400]/web"

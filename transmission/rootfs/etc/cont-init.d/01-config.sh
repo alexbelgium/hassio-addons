@@ -11,16 +11,7 @@ declare PASS
 declare WHITELIST
 #declare HOST_WHITELIST
 
-CONFIGDIR="/config/addons_config/transmission"
-
-####################
-#  Migrate folders #
-####################
-
-if [ -d /config/transmission ]; then
-    cp -r /config/transmission /config/addons_config/transmission
-    rm -r /config/transmission
-fi
+CONFIGDIR="/config"
 
 ###############
 # PERMISSIONS #

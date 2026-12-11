@@ -27,6 +27,15 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ![downloads evolution](https://raw.githubusercontent.com/alexbelgium/hassio-addons/master/jackett/stats.png)
 
+## ⚠ Configuration moved to the app config folder
+
+From version 0.25.126.1, this app keeps its configuration in its own app config folder (`/app_configs/xxx-jackett_nas`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. At its first start it copies your existing files from `/homeassistant/addons_config/Jackett` and `/homeassistant/addons_config/cardigann` into that folder, together with your custom script from `/homeassistant/addons_autoscripts` if you had one. Nothing is overwritten and the old files are left unchanged, so you can check the app first and then delete them yourself.
+
+- **The Home Assistant config folder is now read-only** for this app. It is still read for `!secret` values in `secrets.yaml`.
+- **Options pointing to `/homeassistant/...` or `/config/addons_config/...`** must be changed to a path in `/config` (this app's folder), `/share` or `/media`.
+- **If a file could not be copied**, the log lists it and the copy is retried at the next start.
+- **To copy again**, stop the app, delete `.migrated_from_homeassistant` from its app config folder, then start it. Files already there are kept.
+
 ## About
 
 [jackett](https://github.com/jackett/jackett) - A fork of jackett to work with movies like Couchpotato.

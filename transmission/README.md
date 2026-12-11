@@ -28,6 +28,15 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ![downloads evolution](https://raw.githubusercontent.com/alexbelgium/hassio-addons/master/transmission/stats.png)
 
+## ⚠ Configuration moved to the app config folder
+
+From version 4.1.4.2, this app keeps its configuration in its own app config folder (`/app_configs/xxx-transmission_ls`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. At its first start it copies your existing files from `/homeassistant/addons_config/transmission` into that folder, together with your custom script from `/homeassistant/addons_autoscripts` if you had one. Nothing is overwritten and the old files are left unchanged, so you can check the app first and then delete them yourself.
+
+- **The Home Assistant config folder is now read-only** for this app. It is still read for `!secret` values in `secrets.yaml`.
+- **Options pointing to `/homeassistant/...` or `/config/addons_config/...`** must be changed to a path in `/config` (this app's folder), `/share` or `/media`.
+- **If a file could not be copied**, the log lists it and the copy is retried at the next start.
+- **To copy again**, stop the app, delete `.migrated_from_homeassistant` from its app config folder, then start it. Files already there are kept.
+
 ## About
 
 Transmission is a bittorrent client.
@@ -102,13 +111,13 @@ This addon supports mounting both local drives and remote SMB shares:
 - **Local drives**: See [Mounting Local Drives in Addons](https://github.com/alexbelgium/hassio-addons/wiki/Mounting-Local-Drives-in-Addons)
 - **Remote shares**: See [Mounting Remote Shares in Addons](https://github.com/alexbelgium/hassio-addons/wiki/Mounting-remote-shares-in-Addons)
 
-**Advanced Settings**: Complete transmission settings are available in `/share/transmission/settings.json`. Stop the addon before modifying as Transmission overwrites settings on shutdown.
+**Advanced Settings**: Complete transmission settings are available in `settings.json` in this app's config folder (`/app_configs/xxx-transmission_ls`). Stop the addon before modifying as Transmission overwrites settings on shutdown.
 
 ## Issues
 
 # If settings.json gets reseted in the log https://github.com/alexbelgium/hassio-addons/issues/1269
 - Install the Filebrowser addon
-- Delete the folders /homeassistant/addons_config/transmission and /homeassistant/addons_config/transmission-ls
+- Stop the app, back up then delete `settings.json` in `/app_configs/xxx-transmission_ls`, and start the app again
 
 [repository]: https://github.com/alexbelgium/hassio-addons
 
