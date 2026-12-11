@@ -2,6 +2,15 @@
 # shellcheck shell=bash
 set -e
 
+# Selkies 2.3 serves its web client and WebSockets on the HTTP port itself.
+# Home Assistant strips the ingress prefix; Selkies uses relative client URLs.
+# Keep the legacy nginx path for the other add-ons that share this script.
+INGRESS_PORT="$(bashio::app.ingress_port)"
+if [[ "${INGRESS_PORT}" == "3000" ]]; then
+    bashio::log.info "Using native Selkies HTTP for ingress on port 3000"
+    exit 0
+fi
+
 NGINX_CONFIG=/etc/nginx/sites-available/ingress.conf
 SUBFOLDER="$(bashio::app.ingress_entry)"
 
@@ -22,7 +31,7 @@ mv tmpfile "${NGINX_CONFIG}"
 sed -i '/listen \[::\]/d' "${NGINX_CONFIG}"
 
 # Adapt ports and upstream paths for Home Assistant ingress
-sed -i "s|3000|$(bashio::app.ingress_port)|g" "${NGINX_CONFIG}"
+sed -i "s|3000|${INGRESS_PORT}|g" "${NGINX_CONFIG}"
 sed -i "s|SUBFOLDER|/|g" "${NGINX_CONFIG}"
 # Same value 20-folders.sh exports to the Selkies services; both must move together or nginx
 # proxies the data websocket to a port nothing listens on. That script also normalises it into

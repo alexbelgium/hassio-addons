@@ -55,6 +55,7 @@ devices:
   - /dev/vhost-vsock
 environment:
   AUTO_GPU: "1"
+  CUSTOM_PORT: "3000"
   FM_HOME: /data/data
   HOME: /data/data
   PGID: "1000"
@@ -70,6 +71,7 @@ environment:
   TITLE: Claude Desktop
 image: ghcr.io/alexbelgium/claude_desktop-{arch}
 ingress: true
+ingress_port: 3000
 init: false
 hassio_api: true
 hassio_role: manager
@@ -180,5 +182,5 @@ schema:
 slug: claude_desktop
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "20261210"
+version: "20261211"
 video: true
