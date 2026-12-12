@@ -1,4 +1,7 @@
  
+## 0.71.2 (2026-12-12)
+- Update to latest version from linuxserver/docker-changedetection.io (changelog : https://github.com/linuxserver/docker-changedetection.io/releases)
+ 
 ## 0.71.1 (2026-12-10)
 - Update to latest version from linuxserver/docker-changedetection.io (changelog : https://github.com/linuxserver/docker-changedetection.io/releases)
  
