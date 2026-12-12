@@ -1,3 +1,7 @@
+## 1.5.8.6 (2026-12-12)
+- ⚠ Configuration moved from `/homeassistant/addons_config/spotweb` to this app's own config folder (`/app_configs/xxx-spotweb`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
+- The Home Assistant config folder is now mounted read-only (still used for `!secret`)
+
 - The Home Assistant project has deprecated support for the armv7, armhf and i386 architectures. Support wil be fully dropped in the upcoming Home Assistant 2025.12 release
 
 - Added support for configuring extra environment variables via the `env_vars` add-on option alongside config.yaml. See https://github.com/alexbelgium/hassio-addons/wiki/Add-Environment-variables-to-your-Addon-2 for details.

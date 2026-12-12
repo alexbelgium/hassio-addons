@@ -1,4 +1,8 @@
  
+## 2.2.44.1 (2026-12-12)
+- ⚠ `config.yaml` and the custom script moved from `/homeassistant/addons_config/grav` to this app's own config folder (`/app_configs/xxx-grav`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
+- The Home Assistant config folder is now mounted read-only (still used for `!secret`)
+
 ## 2.2.44 (2026-12-12)
 - Update to latest version from linuxserver/docker-grav (changelog : https://github.com/linuxserver/docker-grav/releases)
  
