@@ -71,7 +71,8 @@ image: ghcr.io/alexbelgium/flexget-{arch}
 init: false
 map:
   - share:rw
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
   - media
 name: Flexget
 options:
@@ -95,5 +96,5 @@ schema:
 slug: flexget
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "3.22.17"
+version: "3.22.17.1"
 webui: "[PROTO:ssl]://[HOST]:[PORT:5050]"

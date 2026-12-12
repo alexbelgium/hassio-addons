@@ -69,7 +69,8 @@ init: false
 map:
   - share:rw
   - media:rw
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
 name: Grav web server
 options:
   env_vars: []
@@ -89,5 +90,5 @@ schema:
 slug: grav
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2.2.44"
+version: "2.2.44.1"
 webui: "[PROTO:ssl]://[HOST]:[PORT:80]"

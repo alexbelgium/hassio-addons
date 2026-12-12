@@ -8,7 +8,8 @@ ingress: true
 init: false
 map:
   - ssl
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
   - backup:rw
 name: Spotweb
 options:
@@ -41,4 +42,4 @@ services:
 slug: spotweb
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/spotweb
-version: 1.5.8-5
+version: "1.5.8.6"
