@@ -98,7 +98,7 @@ FG_LOG_LEVEL: "info"
 
 ### Configuration File
 
-FlexGet uses a YAML configuration file located at `/config/flexget/config.yml`. Example:
+FlexGet uses a YAML configuration file located at `/config/config.yml` (this app's config folder). Example:
 
 ```yaml
 tasks:
