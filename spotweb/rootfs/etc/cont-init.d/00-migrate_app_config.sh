@@ -30,7 +30,14 @@ if [ ! -f "$MARKER" ]; then
         found=true
         bashio::log.warning "Copying $src into this app's config folder ($dst)"
         mkdir -p "$dst"
-        cp -a -n "$src"/. "$dst"/ || true
+        # Copy only what is missing. BusyBox "cp -n" skips everything when the destination exists.
+        (
+            cd "$src"
+            find . -type d -exec mkdir -p "$dst"/{} \;
+            find . ! -type d -print0 | while IFS= read -r -d '' f; do
+                [ -e "$dst/$f" ] || [ -L "$dst/$f" ] || cp -a "$f" "$dst/$f"
+            done
+        ) || true
         while IFS= read -r -d '' file; do
             file="${file#./}"
             if [ -L "$src/$file" ]; then
@@ -39,9 +46,9 @@ if [ ! -f "$MARKER" ]; then
                 missing="$missing $src/$file"
             fi
         done < <(cd "$src" && find . ! -type d -print0)
-        if grep -rIlq --include='*.json' --include='*.xml' --include='*.conf' --include='*.yaml' --include='*.yml' "/config/addons_config" "$dst" 2> /dev/null; then
+        if grep -rlq "/config/addons_config" "$dst" 2> /dev/null; then
             bashio::log.warning "Some files in $dst still refer to /config/addons_config. Update those paths in the app settings:"
-            grep -rIl --include='*.json' --include='*.xml' --include='*.conf' --include='*.yaml' --include='*.yml' "/config/addons_config" "$dst" 2> /dev/null || true
+            grep -rl "/config/addons_config" "$dst" 2> /dev/null || true
         fi
     done
     # Files stored by slug: the custom script and the env_vars config.yaml (01-config_yaml.sh)
@@ -50,7 +57,7 @@ if [ ! -f "$MARKER" ]; then
         dst="${pair#*:}"
         [ -f "$src" ] || continue
         found=true
-        cp -n "$src" "$dst" || true
+        [ -e "$dst" ] || cp "$src" "$dst" || true
         cmp -s "$src" "$dst" || missing="$missing $src"
     done
     if [ -n "$missing" ]; then
