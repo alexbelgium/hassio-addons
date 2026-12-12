@@ -10,7 +10,7 @@
 #               /`
 #=== Home Assistant Addon ===#
 
-ARG BUILD_UPSTREAM="3.8.54"
+ARG BUILD_UPSTREAM="3.8.55"
 
 #################
 # 1 Build Image #
