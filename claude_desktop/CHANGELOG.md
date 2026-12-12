@@ -1,3 +1,7 @@
+ 
+## 20261212 (2026-12-12)
+- Update to latest version from aaddrick/claude-desktop-debian (changelog : https://github.com/aaddrick/claude-desktop-debian/releases)
+- Upstream tag : v3.3.25+claude19.9903.0
 ## 20261211.1 (2026-12-11)
 - Fix empty desktop after the Selkies 2.3 migration by enabling its built-in window manager before the session starts, so it runs the existing Claude Desktop autostart script even with the add-on's parallel startup.
 

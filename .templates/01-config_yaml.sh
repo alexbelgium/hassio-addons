@@ -56,7 +56,7 @@ fi
 # Migrate if needed
 if [[ "$CONFIGLOCATION" == "/config" ]]; then
     # Migrate file
-    if [ -f "/homeassistant/addons_config/${slug}/config.yaml" ] && [ ! -L "/homeassistant/addons_config/${slug}" ]; then
+    if [ -f "/homeassistant/addons_config/${slug}/config.yaml" ] && [ ! -L "/homeassistant/addons_config/${slug}" ] && [ ! -f /config/config.yaml ]; then
         echo "Migrating config.yaml to new config location"
         mv "/homeassistant/addons_config/${slug}/config.yaml" /config/config.yaml
     fi

@@ -29,7 +29,7 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ## ⚠ Configuration moved to the app config folder
 
-From version 0.71.1.1, this app keeps its configuration in its own app config folder (`/app_configs/xxx-changedetection.io`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. At its first start it copies your existing files from `/homeassistant/addons_config/changedetection.io` into that folder, together with your custom script from `/homeassistant/addons_autoscripts` if you had one. Nothing is overwritten and the old files are left unchanged, so you can check the app first and delete them later.
+From version 0.71.2.1, this app keeps its configuration in its own app config folder (`/app_configs/xxx-changedetection.io`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. At its first start it copies your existing files from `/homeassistant/addons_config/changedetection.io` into that folder, together with your custom script from `/homeassistant/addons_autoscripts` if you had one. Nothing is overwritten and the old files are left unchanged, so you can check the app first and delete them later.
 
 - **The Home Assistant config folder is now read-only** for this app. It is still read for `!secret` values in `secrets.yaml`.
 - **Options pointing to `/homeassistant/...` or `/config/addons_config/...`** must be changed to a path in `/config` (this app's folder), `/share` or `/media`.

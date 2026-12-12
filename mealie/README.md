@@ -29,6 +29,14 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ![downloads evolution](https://raw.githubusercontent.com/alexbelgium/hassio-addons/master/mealie/stats.png)
 
+## ⚠ Home Assistant config folder is now read-only
+
+This app now only has read-only access to the Home Assistant configuration folder (`/homeassistant`), so it can still read `secrets.yaml` for `!secret` values. Its configuration lives in its own app config folder (`/app_configs/xxx-mealie`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Files stored in `/share`, such as a media library or downloads, are not in that folder and are not part of that backup.
+
+- **Upgrading from a very old version?** Your data was not moved and is still in `/homeassistant/addons_config/mealie_data` and `/homeassistant/addons_config/mealie`. Stop the app, copy the content of that folder into `/app_configs/xxx-mealie`, then start the app again.
+- **Leftover folders** in the Home Assistant config folder whose name ends with `_migrated`, or that contain a `migrated` file, are old copies. Earlier migrations could skip files without warning, so compare them with this app's folder and copy anything missing before deleting them.
+- **Options pointing to `/homeassistant/...`** can no longer be written to, and the app may fail to start until you change them. Use a path in `/config` (this app's folder) or `/share` instead. Stop the app and copy the existing files to the new path before you change the option.
+
 ## About
 
 Mealie is a self hosted recipe manager and meal planner with a RestAPI backend and a reactive frontend application built in Vue for a pleasant user experience for the whole family.
@@ -80,8 +88,6 @@ This addon supports custom scripts and environment variables through the `app_co
 
 - **Custom scripts**: See [Running Custom Scripts in Addons](https://github.com/alexbelgium/hassio-addons/wiki/Running-custom-scripts-in-Addons)
 - **env_vars option**: Use the add-on `env_vars` option to pass extra environment variables (uppercase or lowercase names). See https://github.com/alexbelgium/hassio-addons/wiki/Add-Environment-variables-to-your-Addon-2 for details.
-
-You can add environment variables by creating `/homeassistant/addons_config/xxx-mealie/config.yaml`.
 
 The complete list of options can be found here: https://nightly.mealie.io/documentation/getting-started/installation/backend-config/
 

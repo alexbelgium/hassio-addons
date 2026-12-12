@@ -70,7 +70,7 @@ image: ghcr.io/alexbelgium/fireflyiii_data_importer-{arch}
 init: false
 map:
   - app_config:rw
-  - homeassistant_config:rw
+  - homeassistant_config:ro
   - share:rw
   - ssl
 name: Firefly iii Data Importer
@@ -101,5 +101,5 @@ schema:
 slug: fireflyiii_data_importer
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2.3.10"
+version: "2.3.12"
 webui: "[PROTO:ssl]://[HOST]:[PORT:8080]"

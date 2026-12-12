@@ -30,4 +30,4 @@ schema:
   TZ: str?
 slug: enedisgateway2mqtt
 url: https://github.com/alexbelgium/hassio-addons
-version: "2.35.2"
+version: "2.37.4"
