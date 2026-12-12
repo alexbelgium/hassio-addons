@@ -1,3 +1,7 @@
+## 4.1.4.2 (2026-12-11)
+- ⚠ Configuration moved from `/homeassistant/addons_config/transmission` to this app's own config folder (`/app_configs/xxx-transmission_ls`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
+- The Home Assistant config folder is now mounted read-only (still used for `!secret`)
+
 ## 4.1.4.1 (2026-11-17)
 
 - The RPC password is no longer printed in the startup log, and a password containing a quote is now written correctly to settings.json

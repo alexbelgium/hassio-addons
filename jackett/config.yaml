@@ -73,7 +73,8 @@ environment:
 image: ghcr.io/alexbelgium/jackett_nas-{arch}
 init: false
 map:
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
   - share:rw
   - media:rw
   - ssl
@@ -106,5 +107,5 @@ schema:
 slug: jackett_nas
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/tree/master/jackett
-version: "0.25.136"
+version: "0.25.136.1"
 webui: http://[HOST]:[PORT:9117]

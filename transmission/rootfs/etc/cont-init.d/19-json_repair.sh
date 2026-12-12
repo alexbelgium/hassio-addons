@@ -2,7 +2,7 @@
 # shellcheck shell=bash
 set -e
 
-JSONTOCHECK='/config/addons_config/transmission/settings.json'
+JSONTOCHECK='/config/settings.json'
 JSONSOURCE='/defaults/settings.json'
 
 # If json already exists

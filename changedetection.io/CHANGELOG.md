@@ -1,4 +1,9 @@
  
+## 0.71.2.1 (2026-12-12)
+- ⚠ Configuration moved from `/homeassistant/addons_config/changedetection.io` to this app's own config folder (`/app_configs/xxx-changedetection.io`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
+- The Home Assistant config folder is now mounted read-only (still used for `!secret`)
+- Build `FROM` the multi-arch `lscr.io/linuxserver/changedetection.io:latest` image in the Dockerfile and drop `build.json`, whose image name failed the add-on linter
+
 ## 0.71.2 (2026-12-12)
 - Update to latest version from linuxserver/docker-changedetection.io (changelog : https://github.com/linuxserver/docker-changedetection.io/releases)
  
