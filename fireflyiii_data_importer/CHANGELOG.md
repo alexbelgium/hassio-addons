@@ -1,4 +1,7 @@
  
+## 2.3.12 (2026-12-12)
+- Update to latest version from firefly-iii/data-importer (changelog : https://github.com/firefly-iii/data-importer/releases)
+ 
 ## 2.3.10 (2026-12-05)
 - Update to latest version from firefly-iii/data-importer (changelog : https://github.com/firefly-iii/data-importer/releases)
  
