@@ -1,4 +1,7 @@
  
+## 8.19.26.2 (2026-12-13)
+- The Home Assistant config folder (`/config/addons_config`) is no longer mapped. This app never used it: its data stays in `/data`, unchanged (#3328)
+
 ## 8.19.26.1 (2026-11-30)
 
 - Documentation: how to lower the Elasticsearch heap with `env_vars`. No default changed.

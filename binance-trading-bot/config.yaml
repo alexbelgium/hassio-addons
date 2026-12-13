@@ -76,7 +76,8 @@ image: ghcr.io/alexbelgium/binance_trading_bot-{arch}
 ingress: true
 ingress_stream: true
 map:
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
 name: Binance Trading Bot
 options:
   env_vars: []
@@ -115,4 +116,4 @@ schema:
 slug: binance-trading-bot
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: 0.0.101.1
+version: 0.0.101.2

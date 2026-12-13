@@ -5,9 +5,9 @@ set -e
 ###########
 # FOLDERS #
 ###########
-FILES=$(jq ".filesPaths[0].pathString" /config/addons_config/ubooquity/preferences.json)
-COMICS=$(jq ".comicsPaths[0].pathString" /config/addons_config/ubooquity/preferences.json)
-BOOKS=$(jq ".booksPaths[0].pathString" /config/addons_config/ubooquity/preferences.json)
+FILES=$(jq ".filesPaths[0].pathString" /config/preferences.json)
+COMICS=$(jq ".comicsPaths[0].pathString" /config/preferences.json)
+BOOKS=$(jq ".booksPaths[0].pathString" /config/preferences.json)
 
-mkdir -p "$FILES" "$COMICS" "$BOOKS" /config/addons_config/ubooquity || true
-chown -R "$PUID:$PGID" "$FILES" "$COMICS" "$BOOKS" /config/addons_config/ubooquity || true
+mkdir -p "$FILES" "$COMICS" "$BOOKS" /config || true
+chown -R "$PUID:$PGID" "$FILES" "$COMICS" "$BOOKS" /config || true

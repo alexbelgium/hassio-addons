@@ -65,11 +65,12 @@ devices:
   - /dev/nvme1
   - /dev/nvme2
 environment:
-  PWG_LOCAL_DIR: /config/addons_config/piwigo
+  PWG_LOCAL_DIR: /config
 image: ghcr.io/alexbelgium/piwigo-{arch}
 init: false
 map:
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
   - media:rw
   - share:rw
   - ssl
@@ -100,5 +101,5 @@ schema:
 slug: piwigo
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "16.5.0"
+version: "16.5.0.1"
 webui: "[PROTO:ssl]://[HOST]:[PORT:80]"

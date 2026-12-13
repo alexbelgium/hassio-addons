@@ -27,6 +27,10 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ![downloads evolution](https://raw.githubusercontent.com/alexbelgium/hassio-addons/master/elasticsearch/stats.png)
 
+## ⚠ Home Assistant config folder no longer mapped
+
+From version 8.19.26.2, this app no longer has access to the Home Assistant config folder. It never used it: Elasticsearch keeps its data and settings in the app's internal storage (`/data`), which is unchanged, and `env_vars` are read from the app options. Nothing needs to be copied.
+
 ## About
 
 ---

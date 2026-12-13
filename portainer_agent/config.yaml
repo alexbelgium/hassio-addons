@@ -12,7 +12,8 @@ environment:
 image: ghcr.io/alexbelgium/portainer_agent-{arch}
 init: false
 map:
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
   - share:rw
   - ssl
 name: Portainer Agent
@@ -43,4 +44,4 @@ schema:
 slug: portainer_agent
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2.44.0.3"
+version: "2.44.0.4"

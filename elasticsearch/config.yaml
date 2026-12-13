@@ -71,8 +71,6 @@ environment:
   discovery.type: single-node
 host_network: true
 image: ghcr.io/alexbelgium/elasticsearch-{arch}
-map:
-  - config:rw
 name: Elasticsearch server
 options:
   env_vars: []
@@ -90,4 +88,4 @@ slug: elasticsearch
 startup: services
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/tree/master/elasticsearch
-version: "8.19.26.1"
+version: "8.19.26.2"
