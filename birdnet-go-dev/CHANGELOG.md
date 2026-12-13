@@ -1,3 +1,6 @@
+## 20261213 (13-12-2026)
+- Synced with upstream BirdNET-Go main (frontend dependency updates) and the current open fork PRs, including the updated PR #92 (optional pre-inference gate for bat models)
+
 ## 20261212.1 (12-12-2026)
 - Synced with upstream BirdNET-Go main and the current open fork PRs; PRs #63 and #79 are adapted to upstream's openfauna metadata removal (tphakala/birdnet-go#5408), which failed the 20261212 build
 
