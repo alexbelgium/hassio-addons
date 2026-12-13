@@ -59,12 +59,12 @@ if [ ! -f "$MARKER" ]; then
         bashio::log.warning "Copying $src into this app's config folder ($dst)"
         mkdir -p "$dst" || true
         # Copy only what is missing. BusyBox "cp -n" skips everything when the destination exists.
-        # Each file is copied under a temporary name first, so a copy cut short (disk full) is retried.
+        # Each file is copied under a short temporary name first, so a copy cut short (disk full) is retried.
         (
             cd "$src"
             find . -type d -exec mkdir -p "$dst"/{} \;
             find . ! -type d -print0 | while IFS= read -r -d '' f; do
-                [ -e "$dst/$f" ] || [ -L "$dst/$f" ] || { cp -a "$f" "$dst/$f.migrating" && mv "$dst/$f.migrating" "$dst/$f"; } || rm -f "${dst:?}/${f:?}.migrating"
+                [ -e "$dst/$f" ] || [ -L "$dst/$f" ] || { t="$(dirname "$dst/$f")/.migrating.tmp" && cp -a "$f" "$t" && mv "$t" "$dst/$f"; } || rm -f "$(dirname "${dst:?}/${f:?}")/.migrating.tmp"
             done
         ) || true
         while IFS= read -r -d '' file; do
