@@ -1,4 +1,8 @@
  
+## 1.92.0.1 (2026-12-12)
+- ⚠ Configuration moved from `/homeassistant/addons_config/autobrr` to this app's own config folder (`/app_configs/xxx-autobrr`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
+- The Home Assistant config folder is now mounted read-only (still used for `!secret`)
+
 ## 1.92.0 (2026-12-05)
 - Update to latest version from autobrr/autobrr (changelog : https://github.com/autobrr/autobrr/releases)
  

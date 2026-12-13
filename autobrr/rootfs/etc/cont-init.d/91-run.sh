@@ -17,4 +17,4 @@ true
 #############
 
 bashio::log.info "Starting app"
-exec /usr/local/bin/autobrr --config /config/addons_config/autobrr
+exec /usr/local/bin/autobrr --config /config

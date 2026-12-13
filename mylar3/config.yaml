@@ -70,7 +70,8 @@ environment:
 image: ghcr.io/alexbelgium/mylar3-{arch}
 init: false
 map:
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
   - share:rw
   - media:rw
 name: Mylar3
@@ -100,5 +101,5 @@ schema:
 slug: mylar3
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "0.11.0"
+version: "0.11.0.1"
 webui: "[PROTO:ssl]://[HOST]:[PORT:8090]"

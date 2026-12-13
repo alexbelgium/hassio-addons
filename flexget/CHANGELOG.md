@@ -1,4 +1,8 @@
  
+## 3.22.17.1 (2026-12-12)
+- ⚠ Configuration moved from `/homeassistant/addons_config/flexget` to this app's own config folder (`/app_configs/xxx-flexget`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
+- The Home Assistant config folder is now mounted read-only (still used for `!secret`)
+
 ## 3.22.17 (2026-12-10)
 - Update to latest version from wiserain/flexget
  

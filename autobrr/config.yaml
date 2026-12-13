@@ -75,7 +75,8 @@ image: ghcr.io/alexbelgium/autobrr-{arch}
 ingress: true
 init: false
 map:
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
   - share:rw
   - media:rw
   - ssl
@@ -108,4 +109,4 @@ schema:
 slug: autobrr
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/tree/master/autobrr
-version: "1.92.0"
+version: "1.92.0.1"
