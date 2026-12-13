@@ -27,6 +27,16 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ![downloads evolution](https://raw.githubusercontent.com/alexbelgium/hassio-addons/master/enedisgateway2mqtt/stats.png)
 
+## ⚠ Configuration moved to the app config folder
+
+From version 2.37.6.1, this app keeps its configuration in its own app config folder (`/app_configs/xxx-enedisgateway2mqtt`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. The app's own data stays in its internal storage as before; this folder only holds the V1 files used once for the history import. At its first start it copies your existing files from the folder of the `CONFIG_LOCATION` file (by default `/homeassistant/myelectricaldata`) into that folder, together with your custom script from `/homeassistant/addons_autoscripts` if you had one. Then the `CONFIG_LOCATION` option is changed to the new folder (by default `/config/config.yaml`) and the app restarts once. Nothing is overwritten and the old files are left unchanged, so you can check the app first and delete them later.
+
+- **The Home Assistant config folder is now read-only** for this app. It is still read for `!secret` values in `secrets.yaml`.
+- **Other options pointing to `/homeassistant/...` or `/config/addons_config/...`** must be changed to a path in `/config` (this app's folder).
+- **If a file could not be copied**, or a different file with the same name is already there, the log lists it and the app stops instead of starting with incomplete data. Fix the cause and start the app again: the copy is retried.
+- **Paths saved inside the app settings** that still point to `/config/addons_config/...` are listed in the log after the copy. Change them in the app.
+- **To copy again**, stop the app, delete `.migrated_from_homeassistant` from its app config folder, then start it. Files already there are kept. Only do this when the first copy did not complete: a file the app has changed since then differs from the old one, so the app would stop.
+
 ## About
 
 MyElectricalData V2 synchronizes your Enedis Linky data and can export it to Home Assistant, MQTT, and VictoriaMetrics. [MyElectricalData V2 source](https://github.com/MyElectricalData/myelectricaldata_new)
@@ -39,7 +49,7 @@ Create an account on the V2 portal, grant Enedis consent for each meter you want
 |--------|---------|-------------|
 | `MED_CLIENT_ID` | Empty | V2 client ID from the portal |
 | `MED_CLIENT_SECRET` | Empty | V2 client secret from the portal |
-| `CONFIG_LOCATION` | `/config/myelectricaldata/config.yaml` | Location of the V1 configuration used to locate the history database for import |
+| `CONFIG_LOCATION` | `/config/config.yaml` | Location of the V1 configuration used to locate the history database for import |
 | `TZ` | `Europe/Paris` | Add-on timezone |
 | `env_vars` | `[]` | Extra environment variables, supplied as name and value pairs |
 

@@ -1,4 +1,9 @@
  
+## 6.7.17.1 (2026-12-13)
+- ⚠ Configuration moved to this app's own config folder (`/app_configs/xxx-fireflyiii`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
+- The `CONFIG_LOCATION` option is changed to the new folder when it still points to the old one (new default `/config/config.yaml`), then the app restarts once
+- The Home Assistant config folder is now mounted read-only (still used for `!secret`)
+
 ## 6.7.17 (2026-12-12)
 - Update to latest version from firefly-iii/firefly-iii (changelog : https://github.com/firefly-iii/firefly-iii/releases)
  

@@ -28,6 +28,16 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ![downloads evolution](https://raw.githubusercontent.com/alexbelgium/hassio-addons/master/fireflyiii/stats.png)
 
+## ⚠ Configuration moved to the app config folder
+
+From version 6.7.17.1, this app keeps its configuration in its own app config folder (`/app_configs/xxx-fireflyiii`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. This includes the sqlite database and `APP_KEY_BACKUP.txt`. At its first start it copies your existing files from `/homeassistant/addons_config/fireflyiii` into that folder, together with your custom script from `/homeassistant/addons_autoscripts` if you had one. If the `CONFIG_LOCATION` option still points to the old folder, it is changed to the new one (by default `/config/config.yaml`) and the app restarts once. Nothing is overwritten and the old files are left unchanged, so you can check the app first and delete them later.
+
+- **The Home Assistant config folder is now read-only** for this app. It is still read for `!secret` values in `secrets.yaml`.
+- **Other options pointing to `/homeassistant/...` or `/config/addons_config/...`** must be changed to a path in `/config` (this app's folder) or `/share`.
+- **If a file could not be copied**, or a different file with the same name is already there, the log lists it and the app stops instead of starting with incomplete data. Fix the cause and start the app again: the copy is retried.
+- **Paths saved inside the app settings** that still point to `/config/addons_config/...` are listed in the log after the copy. Change them in the app.
+- **To copy again**, stop the app, delete `.migrated_from_homeassistant` from its app config folder, then start it. Files already there are kept. Only do this when the first copy did not complete: a file the app has changed since then differs from the old one, so the app would stop.
+
 ## About
 
 ["Firefly III"](https://www.firefly-iii.org) is a (self-hosted) manager for your personal finances. It can help you keep track of your expenses and income, so you can spend less and save more.
@@ -47,7 +57,7 @@ Configurations can be done through the app webUI, except for the following optio
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `APP_KEY` | str | `CHANGEME_32_CHARS_EuC5dfn3LAPzeO` | **CRITICAL**: 32-character encryption key - change before first run! |
-| `CONFIG_LOCATION` | str | `/config/addons_config/fireflyiii/config.yaml` | Location of additional config file |
+| `CONFIG_LOCATION` | str | `/config/config.yaml` | Location of additional config file |
 | `DB_CONNECTION` | list | `sqlite_internal` | Database type (sqlite_internal/mariadb_addon/mysql/pgsql) |
 | `DB_HOST` | str | | Database host (for external databases) |
 | `DB_PORT` | str | | Database port (for external databases) |
@@ -61,7 +71,7 @@ Configurations can be done through the app webUI, except for the following optio
 
 ```yaml
 APP_KEY: "SomeRandomStringOf32CharsExactly"
-CONFIG_LOCATION: "/config/addons_config/fireflyiii/config.yaml"
+CONFIG_LOCATION: "/config/config.yaml"
 DB_CONNECTION: "mariadb_addon"
 DB_HOST: "core-mariadb"
 DB_PORT: "3306"
