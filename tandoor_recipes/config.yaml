@@ -68,11 +68,12 @@ environment:
   DB_ENGINE: django.db.backends.sqlite3
   DISABLE_INGRESS: "true"
   MEDIA_ROOT: ""
-  POSTGRES_DB: /config/addons_config/tandoor_recipes/recipes.db
+  POSTGRES_DB: /config/recipes.db
   TRUSTED_PROXIES: "**"
 image: ghcr.io/alexbelgium/tandoor_recipes-{arch}
 map:
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
   - share:rw
   - media:rw
 name: Tandoor recipes
@@ -82,7 +83,7 @@ options:
   DB_TYPE: sqlite
   DEBUG: "0"
   SECRET_KEY: YOUR_SECRET_KEY
-  externalfiles_folder: /config/addons_config/tandoor_recipes/externalfiles
+  externalfiles_folder: /config/externalfiles
 panel_admin: false
 panel_icon: mdi:silverware-fork-knife
 panel_title: Tandoor Recipes
@@ -112,5 +113,5 @@ services:
 slug: tandoor_recipes
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2.7.9"
+version: "2.7.9.1"
 webui: http://[HOST]:[PORT:80]

@@ -66,12 +66,13 @@ devices:
   - /dev/nvme2
 image: ghcr.io/alexbelgium/gazpar2mqtt-{arch}
 map:
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
   - share:rw
 name: Gazpar2mqtt
 options:
   env_vars: []
-  CONFIG_LOCATION: /config/gazpar2mqtt/config.yaml
+  CONFIG_LOCATION: /config/config.yaml
   TZ: Europe/Paris
   mqtt_autodiscover: true
   verbose: true
@@ -88,4 +89,4 @@ services:
 slug: gazpar2mqtt
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "0.3.1"
+version: "0.3.1.1"

@@ -74,7 +74,8 @@ environment:
 image: ghcr.io/alexbelgium/transmission_openvpn-{arch}
 ingress: true
 map:
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
   - share:rw
   - media:rw
   - ssl
@@ -89,7 +90,7 @@ options:
   PGID: "0"
   PUID: "0"
   TRANSMISSION_DOWNLOAD_DIR: /share/downloads
-  TRANSMISSION_HOME: /config/addons_config/transmission
+  TRANSMISSION_HOME: /config
   TRANSMISSION_INCOMPLETE_DIR: /share/incomplete
   TRANSMISSION_WATCH_DIR: /share/watch_dir
   TRANSMISSION_WEB_UI: flood-for-transmission
@@ -138,4 +139,4 @@ schema:
 slug: transmission_openvpn
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "v5.5.2.1"
+version: "v5.5.2.2"

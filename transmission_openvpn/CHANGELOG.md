@@ -1,3 +1,9 @@
+ 
+## v5.5.2.2 (2026-12-13)
+- ⚠ Configuration moved to this app's own config folder (`/app_configs/xxx-transmission-openvpn`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
+- The `TRANSMISSION_HOME` option is changed to the new folder when it still points to the old one (new default `/config`), then the app restarts once
+- The Home Assistant config folder is now mounted read-only (still used for `!secret`)
+
 ## v5.5.2.1 (2026-11-17)
 
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)

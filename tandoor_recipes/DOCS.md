@@ -35,7 +35,7 @@ using external authentication. Tandoor Recipes supports this, but it is not impl
 
 ### External Recipe files
 
-The directory `/config/addons_config/tandoor_recipes/externalfiles` can be used for importing external files in to Tandoor. You can map this with /opt/recipes/externalfiles within Docker. As per directions here: https://docs.tandoor.dev/features/external_recipes/
+The directory `/config/externalfiles` can be used for importing external files in to Tandoor. You can map this with /opt/recipes/externalfiles within Docker. As per directions here: https://docs.tandoor.dev/features/external_recipes/
 The directories `/config`, `/media/`, and `/share/` are mapped in to the addon. you can create a folder manually in any of these locations and map it in to tandoor:
 - create a directory in the location you want, e.g. `/share/tandoor/recipebook/`
 - create an externalstorage location in tandoor - `/share/tandoor/`
