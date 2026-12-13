@@ -61,7 +61,8 @@ if [[ "$CONFIGLOCATION" == "/config" ]]; then
         mv "/homeassistant/addons_config/${slug}/config.yaml" /config/config.yaml
     fi
     # Migrate option
-    if [[ "$(bashio::config "CONFIG_LOCATION")" == "/config/addons_config"* ]] && [ -f /config/config.yaml ]; then
+    # Only when the option names a yaml file: tdarr's CONFIG_LOCATION is its data folder
+    if [[ "$(bashio::config "CONFIG_LOCATION")" == "/config/addons_config"*.yaml ]] && [ -f /config/config.yaml ]; then
         bashio::app.option "CONFIG_LOCATION" "/config/config.yaml"
         CONFIGSOURCE="/config/config.yaml"
     fi
