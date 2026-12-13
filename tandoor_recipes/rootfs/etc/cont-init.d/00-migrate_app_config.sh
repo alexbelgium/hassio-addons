@@ -17,7 +17,7 @@ MIGRATIONS=()
 # Adds the folder of a path option (or the file itself when it sits directly in
 # /config or /config/addons_config) if it was in the Home Assistant config folder
 add_option_path() {
-    local path="$1"
+    local path="${1%/}"
     if [ "$2" = file ]; then
         case "$(dirname "$path")" in
             /config | /config/addons_config) ;;
@@ -25,10 +25,11 @@ add_option_path() {
         esac
     fi
     case "$path" in
-        /config/addons_config) ;;
+        /config | /config/addons_config) WHOLE_FOLDER="$WHOLE_FOLDER $path" ;;
         /config/?*) MIGRATIONS+=("/homeassistant/${path#/config/}:$path") ;;
     esac
 }
+WHOLE_FOLDER=""
 MIGRATIONS=("/homeassistant/addons_config/tandoor_recipes:/config/addons_config/tandoor_recipes")
 # externalfiles_folder is copied too when it was elsewhere in the Home Assistant config folder
 case "$(bashio::config 'externalfiles_folder')" in
@@ -36,20 +37,23 @@ case "$(bashio::config 'externalfiles_folder')" in
     *) add_option_path "$(bashio::config 'externalfiles_folder')" dir ;;
 esac
 
-
 slug="${HOSTNAME/-/_}"
 slug="${slug#*_}"
 LEGACY_SCRIPT="/homeassistant/addons_autoscripts/${slug}.sh"
 
 if [ ! -f "$MARKER" ]; then
     missing=""
+    if [ -n "$WHOLE_FOLDER" ]; then
+        bashio::log.error "An option points to the whole folder$WHOLE_FOLDER. Move this app's files from /homeassistant into a subfolder of this app's config folder and set the option to it."
+        missing="$WHOLE_FOLDER"
+    fi
     found=false
     for pair in "${MIGRATIONS[@]}"; do
         src="${pair%%:*}"
         dst="${pair#*:}"
         if [ -f "$src" ]; then
             found=true
-            mkdir -p "$(dirname "$dst")"
+            mkdir -p "$(dirname "$dst")" || true
             [ -e "$dst" ] || cp -a "$src" "$dst" || true
             cmp -s "$src" "$dst" || missing="$missing $src"
             continue
@@ -57,7 +61,7 @@ if [ ! -f "$MARKER" ]; then
         [ -d "$src" ] || continue
         found=true
         bashio::log.warning "Copying $src into this app's config folder ($dst)"
-        mkdir -p "$dst"
+        mkdir -p "$dst" || true
         # Copy only what is missing. BusyBox "cp -n" skips everything when the destination exists.
         (
             cd "$src"
