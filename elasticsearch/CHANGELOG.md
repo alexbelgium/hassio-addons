@@ -1,7 +1,6 @@
  
 ## 8.19.26.2 (2026-12-13)
-- ⚠ `config.yaml` and the custom script moved from `/homeassistant/addons_config/elasticsearch` to this app's own config folder (`/app_configs/xxx-elasticsearch`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
-- The Home Assistant config folder is now mounted read-only (still used for `!secret`)
+- The Home Assistant config folder (`/config/addons_config`) is no longer mapped. This app never used it: its data stays in `/data`, unchanged (#3328)
 
 ## 8.19.26.1 (2026-11-30)
 

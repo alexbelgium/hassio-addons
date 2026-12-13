@@ -71,9 +71,6 @@ environment:
   discovery.type: single-node
 host_network: true
 image: ghcr.io/alexbelgium/elasticsearch-{arch}
-map:
-  - app_config:rw
-  - homeassistant_config:ro
 name: Elasticsearch server
 options:
   env_vars: []

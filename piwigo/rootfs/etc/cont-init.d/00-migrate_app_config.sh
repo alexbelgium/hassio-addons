@@ -71,3 +71,8 @@ if [ ! -f "$MARKER" ]; then
         fi
     fi
 fi
+
+# The nginx and php files saved by older versions point to the old folder
+grep -rl "/config/addons_config/piwigo" /config/nginx /config/php 2> /dev/null | while IFS= read -r f; do
+    sed -i "s=/config/addons_config/piwigo=/config=g" "$f"
+done || true
