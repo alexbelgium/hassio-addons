@@ -40,6 +40,15 @@ case "$(dirname "$location")" in
         done
         ;;
 esac
+# A V2 SQLite database set in /config through env_vars DATABASE_URL (the default is in /data)
+db="$(jq -r '.env_vars[]? | select(.name == "DATABASE_URL") | .value' /data/options.json 2> /dev/null || true)"
+case "$db" in
+    sqlite*:////config/*)
+        for f in "" -journal -wal -shm; do
+            add_option_path "/${db#*:////}$f" file
+        done
+        ;;
+esac
 
 slug="${HOSTNAME/-/_}"
 slug="${slug#*_}"
