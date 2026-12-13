@@ -51,7 +51,7 @@ if [ ! -f "$MARKER" ]; then
         if [ -f "$src" ]; then
             found=true
             mkdir -p "$(dirname "$dst")" || true
-            [ -e "$dst" ] || cp -a "$src" "$dst" || true
+            [ -e "$dst" ] || { cp -a "$src" "$dst.migrating" && mv "$dst.migrating" "$dst"; } || rm -f "${dst:?}.migrating"
             cmp -s "$src" "$dst" || missing="$missing $src"
             continue
         fi
@@ -60,11 +60,12 @@ if [ ! -f "$MARKER" ]; then
         bashio::log.warning "Copying $src into this app's config folder ($dst)"
         mkdir -p "$dst" || true
         # Copy only what is missing. BusyBox "cp -n" skips everything when the destination exists.
+        # Each file is copied under a temporary name first, so a copy cut short (disk full) is retried.
         (
             cd "$src"
             find . -type d -exec mkdir -p "$dst"/{} \;
             find . ! -type d -print0 | while IFS= read -r -d '' f; do
-                [ -e "$dst/$f" ] || [ -L "$dst/$f" ] || cp -a "$f" "$dst/$f"
+                [ -e "$dst/$f" ] || [ -L "$dst/$f" ] || { cp -a "$f" "$dst/$f.migrating" && mv "$dst/$f.migrating" "$dst/$f"; } || rm -f "${dst:?}/${f:?}.migrating"
             done
         ) || true
         while IFS= read -r -d '' file; do
@@ -82,7 +83,7 @@ if [ ! -f "$MARKER" ]; then
         dst="${pair#*:}"
         [ -f "$src" ] || continue
         found=true
-        [ -e "$dst" ] || cp "$src" "$dst" || true
+        [ -e "$dst" ] || { cp "$src" "$dst.migrating" && mv "$dst.migrating" "$dst"; } || rm -f "${dst:?}.migrating"
         cmp -s "$src" "$dst" || missing="$missing $src"
     done
     if [ -n "$missing" ]; then
