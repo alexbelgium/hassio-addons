@@ -30,7 +30,9 @@ add_option_path() {
     esac
 }
 WHOLE_FOLDER=""
-add_option_path "$(bashio::config 'TRANSMISSION_HOME')" dir
+for option in TRANSMISSION_HOME TRANSMISSION_DOWNLOAD_DIR TRANSMISSION_INCOMPLETE_DIR TRANSMISSION_WATCH_DIR; do
+    add_option_path "$(bashio::config "$option")" dir
+done
 
 slug="${HOSTNAME/-/_}"
 slug="${slug#*_}"

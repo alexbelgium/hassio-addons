@@ -9,6 +9,8 @@ set -e
 # Existing files in /config are never overwritten. If a file is missing or differs
 # after the copy, the app is stopped so it never starts on incomplete data, and the
 # copy is retried at the next start.
+# Named 00-aa so it runs before 00-global_var.sh, which writes $HOME/.bashrc into the
+# kometa folder (HOME=/config/addons_config/kometa).
 
 MARKER="/config/.migrated_from_homeassistant"
 # Each entry is "legacy folder or file:destination". The destination keeps the same
