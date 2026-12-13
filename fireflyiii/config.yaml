@@ -76,7 +76,7 @@ name: Firefly iii
 options:
   env_vars: []
   APP_KEY: CHANGEME_32_CHARS_EuC5dfn3LAPzeO
-  CONFIG_LOCATION: /config/config.yaml
+  CONFIG_LOCATION: /config/addons_config/fireflyiii/config.yaml
   DB_CONNECTION: sqlite_internal
   silent: "true"
 ports:

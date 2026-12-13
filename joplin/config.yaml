@@ -77,7 +77,7 @@ options:
   env_vars: []
   APP_BASE_URL: http://your_domain:port
   certfile: fullchain.pem
-  data_location: /config
+  data_location: /config/addons_config/joplin
   keyfile: privkey.pem
   ssl: false
 ports:

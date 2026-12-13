@@ -12,7 +12,7 @@ map:
 name: MyElectricalData Dev
 options:
   env_vars: []
-  CONFIG_LOCATION: /config/config.yaml
+  CONFIG_LOCATION: /config/myelectricaldata_dev/config.yaml
   MED_CLIENT_ID: ""
   MED_CLIENT_SECRET: ""
   TZ: Europe/Paris
