@@ -1,3 +1,8 @@
+ 
+## 3.1.0.1 (2026-12-13)
+- ⚠ Configuration moved from `/homeassistant/addons_config/ubooquity` to this app's own config folder (`/app_configs/xxx-ubooquity`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
+- The Home Assistant config folder is now mounted read-only (still used for `!secret`)
+
 - Local disks: `localdisks` can now mount a single folder of a disk with `disk/folder` (e.g. `sda1/public` or `NAS/public`, mounted at `/mnt/<disk>/<folder>`). Existing values are unchanged.
 - Added support for configuring extra environment variables via the `env_vars` add-on option alongside config.yaml. See https://github.com/alexbelgium/hassio-addons/wiki/Add-Environment-variables-to-your-Addon-2 for details.
 

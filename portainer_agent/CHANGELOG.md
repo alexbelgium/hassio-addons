@@ -1,4 +1,8 @@
  
+## 2.44.0.4 (2026-12-13)
+- ⚠ `config.yaml` and the custom script moved from `/homeassistant/addons_config/portainer_agent` to this app's own config folder (`/app_configs/xxx-portainer-agent`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
+- The Home Assistant config folder is now mounted read-only (still used for `!secret`)
+
 ## 2.44.0.3 (2026-12-04)
 
 - Set `CSRF_ALLOW_NO_ORIGIN=1` in the add-on environment, for consistency with the other Portainer add-ons

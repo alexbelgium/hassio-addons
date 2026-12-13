@@ -27,6 +27,16 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ![downloads evolution](https://raw.githubusercontent.com/alexbelgium/hassio-addons/master/piwigo/stats.png)
 
+## ⚠ Configuration moved to the app config folder
+
+From version 16.5.0.1, this app keeps its configuration in its own app config folder (`/app_configs/xxx-piwigo`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. Piwigo's `config` and `keys` folders stay in `/share/piwigo` as before. At its first start it copies your existing files from `/homeassistant/addons_config/piwigo` into that folder, together with your custom script from `/homeassistant/addons_autoscripts` if you had one. Nothing is overwritten and the old files are left unchanged, so you can check the app first and delete them later.
+
+- **The Home Assistant config folder is now read-only** for this app. It is still read for `!secret` values in `secrets.yaml`.
+- **Options pointing to `/homeassistant/...` or `/config/addons_config/...`** must be changed to a path in `/config` (this app's folder), `/share` or `/media`.
+- **If a file could not be copied**, or a different file with the same name is already there, the log lists it and the app stops instead of starting with incomplete data. Fix the cause and start the app again: the copy is retried.
+- **Paths saved inside the app settings** that still point to `/config/addons_config/...` are listed in the log after the copy. Change them in the app.
+- **To copy again**, stop the app, delete `.migrated_from_homeassistant` from its app config folder, then start it. Files already there are kept. Only do this when the first copy did not complete: a file the app has changed since then differs from the old one, so the app would stop.
+
 ## About
 
 Piwigo is a photo gallery software for the Web.
@@ -56,9 +66,9 @@ Configurations can be done through the app webUI, except for the following optio
 
 1. Create a user and database for Piwigo in a MySQL/MariaDB server
 2. In the database setup page, use IP address rather than hostname
-3. Edit nginx configuration in `/config/piwigo/nginx/site-confs` for SSL (port 443)
+3. Edit nginx configuration in `/config/nginx/site-confs` (this app's config folder) for SSL (port 443)
 4. Self-signed keys are in `/data/keys` (replace with your own if needed)
-5. Edit configuration files in `/config/piwigo` for email settings
+5. Edit configuration files in `/config` (this app's config folder) for email settings
 
 ### Options
 

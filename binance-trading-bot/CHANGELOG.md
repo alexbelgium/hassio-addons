@@ -1,3 +1,8 @@
+ 
+## 0.0.101.2 (2026-12-13)
+- ⚠ `config.yaml` and the custom script moved from `/homeassistant/addons_config/binance-trading-bot` to this app's own config folder (`/app_configs/xxx-binance-trading-bot`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
+- The Home Assistant config folder is now mounted read-only (still used for `!secret`)
+
 ## 0.0.101.1 (2026-08-08)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Fix broken builds: upstream retagged `:latest` to the v1.0.0 rewrite on 2026-07-31, so this add-on was building on an image its rootfs does not support. `build_from` is now pinned to `chrisleekr/binance-trading-bot:0.0.101`, the frozen v0 line this add-on targets.

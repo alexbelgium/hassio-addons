@@ -68,7 +68,8 @@ image: ghcr.io/alexbelgium/ubooquity-{arch}
 init: false
 map:
   - media:rw
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
   - share:rw
   - ssl
 name: Ubooquity
@@ -111,5 +112,5 @@ schema:
 slug: ubooquity
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: 3.1.0
+version: 3.1.0.1
 webui: "[PROTO:ssl]://[HOST]:[PORT:2206]/ubooquity/admin"

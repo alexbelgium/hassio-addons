@@ -15,13 +15,13 @@ if bashio::config.has_value 'theme'; then
     case "$CUSTOMUI" in
         "comixology2")
             curl -f -s -S -J -L -o /data/release.zip https://github.com/scooterpsu/Comixology_Ubooquity_2/releases/download/v3.4/comixology2.zip > /dev/null \
-                && unzip -o -q /data/release.zip -d /config/addons_config/ubooquity/themes/
+                && unzip -o -q /data/release.zip -d /config/themes/
             ;;
 
         "plextheme-master")
             curl -f -s -S -J -L -o /data/release.zip https://github.com/FinalAngel/plextheme/archive/master.zip > /dev/null \
-                && unzip -q /data/release.zip -d /config/addons_config/ubooquity/themes/
-            #    && mv /config/addons_config/ubooquity/themes/plextheme-master/ /config/addons_config/ubooquity/themes/
+                && unzip -q /data/release.zip -d /config/themes/
+            #    && mv /config/themes/plextheme-master/ /config/themes/
             ;;
 
         "default")
@@ -34,6 +34,6 @@ if bashio::config.has_value 'theme'; then
     rm /data/release.zip || true
 
     ### Set preference
-    jq --arg variable "$CUSTOMUI" '.theme = $variable' /config/addons_config/ubooquity/preferences.json | sponge /config/addons_config/ubooquity/preferences.json
+    jq --arg variable "$CUSTOMUI" '.theme = $variable' /config/preferences.json | sponge /config/preferences.json
 
 fi
