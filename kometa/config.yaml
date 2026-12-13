@@ -76,7 +76,7 @@ map:
 name: Kometa
 options:
   env_vars: []
-  KOMETA_CONFIG: /config/config.yml
+  KOMETA_CONFIG: /config/addons_config/kometa/config.yml
   PGID: 0
   PUID: 0
 privileged:

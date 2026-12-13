@@ -29,12 +29,11 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ## ⚠ Configuration moved to the app config folder
 
-From version 2.7.9.1, this app keeps its configuration in its own app config folder (`/app_configs/xxx-tandoor-recipes`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. At its first start it copies your existing files from `/homeassistant/addons_config/tandoor_recipes` (database, uploaded images and external files) into that folder, together with your custom script from `/homeassistant/addons_autoscripts` if you had one. If the `externalfiles_folder` option still points to the old folder (by default `/config/addons_config/tandoor_recipes/externalfiles`), it is changed to the same place in the new folder (by default `/config/externalfiles`) and the app restarts once. Nothing is overwritten and the old files are left unchanged, so you can check the app first and delete them later.
+From version 2.7.9.1, this app keeps its data in its own app config folder (`/app_configs/xxx-tandoor-recipes`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. At its first start it copies your existing files from `/homeassistant/addons_config/tandoor_recipes` (database, uploaded images and external files) and from `externalfiles_folder` if it was elsewhere in the Home Assistant config folder into that folder, at the same path, together with your custom script from `/homeassistant/addons_autoscripts` if you had one. The options keep their values: inside the app, `/config` is now the app config folder, so a path like `/config/addons_config/...` now points to the copy. Nothing is overwritten and the old files are left unchanged, so you can check the app first and delete them later.
 
-- **The Home Assistant config folder is now read-only** for this app. It is still read for `!secret` values in `secrets.yaml`.
-- **Other options pointing to `/homeassistant/...` or `/config/addons_config/...`** must be changed to a path in `/config` (this app's folder), `/share` or `/media`.
+- **The Home Assistant config folder is now read-only** for this app, at `/homeassistant`. It is still read for `!secret` values in `secrets.yaml`.
+- **Options pointing to `/homeassistant/...`** must be changed to a path in `/config` (this app's folder), `/share` or `/media`.
 - **If a file could not be copied**, or a different file with the same name is already there, the log lists it and the app stops instead of starting with incomplete data. Fix the cause and start the app again: the copy is retried.
-- **Paths saved inside the app settings** that still point to `/config/addons_config/...` are listed in the log after the copy. Change them in the app.
 - **To copy again**, stop the app, delete `.migrated_from_homeassistant` from its app config folder, then start it. Files already there are kept. Only do this when the first copy did not complete: a file the app has changed since then differs from the old one, so the app would stop.
 
 ## About
@@ -76,7 +75,7 @@ SECRET_KEY: "your-very-long-secret-key-here"
 ALLOWED_HOSTS: "homeassistant.local,192.168.1.100"
 DB_TYPE: "sqlite"
 DEBUG: "0"
-externalfiles_folder: "/config/externalfiles"
+externalfiles_folder: "/config/addons_config/tandoor_recipes/externalfiles"
 # For external PostgreSQL:
 # POSTGRES_HOST: "core-postgres"
 # POSTGRES_PORT: "5432"
@@ -111,7 +110,7 @@ If you have in issue with your installation, please be sure to checkout github.
 [repository]: https://github.com/alexbelgium/hassio-addons
 
 ## External Recipe files
-The directory /config/externalfiles can be used for importing external files in to Tandoor. You can map this with /opt/recipes/externalfiles within Docker.
+The directory /config/addons_config/tandoor_recipes/externalfiles can be used for importing external files in to Tandoor. You can map this with /opt/recipes/externalfiles within Docker.
 As per directions here: https://docs.tandoor.dev/features/external_recipes/
 
 

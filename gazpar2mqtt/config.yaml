@@ -72,7 +72,7 @@ map:
 name: Gazpar2mqtt
 options:
   env_vars: []
-  CONFIG_LOCATION: /config/config.yaml
+  CONFIG_LOCATION: /config/gazpar2mqtt/config.yaml
   TZ: Europe/Paris
   mqtt_autodiscover: true
   verbose: true

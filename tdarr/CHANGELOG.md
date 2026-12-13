@@ -1,8 +1,7 @@
  
 ## 3.12.00.1 (2026-12-13)
-- ⚠ Configuration moved to this app's own config folder (`/app_configs/xxx-tdarr`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
-- The `CONFIG_LOCATION` option is changed to the new folder when it still points to the old one (new default `/config`), then the app restarts once
-- The Home Assistant config folder is now mounted read-only (still used for `!secret`)
+- ⚠ Data moved to this app's own config folder (`/app_configs/xxx-tdarr`), which is included in the app's backups. The files are copied at first start to the same path, so options keep working; nothing is overwritten and the old folder is left unchanged (#3328)
+- The Home Assistant config folder is now mounted read-only at `/homeassistant` (still used for `!secret`)
 
 ## 3.12.00 (2026-12-10)
 - Update to latest version from haveagitgat/tdarr

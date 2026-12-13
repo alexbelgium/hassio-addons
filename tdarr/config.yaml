@@ -97,7 +97,7 @@ map:
 name: Tdarr
 options:
   env_vars: []
-  CONFIG_LOCATION: /config
+  CONFIG_LOCATION: /config/addons_config/tdarr
 panel_admin: false
 panel_icon: mdi:file-search
 ports:

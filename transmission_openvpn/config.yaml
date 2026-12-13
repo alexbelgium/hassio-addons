@@ -90,7 +90,7 @@ options:
   PGID: "0"
   PUID: "0"
   TRANSMISSION_DOWNLOAD_DIR: /share/downloads
-  TRANSMISSION_HOME: /config
+  TRANSMISSION_HOME: /config/addons_config/transmission
   TRANSMISSION_INCOMPLETE_DIR: /share/incomplete
   TRANSMISSION_WATCH_DIR: /share/watch_dir
   TRANSMISSION_WEB_UI: flood-for-transmission

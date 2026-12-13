@@ -11,18 +11,26 @@ set -e
 # copy is retried at the next start.
 
 MARKER="/config/.migrated_from_homeassistant"
-# Each entry is "legacy folder:destination"
+# Each entry is "legacy folder or file:destination". The destination keeps the same
+# path, so the app's options and the paths saved in its files stay valid.
 MIGRATIONS=()
-# Each entry is "option:old path:new path"
-REWRITES=()
-# The data folder is the CONFIG_LOCATION option (default /config/addons_config/tdarr)
-location="$(bashio::config 'CONFIG_LOCATION')"
-case "$location" in
-    /config/?*)
-        MIGRATIONS=("/homeassistant/${location#/config/}:/config")
-        REWRITES=("CONFIG_LOCATION:$location:/config")
-        ;;
-esac
+# Adds the folder of a path option (or the file itself when it sits directly in
+# /config or /config/addons_config) if it was in the Home Assistant config folder
+add_option_path() {
+    local path="$1"
+    if [ "$2" = file ]; then
+        case "$(dirname "$path")" in
+            /config | /config/addons_config) ;;
+            *) path="$(dirname "$path")" ;;
+        esac
+    fi
+    case "$path" in
+        /config/addons_config) ;;
+        /config/?*) MIGRATIONS+=("/homeassistant/${path#/config/}:$path") ;;
+    esac
+}
+add_option_path "$(bashio::config 'CONFIG_LOCATION')" dir
+
 
 slug="${HOSTNAME/-/_}"
 slug="${slug#*_}"
@@ -34,6 +42,13 @@ if [ ! -f "$MARKER" ]; then
     for pair in "${MIGRATIONS[@]}"; do
         src="${pair%%:*}"
         dst="${pair#*:}"
+        if [ -f "$src" ]; then
+            found=true
+            mkdir -p "$(dirname "$dst")"
+            [ -e "$dst" ] || cp -a "$src" "$dst" || true
+            cmp -s "$src" "$dst" || missing="$missing $src"
+            continue
+        fi
         [ -d "$src" ] || continue
         found=true
         bashio::log.warning "Copying $src into this app's config folder ($dst)"
@@ -54,10 +69,6 @@ if [ ! -f "$MARKER" ]; then
                 missing="$missing $src/$file"
             fi
         done < <(cd "$src" && find . ! -type d -print0)
-        if grep -rlq "/config/addons_config" "$dst" 2> /dev/null; then
-            bashio::log.warning "Some files in $dst still refer to /config/addons_config. Update those paths in the app settings:"
-            grep -rl "/config/addons_config" "$dst" 2> /dev/null || true
-        fi
     done
     # Files stored by slug: the custom script and the env_vars config.yaml (01-config_yaml.sh)
     for pair in "$LEGACY_SCRIPT:/config/${slug}.sh" "/homeassistant/addons_config/${slug}/config.yaml:/config/config.yaml"; do
@@ -73,41 +84,9 @@ if [ ! -f "$MARKER" ]; then
         bashio::log.error "The app is stopped to protect your data. The old files were not changed. Fix the cause (for example free disk space, or move away a different file with the same name in /config) and start the app again."
         bashio::app.stop
     else
-        # Options that still point to the old folder now point to the copy
-        changed=false
-        failed=false
-        for rewrite in "${REWRITES[@]}"; do
-            opt="${rewrite%%:*}"
-            rest="${rewrite#*:}"
-            old="${rest%%:*}"
-            new="${rest#*:}"
-            value="$(bashio::config "$opt")"
-            case "$value" in
-                "$old" | "$old"/*)
-                    new="$new${value#"$old"}"
-                    bashio::log.warning "Changing option $opt from $value to $new"
-                    if bashio::app.option "$opt" "$new"; then
-                        changed=true
-                    else
-                        failed=true
-                    fi
-                    ;;
-            esac
-        done
-        if [ "$failed" = true ]; then
-            bashio::log.error "An option could not be changed. The app is stopped and the copy is checked again at the next start."
-            bashio::app.stop
-        else
-            date > "$MARKER"
-            if [ "$found" = true ]; then
-                bashio::log.info "Copy complete. The old files in /homeassistant were left unchanged."
-            fi
-            if [ "$changed" = true ]; then
-                bashio::log.warning "Restarting the app so that it uses the new option values"
-                bashio::app.restart
-                # Do not start with the old values while the restart is pending
-                while true; do sleep 3600; done
-            fi
+        date > "$MARKER"
+        if [ "$found" = true ]; then
+            bashio::log.info "Copy complete. The old files in /homeassistant were left unchanged."
         fi
     fi
 fi

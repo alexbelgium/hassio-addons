@@ -41,7 +41,7 @@ case $(bashio::config 'DB_TYPE') in
     sqlite)
         bashio::log.info "Using a local sqlite database"
         export DB_ENGINE="django.db.backends.sqlite3"
-        export POSTGRES_DB="/config/recipes.db"
+        export POSTGRES_DB="/config/addons_config/tandoor_recipes/recipes.db"
         ;;
 
         # tandoor recipes doesnt support mariadb.
@@ -104,10 +104,10 @@ esac
 # Launch app #
 ##############
 echo "Creating symlinks"
-mkdir -p /config/mediafiles
-chmod -R 755 /config
-export MEDIA_ROOT="/config/mediafiles"
-export STATIC_ROOT="/config/staticfiles"
+mkdir -p /config/addons_config/tandoor_recipes/mediafiles
+chmod -R 755 /config/addons_config/tandoor_recipes
+export MEDIA_ROOT="/config/addons_config/tandoor_recipes/mediafiles"
+export STATIC_ROOT="/config/addons_config/tandoor_recipes/staticfiles"
 
 # Set permissions
 echo "... setting permissions for nginx user"
@@ -117,7 +117,7 @@ groupmod -o -g 0 nginx
 if bashio::config.has_value "externalfiles_folder"; then
     externalfiles_folder="$(bashio::config "externalfiles_folder")"
 else
-    externalfiles_folder="/config/externalfiles"
+    externalfiles_folder="/config/addons_config/tandoor_recipes/externalfiles"
 fi
 mkdir -p "$externalfiles_folder"
 ln -s "$externalfiles_folder" /opt/recipes
