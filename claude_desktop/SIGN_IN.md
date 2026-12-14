@@ -221,22 +221,29 @@ own notice tells Linux users to install and unlock GNOME Keyring and launch with
 
 The launch-blocking prompt that got `gnome-keyring` removed came from starting it without a
 login keyring. `rootfs/defaults/autostart` now, as the desktop user and before the app starts:
-1. starts a D-Bus session if the desktop has none;
-2. runs `gnome-keyring-daemon --replace --unlock --daemonize --components=secrets`, feeding it a
-   random password kept in `~/.local/share/keyrings/.addon_keyring_password`. On first boot this
-   creates the `login` keyring (used as the default collection); on later boots it unlocks it.
-   Nothing is ever locked and a default collection always exists, so gnome-keyring never
-   prompts;
-3. launches the app with `--password-store=gnome-libsecret`.
-
-If the password file is missing while a `login.keyring` exists, that keyring could only be
-unlocked through a prompt, so it is renamed to `login.keyring.orphaned.<time>` and a new one is
-created. Every step is best-effort: a failure only means the sign-in is not saved.
+1. starts `gnome-keyring-daemon --replace --unlock --daemonize --components=secrets` on the
+   session bus the Selkies WM provides, with a fixed password on stdin and `XDG_DATA_HOME`
+   pointed at the add-on-owned `~/.local/share/claude-desktop-keyring`. First boot creates the
+   `login` keyring there (the default collection); later boots unlock it. Keyrings in
+   `~/.local/share/keyrings` (older add-on releases shipped gnome-keyring) are never touched.
+   An empty password does not work: gnome-keyring then creates no login keyring at all;
+2. closes every inherited descriptor above stderr first. The Selkies WM passes `autostart` a
+   lock descriptor and considers the app running until every holder exits; the daemonized
+   keyring would otherwise keep it and block a `RESTART_APP` relaunch (reproduced);
+3. waits up to 10 s, with `dbus-send`, until the default collection is unlocked, because the
+   daemon returns before it registers the Secret Service. Only then is the app launched with
+   `--password-store=gnome-libsecret`. With no session bus, no daemon, or a collection that stays
+   locked, it is launched with `--password-store=basic` instead: no prompt can block it, it just
+   forgets the sign-in, as before.
 
 Verified with the Electron binary shipped in Claude Desktop 19.9903.1 running a test app:
 with this setup `isEncryptionAvailable()` is `true` with backend `gnome_libsecret`, and a token
 encrypted in one run is decrypted in a fresh run after the keyring daemon and D-Bus session
 were restarted. With `--password-store=basic` the same binary reports backend `basic_text`.
+The autostart block itself was run the same way under a simulated WM (session bus plus an
+inherited lock descriptor): the lock had no holder once the app exited, a keyring with a
+different password fell back to `basic` without a prompt, and a pre-existing
+`~/.local/share/keyrings/login.keyring` was left unchanged.
 
 The keyring and its password live in the same persistent volume, so this gives no real at-rest
 protection over plain text (as noted in point 2 above); it is needed only because the app

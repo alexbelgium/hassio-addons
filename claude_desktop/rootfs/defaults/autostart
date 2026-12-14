@@ -1,44 +1,48 @@
 #!/usr/bin/env sh
 # Persist Claude Desktop sign-in across restarts.
 # Claude Desktop (Electron) stores its auth token via safeStorage. Current releases only
-# accept an OS keyring backend: it treats safeStorage as unavailable whenever Electron's
+# accept an OS keyring backend: they treat safeStorage as unavailable whenever Electron's
 # backend is "basic_text" (isEncryptionAvailable() && getSelectedStorageBackend() !== "basic_text"),
-# so the old --password-store=basic + plain-text opt-in no longer saves anything and the user
-# is asked to sign in again after every restart.
+# so --password-store=basic no longer saves anything and the sign-in is lost on every restart.
 #
-# So run gnome-keyring's Secret Service here, as the desktop user, and unlock (or create on
-# first boot) the "login" keyring non-interactively with a random password kept next to it in
-# the persistent home. gnome-keyring only prompts when a keyring is locked or no default
-# collection exists; --unlock does both up front, so there is never a prompt. The keyring
-# file and its password share the persistent volume, so this adds no real at-rest protection
-# over plain text; it exists because the app requires a keyring.
+# So run gnome-keyring's Secret Service on the session bus the Selkies WM provides, and create
+# (first boot) or unlock (later boots) its login keyring with a fixed password on stdin. The
+# keyring lives in an add-on-owned directory (the daemon's XDG_DATA_HOME), so a keyring left in
+# ~/.local/share/keyrings by an older release or by the user is never touched. The password is
+# not a secret: the keyring sits in the same persistent volume, so this gives no at-rest
+# protection over plain text; it exists only because the app requires a keyring.
 #
-# Every step is best-effort: a keyring failure must never stop Claude Desktop from starting
-# (it then only forgets the sign-in, as before).
-KEYRING_DIR="$HOME/.local/share/keyrings"
-KEYRING_PASS="$KEYRING_DIR/.addon_keyring_password"
-mkdir -p "$KEYRING_DIR" && chmod 700 "$KEYRING_DIR" 2> /dev/null
-if [ ! -s "$KEYRING_PASS" ]; then
-    # A login keyring without its password could only be unlocked through a prompt, which
-    # would block the app. Set it aside (it only ever held state the app refused to use).
-    if [ -f "$KEYRING_DIR/login.keyring" ]; then
-        mv -f "$KEYRING_DIR/login.keyring" "$KEYRING_DIR/login.keyring.orphaned.$(date +%s)" 2> /dev/null
-    fi
-    (umask 077 && head -c 32 /dev/urandom | base64 | tr -d '\n' > "$KEYRING_PASS") 2> /dev/null
+# The app is pointed at the keyring only once the default collection is confirmed unlocked on
+# this bus, because a locked one would open a password prompt that blocks the app. In every
+# other case it starts with --password-store=basic: it runs, but forgets the sign-in on restart.
+PASSWORD_STORE=basic
+KEYRING_DATA="$HOME/.local/share/claude-desktop-keyring"
+if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] && command -v gnome-keyring-daemon > /dev/null 2>&1; then
+    mkdir -p "$KEYRING_DATA" && chmod 700 "$KEYRING_DATA"
+    # The Selkies WM hands this script an inherited lock descriptor and treats the app as running
+    # until every holder exits. Close every descriptor above stderr before the daemon starts, so
+    # it does not keep that lock after Claude exits and block a RESTART_APP relaunch.
+    # shellcheck disable=SC2016
+    printf '%s' claude-desktop-addon | XDG_DATA_HOME="$KEYRING_DATA" bash -c '
+        for fd in /proc/$$/fd/*; do
+            n="${fd##*/}"
+            if [ "$n" -gt 2 ]; then eval "exec $n>&-"; fi
+        done
+        exec timeout 20 gnome-keyring-daemon --replace --unlock --daemonize --components=secrets' \
+        > /dev/null 2>&1
+    # The daemon returns before it registers the Secret Service and unlocks the keyring.
+    tries=0
+    while [ "$tries" -lt 20 ]; do
+        if dbus-send --session --print-reply --dest=org.freedesktop.secrets \
+            /org/freedesktop/secrets/aliases/default org.freedesktop.DBus.Properties.Get \
+            string:org.freedesktop.Secret.Collection string:Locked 2> /dev/null | grep -q 'boolean false'; then
+            PASSWORD_STORE=gnome-libsecret
+            break
+        fi
+        tries=$((tries + 1))
+        sleep 0.5
+    done
 fi
-if [ -s "$KEYRING_PASS" ] && command -v gnome-keyring-daemon > /dev/null 2>&1; then
-    if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && command -v dbus-launch > /dev/null 2>&1; then
-        eval "$(dbus-launch --sh-syntax 2> /dev/null)"
-        export DBUS_SESSION_BUS_ADDRESS
-    fi
-    if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
-        # libsecret reaches the daemon over this D-Bus session, so its stdout is not needed.
-        timeout 20 gnome-keyring-daemon --replace --unlock --daemonize --components=secrets \
-            < "$KEYRING_PASS" > /dev/null 2>&1 || true
-    fi
-fi
-# If the keyring could not be started, safeStorage is simply unavailable: the app still runs
-# and only forgets the sign-in on restart, as it did before this change.
 
 # Headroom is intentionally not injected into the Desktop process: Claude Desktop
 # force-overrides ANTHROPIC_BASE_URL (headroom #869), so Desktop uses the registered Headroom
@@ -85,4 +89,4 @@ fi
 
 # SHM_FLAGS must stay unquoted so it expands to a separate argument, or to nothing at all.
 # shellcheck disable=SC2086
-exec claude-desktop --no-sandbox --password-store=gnome-libsecret $SHM_FLAGS
+exec claude-desktop --no-sandbox --password-store="$PASSWORD_STORE" $SHM_FLAGS
