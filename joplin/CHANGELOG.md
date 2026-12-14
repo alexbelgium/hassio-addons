@@ -1,4 +1,9 @@
  
+## 3.7.6.1 (2026-12-13)
+- ⚠ Data moved to this app's own config folder (`/app_configs/xxx-joplin`), which is included in the app's backups. The files are copied at first start to the same path, so options keep working; nothing is overwritten and the old folder is left unchanged (#3328)
+- The "custom data location" warning is no longer shown for the default `data_location`
+- The Home Assistant config folder is now mounted read-only at `/homeassistant` (still used for `!secret`)
+
 ## 3.7.6 (2026-11-17)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from etechonomy/joplin-server (changelog : https://github.com/etechonomy/joplin-server/releases)

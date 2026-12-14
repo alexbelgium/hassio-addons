@@ -87,7 +87,7 @@ unlock_postgres_migrations() {
 LOCATION="$(bashio::config 'data_location')"
 if [[ "$LOCATION" == "null" || -z "$LOCATION" ]]; then
     LOCATION="/config/addons_config/joplin"
-else
+elif [[ "$LOCATION" != "/config/addons_config/joplin" ]]; then
     bashio::log.warning "Warning : a custom data location was selected, but the previous folder will NOT be copied. You need to do it manually"
 fi
 
