@@ -17,6 +17,10 @@ streamed desktop.
   see "Why v1.35 did not work" below. That patcher then regressed silently when upstream's
   bundle output changed shape — fixed again in 07308543.1; see "Why v1.37 stopped working"
   below.
+- **Current fix (Dec 2026):** Claude Desktop now rejects the `basic` backend outright, so the
+  v1.35/v1.37 approach stopped working again. The add-on is back on `gnome-keyring`, started
+  and unlocked without any prompt by the `autostart` script; see "Why the basic backend stopped
+  working" below. The `app.asar` patcher is removed.
 - **Planned only:** Problem A (in-desktop browser for OAuth) is intentionally not implemented.
   The image ships no browser; complete the login with the user-side workaround below.
 
@@ -200,6 +204,44 @@ successfully, the marker lands at the front of the main entry, a second run corr
 "Already patched" (idempotent), and unit tests cover the bare-IIFE, comment-hidden-directive,
 hashbang, and unterminated-comment cases.
 
+### Why the basic backend stopped working (Dec 2026)
+
+Current Claude Desktop builds (checked on 19.9903.1, whose main entry is now
+`.vite/build/launcher.js`) gate every secret on:
+
+```js
+safeStorage.isEncryptionAvailable() ? safeStorage.getSelectedStorageBackend() !== "basic_text" : false
+```
+
+With `--password-store=basic` the backend is always `basic_text`, so the plain-text opt-in
+injected by the patcher still applied cleanly but no longer changed anything: the app treats
+storage as unavailable, never saves the sign-in, and asks again after every restart. The app's
+own notice tells Linux users to install and unlock GNOME Keyring and launch with
+`--password-store=gnome-libsecret`, so that is what the add-on now does.
+
+The launch-blocking prompt that got `gnome-keyring` removed came from starting it without a
+login keyring. `rootfs/defaults/autostart` now, as the desktop user and before the app starts:
+1. starts a D-Bus session if the desktop has none;
+2. runs `gnome-keyring-daemon --replace --unlock --daemonize --components=secrets`, feeding it a
+   random password kept in `~/.local/share/keyrings/.addon_keyring_password`. On first boot this
+   creates the `login` keyring (used as the default collection); on later boots it unlocks it.
+   Nothing is ever locked and a default collection always exists, so gnome-keyring never
+   prompts;
+3. launches the app with `--password-store=gnome-libsecret`.
+
+If the password file is missing while a `login.keyring` exists, that keyring could only be
+unlocked through a prompt, so it is renamed to `login.keyring.orphaned.<time>` and a new one is
+created. Every step is best-effort: a failure only means the sign-in is not saved.
+
+Verified with the Electron binary shipped in Claude Desktop 19.9903.1 running a test app:
+with this setup `isEncryptionAvailable()` is `true` with backend `gnome_libsecret`, and a token
+encrypted in one run is decrypted in a fresh run after the keyring daemon and D-Bus session
+were restarted. With `--password-store=basic` the same binary reports backend `basic_text`.
+
+The keyring and its password live in the same persistent volume, so this gives no real at-rest
+protection over plain text (as noted in point 2 above); it is needed only because the app
+requires a keyring.
+
 ### One-time step after upgrading
 The previously-stored session is already stale. Complete **one** sign-in from a computer
 (mobile still can't finish the OAuth flow itself, per Problem A) — the session then persists
@@ -221,6 +263,10 @@ in the first place.
   leading `"use strict"` directive, and to look past leading comments/hashbang when deciding
   whether one is present.
 - `claude_desktop/Dockerfile` — corrected stale comment (gnome-keyring is not installed).
+- Dec 2026: `claude_desktop/Dockerfile` installs `gnome-keyring` again,
+  `claude_desktop/rootfs/defaults/autostart` starts and unlocks it and launches with
+  `--password-store=gnome-libsecret`, and `86-claude_safestorage.sh` and
+  `claude-safestorage-patch.js` are removed.
 - `claude_desktop/CHANGELOG.md` / `config.yaml` — v1.35, then v1.37, then 07308543.1.
 
 Problem A (in-desktop browser for OAuth) remains planned-only; not touched by this change.

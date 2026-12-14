@@ -1,22 +1,45 @@
 #!/usr/bin/env sh
 # Persist Claude Desktop sign-in across restarts.
-# Claude Desktop (Electron) stores its auth token via safeStorage. On Linux the libsecret
-# backend needs a running Secret Service (gnome-keyring), but gnome-keyring is intentionally
-# not installed in this image: on first boot it prompts for a keyring password, which blocks
-# Claude Desktop from ever launching. Without the daemon, forcing --password-store=gnome-libsecret
-# leaves safeStorage.isEncryptionAvailable()=false, so the session can never be stored — that
-# surfaced as recurring "sign in again" prompts and (because the stale session also fails the
-# elevated-access OAuth check) the Claude app's dispatch tab showing this desktop as offline.
+# Claude Desktop (Electron) stores its auth token via safeStorage. Current releases only
+# accept an OS keyring backend: it treats safeStorage as unavailable whenever Electron's
+# backend is "basic_text" (isEncryptionAvailable() && getSelectedStorageBackend() !== "basic_text"),
+# so the old --password-store=basic + plain-text opt-in no longer saves anything and the user
+# is asked to sign in again after every restart.
 #
-# --password-store=basic uses Electron's built-in fixed-key store instead: no daemon and no
-# prompt. Secrets land under $HOME/.config/Claude, and HOME=/data/data is persistent add-on
-# storage, so the saved sign-in survives restarts.
+# So run gnome-keyring's Secret Service here, as the desktop user, and unlock (or create on
+# first boot) the "login" keyring non-interactively with a random password kept next to it in
+# the persistent home. gnome-keyring only prompts when a keyring is locked or no default
+# collection exists; --unlock does both up front, so there is never a prompt. The keyring
+# file and its password share the persistent volume, so this adds no real at-rest protection
+# over plain text; it exists because the app requires a keyring.
 #
-# This flag is only half of it. Electron refuses the basic backend unless the application opts
-# in via safeStorage.setUsePlainTextEncryption(true), and Claude Desktop never calls it — with
-# the flag alone, isEncryptionAvailable() stays false and the sign-in is still lost on every
-# restart. /etc/cont-init.d/86-claude_safestorage.sh injects that opt-in into app.asar before
-# this runs; do not drop one without the other.
+# Every step is best-effort: a keyring failure must never stop Claude Desktop from starting
+# (it then only forgets the sign-in, as before).
+KEYRING_DIR="$HOME/.local/share/keyrings"
+KEYRING_PASS="$KEYRING_DIR/.addon_keyring_password"
+mkdir -p "$KEYRING_DIR" && chmod 700 "$KEYRING_DIR" 2> /dev/null
+if [ ! -s "$KEYRING_PASS" ]; then
+    # A login keyring without its password could only be unlocked through a prompt, which
+    # would block the app. Set it aside (it only ever held state the app refused to use).
+    if [ -f "$KEYRING_DIR/login.keyring" ]; then
+        mv -f "$KEYRING_DIR/login.keyring" "$KEYRING_DIR/login.keyring.orphaned.$(date +%s)" 2> /dev/null
+    fi
+    (umask 077 && head -c 32 /dev/urandom | base64 | tr -d '\n' > "$KEYRING_PASS") 2> /dev/null
+fi
+if [ -s "$KEYRING_PASS" ] && command -v gnome-keyring-daemon > /dev/null 2>&1; then
+    if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && command -v dbus-launch > /dev/null 2>&1; then
+        eval "$(dbus-launch --sh-syntax 2> /dev/null)"
+        export DBUS_SESSION_BUS_ADDRESS
+    fi
+    if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+        # libsecret reaches the daemon over this D-Bus session, so its stdout is not needed.
+        timeout 20 gnome-keyring-daemon --replace --unlock --daemonize --components=secrets \
+            < "$KEYRING_PASS" > /dev/null 2>&1 || true
+    fi
+fi
+# If the keyring could not be started, safeStorage is simply unavailable: the app still runs
+# and only forgets the sign-in on restart, as it did before this change.
+
 # Headroom is intentionally not injected into the Desktop process: Claude Desktop
 # force-overrides ANTHROPIC_BASE_URL (headroom #869), so Desktop uses the registered Headroom
 # MCP tools instead.
@@ -62,4 +85,4 @@ fi
 
 # SHM_FLAGS must stay unquoted so it expands to a separate argument, or to nothing at all.
 # shellcheck disable=SC2086
-exec claude-desktop --no-sandbox --password-store=basic $SHM_FLAGS
+exec claude-desktop --no-sandbox --password-store=gnome-libsecret $SHM_FLAGS
