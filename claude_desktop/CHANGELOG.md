@@ -1,3 +1,6 @@
+## 20261212.1 (2026-12-14)
+- Fix Claude Desktop asking to sign in again after every restart: current releases refuse the keyring-less "basic" password store, so the add-on now runs an auto-unlocked gnome-keyring (no password prompt) and launches the app with `--password-store=gnome-libsecret`. Sign in once after updating.
+
  
 ## 20261212 (2026-12-12)
 - Update to latest version from aaddrick/claude-desktop-debian (changelog : https://github.com/aaddrick/claude-desktop-debian/releases)

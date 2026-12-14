@@ -80,12 +80,10 @@ RUN if [ ! -f /bin/sh ] && [ -f /usr/bin/sh ]; then ln -s /usr/bin/sh /bin/sh; f
     if [ ! -f /bin/bash ] && [ -f /usr/bin/bash ]; then ln -s /usr/bin/bash /bin/bash; fi
 
 # Install Claude Desktop, Claude Code, Python tooling, and lightweight local validators.
-# gnome-keyring is intentionally NOT installed: it prompts for a keyring password on first
-# boot, which blocks Claude Desktop from launching. Sign-in persistence instead uses Electron's
-# built-in --password-store=basic (rootfs/defaults/autostart) — no daemon, no prompt — together
-# with rootfs/etc/cont-init.d/86-claude_safestorage.sh, which patches app.asar to opt into that
-# backend. Electron ignores --password-store=basic without the app-side opt-in, so both are
-# required for the sign-in to survive a restart.
+# gnome-keyring provides the Secret Service that Claude Desktop needs to keep its sign-in:
+# current releases refuse Electron's "basic" password store. rootfs/defaults/autostart starts
+# it and unlocks the login keyring non-interactively before launching the app, so it never
+# prompts for a keyring password (the reason it was once removed).
 # The cowork virtualization stack (qemu-system-x86 + ovmf firmware) lets Claude Code launch
 # its sandbox microVM; libseccomp2 and libcap-ng0 are the shared libraries the source-built
 # virtiofsd daemon links against at runtime. Docker itself is NOT installed here: this base
@@ -108,6 +106,7 @@ RUN install -d -m 0755 /etc/apt/keyrings && \
         claude-code \
         python3-pip \
         libsecret-1-0 \
+        gnome-keyring \
         dbus-x11 \
         git \
         gh \
