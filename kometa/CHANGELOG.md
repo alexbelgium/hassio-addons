@@ -1,4 +1,8 @@
  
+## 2.5.5.1 (2026-12-13)
+- ⚠ Data moved to this app's own config folder (`/app_configs/xxx-kometa`), which is included in the app's backups. The files are copied at first start to the same path, so options keep working; nothing is overwritten and the old folder is left unchanged (#3328)
+- The Home Assistant config folder is now mounted read-only at `/homeassistant` (still used for `!secret`)
+
 ## 2.5.5 (2026-11-14)
 - Update to latest version from linuxserver/docker-kometa (changelog : https://github.com/linuxserver/docker-kometa/releases)
  
