@@ -1,4 +1,7 @@
  
+## 2.49.3 (2026-12-15)
+- Update to latest version from MyElectricalData/myelectricaldata_new (changelog : https://github.com/MyElectricalData/myelectricaldata_new/releases)
+ 
 ## 2.46.0.1 (2026-12-14)
 - ⚠ Data moved to this app's own config folder (`/app_configs/xxx-enedisgateway2mqtt-dev`), which is included in the app's backups. The files are copied at first start to the same path, so options keep working; nothing is overwritten and the old folder is left unchanged (#3328)
 - The Home Assistant config folder is now mounted read-only at `/homeassistant` (still used for `!secret`)
