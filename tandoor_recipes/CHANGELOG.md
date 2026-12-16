@@ -1,4 +1,7 @@
  
+## 2.7.9.2 (2026-12-16)
+- Fix start failing with `Couldn't load manifest 'staticfiles.json'`: the static files manifest, rebuilt at every start, is now removed first so an empty or corrupt copy can no longer block it (#3371)
+
 ## 2.7.9.1 (2026-12-13)
 - ⚠ Data moved to this app's own config folder (`/app_configs/xxx-tandoor-recipes`), which is included in the app's backups. The files are copied at first start to the same path, so options keep working; nothing is overwritten and the old folder is left unchanged (#3328)
 - The Home Assistant config folder is now mounted read-only at `/homeassistant` (still used for `!secret`)

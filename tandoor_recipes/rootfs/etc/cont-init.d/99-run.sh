@@ -108,6 +108,8 @@ mkdir -p /config/addons_config/tandoor_recipes/mediafiles
 chmod -R 755 /config/addons_config/tandoor_recipes
 export MEDIA_ROOT="/config/addons_config/tandoor_recipes/mediafiles"
 export STATIC_ROOT="/config/addons_config/tandoor_recipes/staticfiles"
+# collectstatic --clear (upstream boot.sh) loads the old manifest first and fails if it is invalid
+rm -f "$STATIC_ROOT/staticfiles.json"
 
 # Set permissions
 echo "... setting permissions for nginx user"
