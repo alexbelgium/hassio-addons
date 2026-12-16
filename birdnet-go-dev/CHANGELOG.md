@@ -1,3 +1,6 @@
+## 20261216.1 (16-12-2026)
+- BattyBirdNET Belgium build 8 (fork PR #96): a new model file on Hugging Face (alexbelgium/BattyBirdNET-Belgium). An installed build 6 is offered the update in Models (release 1.0 to 2.0); recommended bat threshold stays 0.5
+
 ## 20261216 (16-12-2026)
 - Synced with upstream BirdNET-Go main and the current open fork PRs, now including PR #97 (BSG-BAT Belgium bat model in the model catalog, files on Hugging Face alexbelgium/BSG-BAT-Belgium), stacked on PR #96 (BattyBirdNET Belgium)
 
