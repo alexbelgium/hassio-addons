@@ -1,3 +1,6 @@
+## 20261216 (16-12-2026)
+- Synced with upstream BirdNET-Go main and the current open fork PRs, now including PR #97 (BSG-BAT Belgium bat model in the model catalog, files on Hugging Face alexbelgium/BSG-BAT-Belgium), stacked on PR #96 (BattyBirdNET Belgium)
+
 ## 20261213 (13-12-2026)
 - Synced with upstream BirdNET-Go main (frontend dependency updates) and the current open fork PRs, including the updated PR #92 (optional pre-inference gate for bat models)
 
