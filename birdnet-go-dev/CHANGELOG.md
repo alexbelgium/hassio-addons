@@ -1,3 +1,6 @@
+## 20261217 (17-12-2026)
+- BSG-BAT Belgium v2 (fork PR #97): a new model file on Hugging Face (alexbelgium/BSG-BAT-Belgium). An installed v1 is offered the update in Models (release 1.0 to 2.0); suggested thresholds 0.87 in general, about 0.83 on 192 kHz recorders. For serotine, BattyBirdNET Belgium build 8 remains more reliable
+
 ## 20261216.1 (16-12-2026)
 - BattyBirdNET Belgium build 8 (fork PR #96): a new model file on Hugging Face (alexbelgium/BattyBirdNET-Belgium). An installed build 6 is offered the update in Models (release 1.0 to 2.0); recommended bat threshold stays 0.5
 
