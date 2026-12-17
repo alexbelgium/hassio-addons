@@ -357,9 +357,9 @@ bashio::fs.file_contains() {
 # -----------------------------------------------------------------------------
 # Network helpers
 # -----------------------------------------------------------------------------
-# Wait for TCP service: bashio::net.wait_for host port [timeout]
+# Wait for TCP service: bashio::net.wait_for port [host] [timeout]
 bashio::net.wait_for() {
-  local host="${1:-}" port="${2:-}" to="${3:-30}"
+  local port="${1:-}" host="${2:-localhost}" to="${3:-30}"
   _bashio_tcp_wait_nc "$host" "$port" "$to" && return 0
   _bashio_tcp_wait "$host" "$port" "$to"
 }
