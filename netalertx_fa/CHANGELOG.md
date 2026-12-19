@@ -1,4 +1,7 @@
  
+## 26.12.0 (2026-12-19)
+- Update to latest version from jokob-sk/NetAlertX (changelog : https://github.com/jokob-sk/NetAlertX/releases)
+ 
 ## 26.11.1 (2026-12-05)
 - Update to latest version from jokob-sk/NetAlertX (changelog : https://github.com/jokob-sk/NetAlertX/releases)
  
