@@ -1,3 +1,6 @@
+ 
+## 26.12.0 (2026-12-19)
+- Update to latest version from jokob-sk/NetAlertX (changelog : https://github.com/jokob-sk/NetAlertX/releases)
 ## 26.11.1.2 (2026-12-07)
 - `ingress_only` now also restricts the GraphQL/MCP backend (port 20212) to localhost.
 
