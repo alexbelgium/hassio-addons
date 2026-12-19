@@ -1,10 +1,10 @@
 {
   "dockerhub_by_date": true,
   "github_fulltag": true,
-  "last_update": "2026-12-05",
+  "last_update": "2026-12-19",
   "repository": "alexbelgium/hassio-addons",
   "slug": "unpackerr",
   "source": "github",
   "upstream_repo": "Unpackerr/unpackerr",
-  "upstream_version": "v1.1.0"
+  "upstream_version": "v1.1.1"
 }
