@@ -1,4 +1,7 @@
  
+## 26.04.7.1.1 (2026-12-19)
+- Update to latest version from collabora/code
+ 
 ## 26.04.6.2.1 (2026-11-21)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from collabora/code
