@@ -1,4 +1,7 @@
  
+## 3.2.1 (2026-12-19)
+- Update to latest version from portainer/portainer-ee
+ 
 ## 3.2.0 (2026-12-10)
 - Update to latest version from portainer/portainer-ee
  

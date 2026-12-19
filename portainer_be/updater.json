@@ -1,9 +1,9 @@
 {
   "github_tagfilter": "~^v?[0-9.]+$",
-  "last_update": "2026-12-10",
+  "last_update": "2026-12-19",
   "repository": "alexbelgium/hassio-addons",
   "slug": "portainer_be",
   "source": "dockerhub",
   "upstream_repo": "portainer/portainer-ee",
-  "upstream_version": "3.2.0"
+  "upstream_version": "3.2.1"
 }
