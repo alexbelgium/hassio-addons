@@ -1,3 +1,6 @@
+ 
+## 1.6.3 (2026-12-19)
+- Update to latest version from linuxserver/docker-bazarr (changelog : https://github.com/linuxserver/docker-bazarr/releases)
 ## 1.6.2.1 (2026-11-17)
 
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
