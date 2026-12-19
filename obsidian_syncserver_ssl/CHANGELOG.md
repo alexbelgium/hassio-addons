@@ -1,4 +1,7 @@
  
+## 3.5.4-nouveau (2026-12-19)
+- Update to latest version from library/couchdb
+ 
 ## 3.5.3-nouveau (2026-10-16)
 - Update to latest version from library/couchdb
  
