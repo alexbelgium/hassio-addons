@@ -1,9 +1,9 @@
 {
-  "last_update": "2026-12-10",
+  "last_update": "2026-12-19",
   "repository": "alexbelgium/hassio-addons",
   "slug": "letta_code",
   "source": "container",
-  "upstream_digest": "sha256:6d7c70153a70529e9a073570e1764199fc7e29c3f89e4f8363d555f866fe475f",
+  "upstream_digest": "sha256:43aa5c79ff1d28ccdfe67708ae0b272985e6a17c7297f26001484ce6f25d57c7",
   "upstream_repo": "ghcr.io/letta-ai/letta-code:latest",
-  "upstream_version": "0.34.98"
+  "upstream_version": "0.34.108"
 }
