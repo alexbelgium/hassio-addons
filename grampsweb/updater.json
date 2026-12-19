@@ -1,9 +1,9 @@
 {
   "github_beta": true,
-  "last_update": "2026-11-21",
+  "last_update": "2026-12-19",
   "repository": "alexbelgium/hassio-addons",
   "slug": "grampsweb",
   "source": "github",
   "upstream_repo": "gramps-project/gramps-web",
-  "upstream_version": "26.11.3"
+  "upstream_version": "26.12.0"
 }

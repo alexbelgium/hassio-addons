@@ -1,4 +1,7 @@
  
+## 26.12.0 (2026-12-19)
+- Update to latest version from gramps-project/gramps-web (changelog : https://github.com/gramps-project/gramps-web/releases)
+ 
 ## 26.11.3.1 (2026-11-30)
 - Lower RAM use: gunicorn loads the app once and shares it between its workers (`--preload`, as upstream does)
 
