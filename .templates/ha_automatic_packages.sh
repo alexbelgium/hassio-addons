@@ -41,7 +41,7 @@ fi
 # ADD GENERAL ELEMENTS
 ######################
 
-PACKAGES="$PACKAGES jq curl sed ca-certificates micro"
+PACKAGES="$PACKAGES jq curl sed ca-certificates"
 
 # FOR EACH SCRIPT, SELECT PACKAGES
 ##################################
@@ -204,6 +204,15 @@ for packagestoinstall in $PACKAGES; do
     fi
     [ "$VERBOSE" = true ] && echo "... $packagestoinstall done"
 done
+
+# Optional text editor: not packaged on every distribution (Wolfi has no micro), so a miss does not fail the build
+if [ "$PACKMANAGER" = "apk" ]; then
+    apk add --no-cache micro &> /dev/null || echo "Warning : micro not found, skipped"
+elif [ "$PACKMANAGER" = "apt" ]; then
+    apt-get install -yqq --no-install-recommends micro &> /dev/null || echo "Warning : micro not found, skipped"
+elif [ "$PACKMANAGER" = "pacman" ]; then
+    pacman --noconfirm -S micro &> /dev/null || echo "Warning : micro not found, skipped"
+fi
 
 # Clean after install
 [ "$VERBOSE" = true ] && echo "Cleaning apt cache"
