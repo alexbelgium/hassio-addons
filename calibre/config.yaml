@@ -119,5 +119,5 @@ schema:
 slug: calibre
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/tree/master/calibre
-version: "9.20.0.1"
+version: "9.21.0"
 video: true
