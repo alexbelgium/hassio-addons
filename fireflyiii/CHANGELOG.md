@@ -1,4 +1,7 @@
  
+## 6.7.21 (2026-12-19)
+- Update to latest version from firefly-iii/firefly-iii (changelog : https://github.com/firefly-iii/firefly-iii/releases)
+ 
 ## 6.7.20 (2026-12-16)
 - Update to latest version from firefly-iii/firefly-iii (changelog : https://github.com/firefly-iii/firefly-iii/releases)
  
