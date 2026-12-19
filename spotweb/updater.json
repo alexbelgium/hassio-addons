@@ -1,8 +1,8 @@
 {
-  "last_update": "21-12-2024",
+  "last_update": "2026-12-19",
   "repository": "alexbelgium/hassio-addons",
   "slug": "spotweb",
   "source": "github",
   "upstream_repo": "spotweb/spotweb",
-  "upstream_version": "1.5.8"
+  "upstream_version": "1.6.1"
 }

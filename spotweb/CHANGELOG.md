@@ -1,3 +1,6 @@
+ 
+## 1.6.1 (2026-12-19)
+- Update to latest version from spotweb/spotweb (changelog : https://github.com/spotweb/spotweb/releases)
 ## 1.5.8.6 (2026-12-12)
 - ⚠ Configuration moved from `/homeassistant/addons_config/spotweb` to this app's own config folder (`/app_configs/xxx-spotweb`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
 - The Home Assistant config folder is now mounted read-only (still used for `!secret`)
