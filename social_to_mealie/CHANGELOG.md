@@ -1,4 +1,7 @@
  
+## 1.8.3 (2026-12-19)
+- Update to latest version from GerardPolloRebozado/social-to-mealie (changelog : https://github.com/GerardPolloRebozado/social-to-mealie/releases)
+ 
 ## 1.8.2 (2026-11-06)
 - Update to latest version from GerardPolloRebozado/social-to-mealie (changelog : https://github.com/GerardPolloRebozado/social-to-mealie/releases)
  
