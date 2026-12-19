@@ -2,10 +2,10 @@
   "github_beta": "true",
   "github_fulltag": "true",
   "github_tagfilter": "~^[0-9]+\\.[0-9]+\\.[0-9]+(-dev\\.[0-9]+)?$",
-  "last_update": "2026-12-18",
+  "last_update": "2026-12-19",
   "repository": "alexbelgium/hassio-addons",
   "slug": "enedisgateway2mqtt_dev",
   "source": "github",
   "upstream_repo": "MyElectricalData/myelectricaldata_new",
-  "upstream_version": "2.57.1"
+  "upstream_version": "2.60.1"
 }
