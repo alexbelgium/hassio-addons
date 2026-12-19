@@ -32,8 +32,9 @@ add_option_path() {
 WHOLE_FOLDER=""
 add_option_path /config/addons_config/zoneminder dir
 images="$(bashio::config 'Images_location')"
+images="${images%/}"
 case "$images" in
-    /config/addons_config/zoneminder/*) ;;
+    /config/addons_config/zoneminder | /config/addons_config/zoneminder/*) ;;
     *) add_option_path "$images" dir ;;
 esac
 
