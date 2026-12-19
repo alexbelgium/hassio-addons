@@ -29,7 +29,7 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 ## ⚠ Home Assistant config folder
 
-From version 2.5.3.5, the Home Assistant config folder is mounted read-only for this app, at `/homeassistant`. It is still read for `!secret` values in `secrets.yaml`. xTeVe keeps its own settings in the app's internal storage, as before. This image starts xTeVe directly, so files in `/homeassistant/addons_config/xteve` or `/homeassistant/addons_autoscripts` are not used and nothing is copied from them.
+From version 2.5.3.5, the Home Assistant config folder is mounted read-only for this app, at `/homeassistant`. xTeVe keeps its own settings in the app's internal storage, as before. This image starts xTeVe directly, so files in `/homeassistant/addons_config/xteve` or `/homeassistant/addons_autoscripts` are not used and nothing is copied from them.
 
 ## About
 

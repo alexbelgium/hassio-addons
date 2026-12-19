@@ -42,6 +42,11 @@ if [[ -z "$location" || "$location" == "null" ]]; then
     location="$(cat /etc/.addon_image_home 2> /dev/null || true)"
     [ -n "$location" ] || location="$(getent passwd abc 2> /dev/null | cut -d: -f6 || true)"
 fi
+# 20-folders.sh replaces a location outside these folders with the default
+case "$location" in
+    /share* | /config* | /data* | /mnt*) ;;
+    *) location="$(cat /etc/.addon_image_home 2> /dev/null || echo /config/data_kde)" ;;
+esac
 add_option_path "$location" dir
 
 slug="${HOSTNAME/-/_}"
@@ -62,9 +67,14 @@ if [ ! -f "$MARKER" ]; then
             src="${pair%%:*}"
             dst="${pair#*:}"
             [ -e "$src" ] || continue
-            s="$(du -sk "$src" | cut -f1)"
-            d="$( (du -sk "$dst" 2> /dev/null || echo 0) | cut -f1)"
-            [ "$s" -gt "$d" ] && need=$((need + s - d))
+            if [ ! -e "$dst" ]; then
+                need=$((need + $(du -sk "$src" | cut -f1)))
+            else
+                # Retry after a partial copy: count only the files still missing
+                need=$((need + $(cd "$(dirname "$src")" && find "$(basename "$src")" -type f -print0 |
+                    while IFS= read -r -d '' f; do [ -e "$(dirname "$dst")/$f" ] || stat -c %s "$f"; done |
+                    awk '{s += $1} END {print int(s / 1024)}')))
+            fi
         done
         free="$(df -Pk /config | awk 'NR==2 {print $4}')"
         # Keep a 10% margin so the disk is not left full
@@ -111,6 +121,7 @@ if [ ! -f "$MARKER" ]; then
     for pair in "$LEGACY_SCRIPT:/config/${slug}.sh" "/homeassistant/addons_config/${slug}/config.yaml:/config/config.yaml"; do
         src="${pair%%:*}"
         dst="${pair#*:}"
+        [ -z "$missing" ] || break
         [ -f "$src" ] || continue
         found=true
         [ -e "$dst" ] || { cp "$src" "$dst.migrating" && mv "$dst.migrating" "$dst"; } || rm -f "${dst:?}.migrating"

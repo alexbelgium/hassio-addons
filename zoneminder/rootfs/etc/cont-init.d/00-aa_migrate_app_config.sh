@@ -56,9 +56,14 @@ if [ ! -f "$MARKER" ]; then
             src="${pair%%:*}"
             dst="${pair#*:}"
             [ -e "$src" ] || continue
-            s="$(du -sk "$src" | cut -f1)"
-            d="$( (du -sk "$dst" 2> /dev/null || echo 0) | cut -f1)"
-            [ "$s" -gt "$d" ] && need=$((need + s - d))
+            if [ ! -e "$dst" ]; then
+                need=$((need + $(du -sk "$src" | cut -f1)))
+            else
+                # Retry after a partial copy: count only the files still missing
+                need=$((need + $(cd "$(dirname "$src")" && find "$(basename "$src")" -type f -print0 |
+                    while IFS= read -r -d '' f; do [ -e "$(dirname "$dst")/$f" ] || stat -c %s "$f"; done |
+                    awk '{s += $1} END {print int(s / 1024)}')))
+            fi
         done
         free="$(df -Pk /config | awk 'NR==2 {print $4}')"
         # Keep a 10% margin so the disk is not left full
@@ -105,6 +110,7 @@ if [ ! -f "$MARKER" ]; then
     for pair in "$LEGACY_SCRIPT:/config/${slug}.sh" "/homeassistant/addons_config/${slug}/config.yaml:/config/config.yaml"; do
         src="${pair%%:*}"
         dst="${pair#*:}"
+        [ -z "$missing" ] || break
         [ -f "$src" ] || continue
         found=true
         [ -e "$dst" ] || { cp "$src" "$dst.migrating" && mv "$dst.migrating" "$dst"; } || rm -f "${dst:?}.migrating"
