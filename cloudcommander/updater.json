@@ -1,8 +1,8 @@
 {
-  "last_update": "2026-12-12",
+  "last_update": "2026-12-19",
   "repository": "alexbelgium/hassio-addons",
   "slug": "cloudcommander",
   "source": "github",
   "upstream_repo": "coderaiser/cloudcmd",
-  "upstream_version": "19.25.3"
+  "upstream_version": "20.0.2"
 }
