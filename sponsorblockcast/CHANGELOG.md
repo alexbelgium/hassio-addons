@@ -1,3 +1,6 @@
+ 
+## 0.9.0 (2026-12-19)
+- Update to latest version from gabe565/CastSponsorSkip (changelog : https://github.com/gabe565/CastSponsorSkip/releases)
 - Migrate legacy add-on configuration map names to current app configuration terminology.
 
 ## 0.8.3 (2026-03-21)

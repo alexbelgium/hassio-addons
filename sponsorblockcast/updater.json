@@ -1,8 +1,8 @@
 {
-  "last_update": "2026-03-21",
+  "last_update": "2026-12-19",
   "repository": "alexbelgium/hassio-addons",
   "slug": "sponsorblockcast",
   "source": "github",
   "upstream_repo": "gabe565/CastSponsorSkip",
-  "upstream_version": "0.8.3"
+  "upstream_version": "0.9.0"
 }
