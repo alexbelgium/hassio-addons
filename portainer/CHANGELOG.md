@@ -1,4 +1,7 @@
  
+## 2.45.6 (2026-12-19)
+- Update to latest version from portainer/portainer (changelog : https://github.com/portainer/portainer/releases)
+ 
 ## 2.45.5 (2026-12-10)
 - Update to latest version from portainer/portainer (changelog : https://github.com/portainer/portainer/releases)
  
