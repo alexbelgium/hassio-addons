@@ -1,3 +1,6 @@
+## 2.5.3.6 (2026-12-19)
+- Removed the copy from `/homeassistant/addons_config/xteve` added in 2.5.3.5: this image starts xTeVe directly and never ran it. xTeVe's settings stay in the app's internal storage as before; the Home Assistant config folder stays mounted read-only (#3328)
+
 ## 2.5.3.5 (2026-12-11)
 - ⚠ `config.yaml` and the custom script moved from `/homeassistant/addons_config/xteve` and `/homeassistant/addons_autoscripts` to this app's own config folder (`/app_configs/xxx-xteve`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
 - The Home Assistant config folder is now mounted read-only (still used for `!secret`)
