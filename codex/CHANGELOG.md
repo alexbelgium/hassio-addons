@@ -1,4 +1,7 @@
  
+## 2.8.7 (2026-12-19)
+- Update to latest version from ajslater/codex (changelog : https://github.com/ajslater/codex/releases)
+ 
 ## 2.8.5 (2026-12-10)
 - Update to latest version from ajslater/codex (changelog : https://github.com/ajslater/codex/releases)
  
