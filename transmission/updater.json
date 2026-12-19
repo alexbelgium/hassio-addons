@@ -1,8 +1,8 @@
 {
-  "last_update": "2026-10-31",
+  "last_update": "2026-12-19",
   "repository": "alexbelgium/hassio-addons",
   "slug": "transmission",
   "source": "github",
   "upstream_repo": "linuxserver/docker-transmission",
-  "upstream_version": "4.1.4"
+  "upstream_version": "4.1.5"
 }

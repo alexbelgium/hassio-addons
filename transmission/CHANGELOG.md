@@ -1,3 +1,6 @@
+ 
+## 4.1.5 (2026-12-19)
+- Update to latest version from linuxserver/docker-transmission (changelog : https://github.com/linuxserver/docker-transmission/releases)
 ## 4.1.4.2 (2026-12-11)
 - ⚠ Configuration moved from `/homeassistant/addons_config/transmission` to this app's own config folder (`/app_configs/xxx-transmission_ls`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
 - The Home Assistant config folder is now mounted read-only (still used for `!secret`)
