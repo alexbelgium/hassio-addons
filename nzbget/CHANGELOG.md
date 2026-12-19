@@ -1,4 +1,8 @@
  
+## v26.3.277 (2026-12-19)
+- Update to latest version from linuxserver/docker-nzbget (changelog : https://github.com/linuxserver/docker-nzbget/releases)
+- Upstream tag : v26.3-ls277
+ 
 ## v26.3.275 (2026-12-05)
 - Update to latest version from linuxserver/docker-nzbget (changelog : https://github.com/linuxserver/docker-nzbget/releases)
 - Upstream tag : v26.3-ls275
