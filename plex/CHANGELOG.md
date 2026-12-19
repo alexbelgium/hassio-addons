@@ -1,4 +1,8 @@
  
+## 1.43.6.11212.338 (2026-12-19)
+- Update to latest version from linuxserver/docker-plex (changelog : https://github.com/linuxserver/docker-plex/releases)
+- Upstream tag : 1.43.6.11212-fa660d0cd-ls338
+ 
 ## 1.43.6.11212.337 (2026-12-10)
 - Update to latest version from linuxserver/docker-plex (changelog : https://github.com/linuxserver/docker-plex/releases)
 - Upstream tag : 1.43.6.11212-fa660d0cd-ls337
