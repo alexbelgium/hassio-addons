@@ -1,4 +1,7 @@
  
+## 3.4.3 (2026-12-19)
+- Update to latest version from ghcr.io/imagegenius/immich:3-cuda
+ 
 ## 3.4.2.2 (2026-11-27)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Redis now logs to the add-on log instead of an internal file, so Redis crashes and restarts are visible (#3297)
