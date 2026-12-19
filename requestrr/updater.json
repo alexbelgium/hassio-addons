@@ -1,9 +1,9 @@
 {
-  "last_update": "2026-11-28",
+  "last_update": "2026-12-19",
   "paused": false,
   "repository": "alexbelgium/hassio-addons",
   "slug": "requestrr",
   "source": "github",
   "upstream_repo": "thomst08/requestrr",
-  "upstream_version": "2.1.11"
+  "upstream_version": "2.1.12"
 }

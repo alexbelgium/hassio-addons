@@ -1,4 +1,7 @@
  
+## 2.1.12 (2026-12-19)
+- Update to latest version from thomst08/requestrr (changelog : https://github.com/thomst08/requestrr/releases)
+ 
 ## 2.1.11 (2026-11-28)
 - Update to latest version from thomst08/requestrr (changelog : https://github.com/thomst08/requestrr/releases)
 - Migrate legacy add-on configuration map names to current app configuration terminology.
