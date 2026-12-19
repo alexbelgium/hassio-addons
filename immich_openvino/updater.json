@@ -1,9 +1,9 @@
 {
-  "last_update": "2026-11-22",
+  "last_update": "2026-12-19",
   "repository": "alexbelgium/hassio-addons",
   "slug": "immich",
   "source": "container",
-  "upstream_digest": "sha256:6e7553fc80a24c1685a48704f5f78700d52278c7114c60f38d5f3decdbb6e8f6",
+  "upstream_digest": "sha256:026160a34e4ba5345ae3249395dc8c5f9dfb8661267a1f3c66bcc4c150310fe0",
   "upstream_repo": "ghcr.io/imagegenius/immich:3-openvino",
-  "upstream_version": "3.4.2"
+  "upstream_version": "3.4.3"
 }
