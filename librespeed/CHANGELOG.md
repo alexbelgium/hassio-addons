@@ -1,4 +1,7 @@
  
+## 6.3.3 (2026-12-19)
+- Update to latest version from linuxserver/docker-librespeed (changelog : https://github.com/linuxserver/docker-librespeed/releases)
+ 
 ## 6.3.2 (2026-12-10)
 - Update to latest version from linuxserver/docker-librespeed (changelog : https://github.com/linuxserver/docker-librespeed/releases)
  
