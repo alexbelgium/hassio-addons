@@ -1,4 +1,7 @@
  
+## 0.71.4 (2026-12-19)
+- Update to latest version from linuxserver/docker-changedetection.io (changelog : https://github.com/linuxserver/docker-changedetection.io/releases)
+ 
 ## 0.71.2.2 (2026-12-12)
 - Fix startup when PUID and PGID are set to non-root IDs (#3363)
 
