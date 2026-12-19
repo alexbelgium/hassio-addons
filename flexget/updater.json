@@ -1,10 +1,10 @@
 {
   "dockerhub_list_size": "10",
-  "last_update": "2026-12-10",
+  "last_update": "2026-12-19",
   "repository": "alexbelgium/hassio-addons",
   "slug": "flexget",
   "source": "dockerhub",
   "upstream_repo": "wiserain/flexget",
-  "upstream_version": "3.22.17",
+  "upstream_version": "3.22.23",
   "github_exclude": "ci"
 }
