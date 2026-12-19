@@ -1,3 +1,7 @@
+## 4.16.0.95.9 (2026-12-19)
+- ⚠ The desktop home folder moved to this app's own config folder (`/app_configs/xxx-webtop-kde`), which is included in the app's backups. The files are copied at first start to the same path, after checking there is enough free disk space; nothing is overwritten and the old folder is left unchanged (#3328)
+- The Home Assistant config folder is now mounted read-only at `/homeassistant` (still used for `!secret`)
+
 ## 4.16.0.95.8 (2026-12-11)
 - Keep the pinned KasmVNC/legacy nginx image working while preparing for native Selkies 2.3+. Use one HTTP listener on 3000, retain existing direct ports and start the native WM before the desktop session when supported (#3349). PASSWORD also protects ingress on the shared HTTP listener.
 

@@ -73,7 +73,8 @@ environment:
   ZM_DIR_EVENTS: /var/cache/zoneminder/events2
 image: ghcr.io/alexbelgium/zoneminder-{arch}
 map:
-  - config:rw
+  - app_config:rw
+  - homeassistant_config:ro
   - media:rw
   - share:rw
   - ssl
@@ -95,5 +96,5 @@ services:
 slug: zoneminder
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "1.38.6"
+version: "1.38.6.1"
 webui: "[PROTO:ssl]://[HOST]:[PORT:80]/zm"

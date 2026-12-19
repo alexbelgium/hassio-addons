@@ -15,10 +15,10 @@ fi
 
 # Create directory
 echo "... making sure $CONFIGSOURCE exists"
-if [ ! -d "$CONFIGSOURCE" ]; then mkdir "$CONFIGSOURCE"; fi
+mkdir -p "$CONFIGSOURCE"
 if [ ! -d "$CONFIGSOURCE"/events ]; then mkdir "$CONFIGSOURCE"/events; fi
 if [ ! -d "$CONFIGSOURCE"/sounds ]; then mkdir "$CONFIGSOURCE"/sounds; fi
-if [ ! -d "$IMAGESOURCE" ]; then mkdir "$IMAGESOURCE"; fi
+mkdir -p "$IMAGESOURCE"
 if [ ! -d "$CONFIGSOURCE"/mysql ]; then mkdir "$CONFIGSOURCE"/mysql; fi
 
 # Make sure permissions are right
