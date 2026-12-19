@@ -1,4 +1,8 @@
  
+## 17.10.1.5 (2026-12-19)
+- Update to latest version from ghcr.io/immich-app/postgres
+- Upstream tag : 17-vectorchord1.5.0-pgvector0.8.7
+ 
 ## 17.10.1.4 (2026-12-05)
 - Update to latest version from ghcr.io/immich-app/postgres
 - Upstream tag : 17-vectorchord1.5.0-pgvector0.8.7

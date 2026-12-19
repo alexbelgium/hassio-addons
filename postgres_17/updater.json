@@ -1,10 +1,10 @@
 {
   "github_tagfilter": "~^17-vectorchord1[.][0-9.]+-pgvector[0-9.]+$",
-  "last_update": "2026-12-05",
+  "last_update": "2026-12-19",
   "repository": "alexbelgium/hassio-addons",
   "slug": "postgres_17",
   "source": "container",
-  "upstream_digest": "sha256:d00cde6e900a6d0bf4e17bc8301f06ff7689163f4201060b6524a704d4d790f0",
+  "upstream_digest": "sha256:2da8a0f935d6193df18e05f55ecf56f1c2b5bb9b0e529be4e0f4bb38a5865556",
   "upstream_repo": "ghcr.io/immich-app/postgres",
   "upstream_version": "17-vectorchord1.5.0-pgvector0.8.7"
 }
