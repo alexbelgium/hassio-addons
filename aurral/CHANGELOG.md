@@ -1,4 +1,7 @@
  
+## 3.4.1 (2026-12-19)
+- Update to latest version from lklynet/aurral (changelog : https://github.com/lklynet/aurral/releases)
+ 
 ## 3.4.0 (2026-12-12)
 - Update to latest version from lklynet/aurral (changelog : https://github.com/lklynet/aurral/releases)
  

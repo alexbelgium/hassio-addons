@@ -1,9 +1,9 @@
 {
-  "last_update": "2026-12-12",
+  "last_update": "2026-12-19",
   "repository": "alexbelgium/hassio-addons",
   "slug": "aurral",
   "source": "github",
   "upstream_repo": "lklynet/aurral",
-  "upstream_version": "3.4.0",
+  "upstream_version": "3.4.1",
   "github_beta": false
 }
