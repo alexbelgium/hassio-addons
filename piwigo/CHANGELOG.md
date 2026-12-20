@@ -1,4 +1,7 @@
  
+## 16.5.0.2 (2026-12-20)
+- Uploaded photos (`upload` and `galleries` folders) are now kept in this app's config folder, at `/app_configs/xxx-piwigo/gallery`. Before, they were in an unmapped container volume that is lost whenever Home Assistant recreates the app container (for example on an update), and this update cannot recover photos already lost that way
+
 ## 16.5.0.1 (2026-12-13)
 - ⚠ Configuration moved from `/homeassistant/addons_config/piwigo` to this app's own config folder (`/app_configs/xxx-piwigo`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
 - The saved nginx and php files that pointed to the old folder are updated to the new one
