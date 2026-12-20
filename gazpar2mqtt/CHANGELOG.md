@@ -1,4 +1,8 @@
  
+## 0.3.1.2 (2026-12-20)
+- Fix startup: since 0.2.4 the app runs ssenart/gazpar2mqtt, but the add-on still launched the old `/app/gazpar2mqtt.py`, which does not exist. It now starts `python3 -m gazpar2mqtt` with the image's configuration and secrets templates, filled from environment variables (`GRDF_USERNAME`, `GRDF_PASSWORD`, `GRDF_PCE_IDENTIFIER`, MQTT from autodiscovery). Your own `configuration.yaml` and `secrets.yaml` next to the `CONFIG_LOCATION` file are used instead when present
+- MQTT autodiscovery: values with special characters are now passed unchanged, and the MQTT password is no longer printed in the log
+
 ## 0.3.1.1 (2026-12-13)
 - ⚠ Data moved to this app's own config folder (`/app_configs/xxx-gazpar2mqtt`), which is included in the app's backups. The files are copied at first start to the same path, so options keep working; nothing is overwritten and the old folder is left unchanged (#3328)
 - The Home Assistant config folder is now mounted read-only at `/homeassistant` (still used for `!secret`)

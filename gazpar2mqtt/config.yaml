@@ -89,4 +89,4 @@ services:
 slug: gazpar2mqtt
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "0.3.1.1"
+version: "0.3.1.2"
