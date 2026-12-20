@@ -25,9 +25,17 @@ if bashio::config.true 'mqtt_autodiscover'; then
 
     # Export variables
     # gazpar2mqtt reads MQTT_BROKER; the app is started by cont-init.d/99-run.sh
+    # Values are written shell-quoted to a file that 99-run.sh sources, so they are passed unchanged
+    : > /.mqtt_autodiscover.env
     for variables in "MQTT_HOST=$MQTT_HOST" "MQTT_BROKER=$MQTT_HOST" "MQTT_PORT=$MQTT_PORT" "MQTT_SSL=$MQTT_SSL" "MQTT_USERNAME=$MQTT_USERNAME" "MQTT_PASSWORD=$MQTT_PASSWORD"; do
-        sed -i "1a export $variables" /etc/cont-init.d/99-run.sh 2> /dev/null || true
+        printf 'export %s=%q\n' "${variables%%=*}" "${variables#*=}" >> /.mqtt_autodiscover.env
         # Log
-        bashio::log.blue "$variables"
+        if [[ "$variables" == MQTT_PASSWORD=* ]]; then
+            bashio::log.blue "MQTT_PASSWORD=********"
+        else
+            bashio::log.blue "$variables"
+        fi
     done
+    chmod 600 /.mqtt_autodiscover.env
+    sed -i "1a . /.mqtt_autodiscover.env" /etc/cont-init.d/99-run.sh
 fi
