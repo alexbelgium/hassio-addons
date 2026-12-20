@@ -74,33 +74,20 @@ verbose: false
 
 ### Configuration File
 
-The main configuration is done via `/config/gazpar2mqtt/config.yaml`. This file contains:
-- GRDF account credentials
-- MQTT broker settings
-- Data retrieval intervals
-- Device configurations
-
-### Required Configuration in config.yaml
+The app runs [ssenart/gazpar2mqtt](https://github.com/ssenart/gazpar2mqtt). By default it uses that project's own configuration and secrets templates, which take their values from environment variables. Set them in the `CONFIG_LOCATION` file (default `/config/gazpar2mqtt/config.yaml`, one `KEY: value` per line) or in the `env_vars` option:
 
 ```yaml
-# GRDF Credentials
-grdf:
-  username: "your-grdf-username"
-  password: "your-grdf-password"
-
-# MQTT Settings
-mqtt:
-  host: "homeassistant.local"
-  port: 1883
-  username: "mqtt-user"
-  password: "mqtt-password"
-  topic_prefix: "gazpar"
-
-# Optional: Update frequency
-update_frequency: 3600  # seconds
+GRDF_USERNAME: "your@email"
+GRDF_PASSWORD: "your password"
+GRDF_PCE_IDENTIFIER: "your PCE number"
+# Optional
+GRDF_SCAN_INTERVAL: 480 # minutes between two retrievals (default 480)
+GRDF_LAST_DAYS: 1095 # days of history to retrieve (default 1095)
 ```
 
-For complete configuration options, see: https://github.com/ssenart/gazpar2mqtt
+With `mqtt_autodiscover: true`, `MQTT_BROKER`, `MQTT_PORT`, `MQTT_USERNAME` and `MQTT_PASSWORD` come from the Mosquitto app. Otherwise, set them the same way.
+
+For full control, put your own `configuration.yaml` and `secrets.yaml` (in the format of the upstream project) in the same folder as the `CONFIG_LOCATION` file: they are used instead of the templates.
 
 ## Installation
 
