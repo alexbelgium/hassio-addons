@@ -40,6 +40,10 @@ RUN chmod 744 /ha_lsio.sh && if grep -qr "lsio" /etc; then /ha_lsio.sh "$CONFIGL
 COPY rootfs/ /
 RUN find . -type f \( -name "*.sh" -o -name "run" -o -name "finish" \) -print -exec chmod +x {} \;
 
+# Keep uploaded photos: LSIO stores them in the /gallery volume, which the app does not map
+RUN sed -i -E 's#(^|[[:space:]])/gallery/#\1/config/gallery/#g' /etc/s6-overlay/s6-rc.d/init-piwigo-config/run && \
+    grep -q "/config/gallery/upload" /etc/s6-overlay/s6-rc.d/init-piwigo-config/run
+
 # Uses /bin for compatibility purposes
 # hadolint ignore=DL4005
 RUN if [ ! -f /bin/sh ] && [ -f /usr/bin/sh ]; then ln -s /usr/bin/sh /bin/sh; fi && \

@@ -31,6 +31,8 @@ _Thanks to everyone having starred my repo! To star it click on the image below,
 
 From version 16.5.0.1, this app keeps its configuration in its own app config folder (`/app_configs/xxx-piwigo`, shown as `addon_configs` in the Samba or File editor apps), which is included in this app's own backups. This includes the generated thumbnails in `www/_data`, so the first start can take a few minutes on a large gallery and needs the free disk space for a second copy. At its first start it copies your existing files from `/homeassistant/addons_config/piwigo` into that folder, together with your custom script from `/homeassistant/addons_autoscripts` if you had one. Nothing is overwritten and the old files are left unchanged, so you can check the app first and delete them later.
 
+From version 16.5.0.2, uploaded photos (the `upload` and `galleries` folders) are stored in `gallery` inside that same folder, so they survive restarts and updates and are included in this app's backups. Large galleries make the backups larger.
+
 - **The Home Assistant config folder is now read-only** for this app. It is still read for `!secret` values in `secrets.yaml`.
 - **Options pointing to `/homeassistant/...` or `/config/addons_config/...`** must be changed to a path in `/config` (this app's folder), `/share` or `/media`.
 - **If a file could not be copied**, or a different file with the same name is already there, the log lists it and the app stops instead of starting with incomplete data. Fix the cause and start the app again: the copy is retried.
