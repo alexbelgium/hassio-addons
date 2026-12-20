@@ -58,6 +58,8 @@ if [ ! -f "$MARKER" ]; then
         bashio::log.error "These files are missing or differ in /config after the copy:$missing"
         bashio::log.error "The app is stopped to protect your data. The old files were not changed. Fix the cause (for example free disk space, or move away a different file with the same name in /config) and start the app again."
         bashio::app.stop
+        # If the stop request does not take effect, wait here so the app never starts on incomplete data
+        while true; do sleep 3600; done
     else
         date > "$MARKER"
         if [ "$found" = true ]; then
