@@ -14,7 +14,7 @@
 # 1 Build Image #
 #################
 
-ARG BUILD_UPSTREAM="2.60.1"
+ARG BUILD_UPSTREAM="2.60.3"
 # Static files, identical on every arch: build them natively instead of under QEMU
 FROM --platform=$BUILDPLATFORM node:20-alpine AS web
 ARG BUILD_UPSTREAM
