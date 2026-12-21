@@ -120,7 +120,7 @@ Every issue/PR comment, review body, thread reply and PR body ends with exactly:
 ---
 <sub>🤖 Written by Claude (AI) for @alexbelgium; not yet reviewed by a human. Add the `no-ai` label to opt out.</sub>
 
-(In discussions, drop the last sentence. Inline review comments don't repeat it. PR bodies also end with the Claude Code line.) Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+(In discussions, drop the last sentence. Inline review comments don't repeat it. PR bodies also end with the Claude Code line.) Commits end with `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 If you finish an item without posting, leave a trace: remove, then re-add `ai:reviewed`. Labels are automation-owned: create missing ones with color ededed. Never remove a label Alex added.
 
 # 6. Report and call Alex
