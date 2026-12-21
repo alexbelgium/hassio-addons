@@ -1,3 +1,7 @@
+## 0.26.0.3 (2026-12-21)
+- Fix ingress thumbnails, previews and video URLs in Find/Surprise me results without rewriting unrelated API data.
+- Handle additional JavaScript URL quoting and root-relative CSS assets in ingress, including map resources.
+
 ## 0.26.0.2 (21-12-2026)
 - AI_API_KEY instead of gemini
 
