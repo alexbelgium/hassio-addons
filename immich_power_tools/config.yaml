@@ -4,6 +4,7 @@ arch:
 description: Power tools for organizing your immich library
 hassio_api: true
 image: ghcr.io/alexbelgium/immich_power_tools-{arch}
+ingress: true
 init: false
 map:
   - app_config:rw
@@ -28,7 +29,8 @@ schema:
   GOOGLE_MAPS_API_KEY: str?
   IMMICH_API_KEY: str
   IMMICH_URL: str
+panel_icon: mdi:image-search
 slug: immich_power_tools
 url: https://github.com/alexbelgium/hassio-addons
-version: "0.26.0"
+version: "0.26.0.1"
 webui: http://[HOST]:[PORT:3000]
