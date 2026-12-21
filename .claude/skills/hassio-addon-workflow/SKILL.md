@@ -80,7 +80,7 @@ are available, launch one to run the command and report back only the objections
 assessment of each, not the raw transcript. Otherwise redirect the output to a file and read the
 parts you need.
 
-**Models.** Run the session itself on **Opus 5.5** — it owns scoping, diagnosis, the plan, and
+**Models.** Run the session itself on **Opus 5.6** — it owns scoping, diagnosis, the plan, and
 every final call. Delegate simpler or secondary subtasks (log/thread triage, mechanical edits,
 first-pass review) to **Sonnet 5.5** subagents, and independent review passes to **Codex
 (`gpt-6.2-sol`)** via the CLI only (`codex exec …`, see `references/codex-review.md`) — never the
