@@ -30,4 +30,7 @@ export IMMICH_URL
 EXTERNAL_IMMICH_URL="$(ensure_http_prefix "$EXTERNAL_IMMICH_URL")"
 export EXTERNAL_IMMICH_URL
 
+bashio::log.info "Starting NGinx..."
+nginx &
+
 sudo -u nextjs node server.js

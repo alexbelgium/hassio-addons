@@ -1,4 +1,7 @@
- 
+
+## 0.26.0.1 (2026-12-21)
+- Add Ingress: the web UI can now be opened from the Home Assistant sidebar. The direct port (8001) is unchanged
+
 ## 0.26.0 (2026-11-21)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from immich-power-tools/immich-power-tools (changelog : https://github.com/immich-power-tools/immich-power-tools/releases)

@@ -43,7 +43,7 @@ This addon is based on the [immich-power-tools](https://github.com/varun-raj/imm
 
 ## Configuration
 
-Webui can be found at `<your-ip>:8001`.
+Webui can be found at `<your-ip>:8001` or through the sidebar using Ingress. Through Ingress, sub pages are reached by navigating inside the app: opening a link in a new tab is not supported, as the app has no base path setting.
 
 ### Options
 
