@@ -1,3 +1,4 @@
+- AI_API_KEY instead of gemini
 
 ## 0.26.0.1 (2026-12-21)
 - Add Ingress: the web UI can now be opened from the Home Assistant sidebar. The direct port (8001) is unchanged
