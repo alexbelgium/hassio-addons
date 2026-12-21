@@ -1,4 +1,8 @@
  
+## 3.2.1.1 (2026-12-21)
+
+- Fix the container console failing with "websocket upgrade request has no Origin header": without `ssl`, nginx no longer removes the browser's `Origin` header before it reaches Portainer (#3386)
+
 ## 3.2.1 (2026-12-19)
 - Update to latest version from portainer/portainer-ee
  
