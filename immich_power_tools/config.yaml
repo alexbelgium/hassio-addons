@@ -25,11 +25,13 @@ schema:
   DB_PORT: str
   DB_USERNAME: str
   EXTERNAL_IMMICH_URL: str
-  GEMINI_API_KEY: str?
+  AI_API_KEY: str?
+  AI_BASE_URL: str?
+  AI_MODEL: str?
   GOOGLE_MAPS_API_KEY: str?
   IMMICH_API_KEY: str
   IMMICH_URL: str
 panel_icon: mdi:image-search
 slug: immich_power_tools
 url: https://github.com/alexbelgium/hassio-addons
-version: "0.26.0.1"
+version: "0.26.0.2"
