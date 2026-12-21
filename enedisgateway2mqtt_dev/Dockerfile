@@ -22,9 +22,12 @@ ARG BUILD_UPSTREAM
 RUN apk add --no-cache curl patch
 WORKDIR /src
 COPY patches/ /tmp/patches/
+# The contribute link moved into a component in 2.61.0. Rewrite the literal
+# URL wherever it lives, without changing the new external gateway link.
 RUN curl -fsSL "https://codeload.github.com/MyElectricalData/myelectricaldata_new/tar.gz/refs/tags/${BUILD_UPSTREAM}" -o /tmp/web.tar.gz && \
     tar -xzf /tmp/web.tar.gz --strip-components=1 "myelectricaldata_new-${BUILD_UPSTREAM}/apps" && \
-    patch -p1 --fuzz=0 < /tmp/patches/ingress.patch
+    patch -p1 --fuzz=0 < /tmp/patches/ingress.patch && \
+    find apps/web/src -type f -name '*.tsx' -exec sed -i 's|href="/contribute"|href="./contribute"|g' {} +
 
 WORKDIR /src/apps/web
 RUN npm ci && npm run build -- --base=./
