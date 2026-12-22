@@ -1,3 +1,6 @@
+
+## 3.34.0.1 (2026-12-22)
+- Add ingress: the web interface opens from the Home Assistant sidebar. The direct port is unchanged
  
 ## 3.34.0 (2026-12-10)
 - Update to latest version from maintainerr/maintainerr (changelog : https://github.com/maintainerr/maintainerr/releases)

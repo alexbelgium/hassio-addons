@@ -52,6 +52,7 @@ The installation of this add-on is pretty straightforward and not different in c
 ## Configuration
 
 Webui can be found at <http://homeassistant:4545> or through the sidebar using Ingress.
+If you change the base URL in the app settings, restart the add-on so that Ingress follows it.
 Configurations can be done through the app webUI, except for the following options.
 
 The default username/password is described in the startup log.

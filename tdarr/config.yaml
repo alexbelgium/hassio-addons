@@ -85,6 +85,8 @@ environment:
   webUIPort: "8265"
 host_dbus: true
 image: ghcr.io/alexbelgium/tdarr-{arch}
+ingress: true
+ingress_port: 8265
 init: false
 map:
   - media:rw
@@ -98,7 +100,6 @@ name: Tdarr
 options:
   env_vars: []
   CONFIG_LOCATION: /config/addons_config/tdarr
-panel_admin: false
 panel_icon: mdi:file-search
 ports:
   8265/tcp: 8265
@@ -123,6 +124,5 @@ schema:
 slug: tdarr
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "3.14.00"
+version: "3.14.00.1"
 video: true
-webui: "[PROTO:ssl]://[HOST]:[PORT:8265]"
