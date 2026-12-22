@@ -10,12 +10,13 @@
 # named in MODULES come from master, as in CI. In a cloud session it can stop on a download the network policy refuses.
 # options.json overrides the config.yaml option defaults.
 # The add-on's /config, /data, /share, /media and /ssl are kept in $WORK between runs: put old user
-# data there first to test an upgrade, and run twice to test a second boot.
+# data there first to test an upgrade, with the old options as options.json (data/options.json is
+# rewritten on every run), and run twice to test a second boot.
 #
 # Prints HTTP results for the ingress port as the Supervisor and as another container (which must
 # not get in), and for the direct ports. Leaves the containers running: docker logs/exec addon_test.
-# One add-on at a time. Exit 1: the container stopped, ingress gave no answer or a server
-# error, or (without ingress) no direct port answered.
+# One add-on at a time. Exit 1: the container stopped, ingress gave no answer or an
+# error to the Supervisor, or (without ingress) no direct port answered.
 set -euo pipefail
 
 ADDON="${1:?usage: run_image.sh <addon> [--full] [options.json]}"; ADDON="${ADDON%/}"; shift
@@ -67,14 +68,14 @@ print((yaml.safe_load(open(f[0])).get("build_from") or {}).get("amd64","") if f 
     if [ -f ~/.ccr/agent-proxy-ca.crt ]; then
         # Cloud session: HTTPS inside a build goes through a proxy whose CA the base must trust, and
         # which refuses the bashio download (403): take bashio from a published image instead.
-        # Added after the FROM lines, so that a BUILD_UPSTREAM suffix there still applies
-        cp ~/.ccr/ca-bundle.crt ~/.ccr/agent-proxy-ca.crt "$src/"
-        sed -i -E '/^FROM .*BUILD_FROM/r /dev/stdin' "$src/Dockerfile" <<'EOF'
-COPY ca-bundle.crt /etc/ssl/certs/ca-certificates.crt
-COPY agent-proxy-ca.crt /usr/local/share/ca-certificates/
-COPY --from=ghcr.io/alexbelgium/requestrr-amd64:latest /usr/lib/bashio /usr/lib/bashio
-RUN ln -sf /usr/lib/bashio/bashio /usr/bin/bashio
-EOF
+        # Added to every stage, and without RUN because a base image can have a non-root user
+        mkdir -p "$src"/.ccr/{etc/ssl/certs,usr/local/share/ca-certificates,usr/bin}
+        cp ~/.ccr/ca-bundle.crt "$src/.ccr/etc/ssl/certs/ca-certificates.crt"
+        cp ~/.ccr/agent-proxy-ca.crt "$src/.ccr/usr/local/share/ca-certificates/"
+        ln -s /usr/lib/bashio/bashio "$src/.ccr/usr/bin/bashio"
+        printf '%s\n' 'COPY --from=ghcr.io/alexbelgium/requestrr-amd64:latest /usr/lib/bashio /usr/lib/bashio' \
+            'COPY .ccr/ /' > "$WORK/cloud_stage"
+        sed -i "/^FROM /r $WORK/cloud_stage" "$src/Dockerfile"
         args+=(--network host --build-arg HTTPS_PROXY="$HTTPS_PROXY" --build-arg https_proxy="$HTTPS_PROXY")
     fi
     [ -n "$base" ] && args+=(--build-arg BUILD_FROM="$base")
@@ -119,11 +120,12 @@ docker run -d $INIT --name addon_test --network addon_test --ip 172.30.33.10 --h
     --env-file "$WORK/env" -e SUPERVISOR_TOKEN=test -e TZ=Etc/UTC "${vols[@]}" addon_test > /dev/null
 
 get() { # <supervisor|other> <port>: HTTP status, or the connection error
-    local py='import sys,urllib.request as u,urllib.error as e
+    local py='import sys,http.client as h,urllib.request as u,urllib.error as e
 class N(u.HTTPRedirectHandler):
     def redirect_request(self,*a): return None
 try: print(u.build_opener(N).open(sys.argv[1],timeout=5).status)
 except e.HTTPError as x: print(x.code)
+except (ConnectionResetError,h.HTTPException): print("connected, but not HTTP")
 except Exception as x: print("no answer:",getattr(x,"reason",x))'
     if [ "$1" = supervisor ]; then docker exec addon_test_supervisor python -c "$py" "http://172.30.33.10:$2/"
     else docker run --rm --network addon_test python:3-alpine python -c "$py" "http://172.30.33.10:$2/"; fi
@@ -139,7 +141,7 @@ echo "== container: $(docker inspect -f '{{.State.Status}} exit={{.State.ExitCod
 docker logs addon_test 2>&1 | grep -iE 'error|fatal|unbound|not found|denied|exiting [1-9]' | head -20 || true
 rc=0; [ "$(docker inspect -f '{{.State.Running}}' addon_test)" = true ] || rc=1
 if [ -n "$INGRESS" ]; then
-    r=$(get supervisor "$INGRESS"); [[ "$r" == [234]?? ]] || rc=1
+    r=$(get supervisor "$INGRESS"); [[ "$r" == [23]?? || "$r" == 401 ]] || rc=1 # 401: the app has its own login
     echo "ingress $INGRESS as the Supervisor:   $r"
     r=$(get other "$INGRESS")
     echo "ingress $INGRESS as another container: $r$([[ "$r" == 403 || "$r" == no* ]] || echo '   <- open to every add-on unless the app has its own login')"

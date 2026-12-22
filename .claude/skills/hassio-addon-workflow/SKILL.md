@@ -88,7 +88,8 @@ CHANGELOG entry in the same commit as the fix. Then:
 - `validate.sh [addon...]` lints what the change adds, before or after committing. `INCOMPLETE`
   means that a linter did not run: it is not a pass.
 - `run_image.sh <addon>` on the result, with `--full` if the Dockerfile changed. Run it twice for a
-  second boot, and with old user data for an upgrade. Exercise the behaviour you changed and the
+  second boot. For an upgrade, give it the old user data and the old `options.json` as last
+  argument, otherwise it tests the new defaults. Exercise the behaviour you changed and the
   failure the report described, not only the start page. Without Docker, test the app process as in
   `references/evidence.md` and say that this is all you tested.
 
@@ -112,8 +113,9 @@ name. Reviews push towards more code, so repeat step 5 on what the review added,
 - The body says what was tested and how, what was not, and how to undo the riskiest part. Mention
   anything that cannot be undone, such as a data migration.
 - CodeRabbit and Codex do not review a draft on their own: mark the PR **ready**. CodeRabbit also
-  skips titles containing `[nobuild]`, `bump` or `dependabot`. Put `[nobuild]` in the squash commit
-  message instead.
+  skips titles containing `[nobuild]`, `bump` or `dependabot`. For a change that must
+  not publish an image, put `[nobuild]` in the squash commit message instead. Never do that for a
+  version bump: no image would be built.
 
 ## 8. Reviews
 
