@@ -119,7 +119,6 @@ finish_swap() {
     # The work directory only goes once the upgraded cluster really is the one in place. Not
     # compared to $NEW: it can be the work of an earlier image, for an earlier major
     [ -s "$PGDATA/PG_VERSION" ] && [ "$(cat "$PGDATA/PG_VERSION")" != "$old" ] || return 1
-    echo "${BUILD_VERSION:-}" > "$STAMP"
     sync
     rm -rf "$WORK" "$FAILED"
 }
@@ -206,10 +205,13 @@ upgrade() {
 main() {
     local old
 
-    if [ -f "$WORK/READY" ]; then
+    # An empty marker was cut short while being written: the swap has not begun, start over
+    if [ -s "$WORK/READY" ]; then
         log "Finishing the upgrade that was interrupted"
         finish_swap || { log "Could not put the upgraded cluster in place"; exit 2; }
-        [ "$(cat "$PGDATA/PG_VERSION")" != "$NEW" ] || exit 10
+        [ -z "${PG_CHANGED_FLAG:-}" ] || touch "$PG_CHANGED_FLAG"
+        # No exit: the cluster may have been prepared by an earlier image, with an older major
+        # or older extensions
     fi
     rm -rf "$WORK"
 
@@ -266,6 +268,7 @@ main() {
     log "The data in $PGDATA is from PostgreSQL $old, upgrading it to $NEW"
     mkdir -p "$WORK" && chown --reference="$PGDATA" "$WORK" && chmod 700 "$WORK" || exit 1
     if upgrade "$old"; then
+        echo "${BUILD_VERSION:-}" > "$STAMP"
         log "Upgrade to PostgreSQL $NEW completed and checked"
         exit 10
     fi
