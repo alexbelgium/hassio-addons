@@ -1,4 +1,7 @@
  
+## 3.4.3.2 (2026-12-22)
+- Immich now also listens on IPv6 when the add-on network has it. To go back to IPv4 only, set `SERVER_HOST` to `0.0.0.0` in `env_vars` (#3377)
+
 ## 3.4.3.1 (2026-12-22)
 - Preparation for Immich v4, which changes your database and needs a backup first: auto-update is now paused for this add-on, so version 4 is not installed without you. It works again once you have updated to version 4 yourself
 
