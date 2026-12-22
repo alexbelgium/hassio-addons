@@ -47,8 +47,8 @@ This addon is based on the [docker image](https://github.com/imagegenius/docker-
 
 This add-on tracks **Immich v4** (built on the `ghcr.io/imagegenius/immich:4-openvino` image line).
 
-- **Back up first**: back up the PostgreSQL database before upgrading. Immich migrates it at the first start, and going back to v3 means restoring that backup.
-- **Database**: Immich v4 requires PostgreSQL 14 or newer with **VectorChord (`vchord`) 0.4 or newer**. The `Postgres 15` and `Postgres 17` add-ons in this repository meet this when up to date. Moving to PostgreSQL 19 is optional.
+- **Back up first**: back up the PostgreSQL database before upgrading. Immich migrates it at the first start, and v3 refuses to start on a migrated database, so going back means restoring that backup too. A Home Assistant backup of this add-on does not contain the database: back up the PostgreSQL add-on as well.
+- **Database**: Immich v4 requires PostgreSQL 14 or newer with **VectorChord (`vchord`) 0.4 or newer**. The `Postgres 15` and `Postgres latest` add-ons in this repository meet this when up to date. Moving to PostgreSQL 19 is optional.
 - **Mobile app**: version 3 or newer is required.
 - **Machine learning**: The image now sets the machine learning URL through an environment variable, which locks that field in the Immich settings. A URL you had already saved there is kept. To change it, set `IMMICH_CONFIG_MACHINE_LEARNING_URLS` in `env_vars` (comma-separated list; `http://127.0.0.1:3003` is the built-in server).
 - **Immich in a dashboard (iframe)**: Immich v4 sends security headers by default, which block embedding it in another site such as a Home Assistant webpage card, and block custom map servers. To go back to the previous behaviour, set `IMMICH_HELMET_FILE` to `false` in `env_vars`.
@@ -78,6 +78,7 @@ Webui can be found at `<your-ip>:8080`. PostgreSQL can be either internal or ext
 |--------|------|---------|-------------|
 | `data_location` | str | `/share/immich` | Path where Immich data is stored |
 | `library_location` | str | | Path to photo/video library |
+| `encoded_video_location` | str | | Path for transcoded videos (`encoded-video` folder), e.g. on a network disk |
 | `TZ` | str | | Timezone (e.g., `Europe/London`) |
 | `localdisks` | str | | Local drives to mount (e.g., `sda1,sdb1,MYNAS`). Add a folder after the drive to mount only that folder, e.g. `MYNAS/public` mounts only that folder, at `/mnt/MYNAS/public`. Folder mounts need an add-on version released after 2026-09-19. |
 | `networkdisks` | str | | SMB shares to mount (e.g., `//SERVER/SHARE`) |

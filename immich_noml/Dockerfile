@@ -44,6 +44,11 @@ ENV DOCKER_MODS="imagegenius/mods:universal-redis"
 # Add rootfs
 COPY rootfs/ /
 
+# The base image starts this worker after the machine learning service, which noml does not have:
+# it then runs before the user, folders and settings are ready, and crashes at every start
+RUN mkdir -p /etc/s6-overlay/s6-rc.d/svc-microservices/dependencies.d && \
+    touch /etc/s6-overlay/s6-rc.d/svc-microservices/dependencies.d/svc-server
+
 # FIX BUG 1: scope find to HA-owned directories only, never the whole filesystem.
 # Running `find .` from WORKDIR=/ hits node_modules inside /app/immich and fails chmod (exit 1).
 RUN find /etc /usr/local/bin /usr/local/lib /usr/local/share \

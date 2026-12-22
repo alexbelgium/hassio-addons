@@ -45,6 +45,21 @@ check_db_hostname() {
     fi
 }
 
+# The database can still be starting, or being upgraded, when the host boots or both add-ons are
+# updated. Everything below needs it, including the machine learning setting saved in it
+wait_for_database() {
+    local tries=0
+    until pg_isready -q -h "$DB_HOSTNAME" -p "$DB_PORT"; do
+        tries=$((tries + 1))
+        if [ "$tries" -gt 60 ]; then
+            bashio::log.warning "The database at $DB_HOSTNAME:$DB_PORT does not answer after 2 minutes. Restart this add-on once it runs."
+            return 0
+        fi
+        echo "Waiting for the database... ($tries/60)"
+        sleep 2
+    done
+}
+
 # Function to migrate internal database to external storage if needed
 migrate_database() {
     if [ -f /share/postgresql_immich.tar.gz ]; then
@@ -235,6 +250,7 @@ if bashio::config.true 'VIPS_NOVECTOR'; then
 fi
 
 check_db_hostname
+wait_for_database
 migrate_database
 export_db_env
 setup_root_user
@@ -248,7 +264,7 @@ keep_ml_setting
 if ! check_vchord_extension; then
     bashio::log.warning "------------------------------------------------------------"
     bashio::log.warning "Immich v4 requires the VectorChord ('vchord') PostgreSQL extension, 0.4 or newer."
-    bashio::log.warning "Use the 'Postgres 15'/'Postgres 17' add-ons from this repository,"
+    bashio::log.warning "Use the 'Postgres 15'/'Postgres latest' add-ons from this repository,"
     bashio::log.warning "or another VectorChord-capable PostgreSQL image."
     bashio::log.warning "Immich will attempt to create the extension itself on startup."
     bashio::log.warning "Migration guide: https://immich.app/blog/v4-migration"
