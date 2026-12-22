@@ -82,6 +82,8 @@ Established while moving 27 add-ons to `app_config` (#3359 to #3376):
 - `grep -E '^…$'` matches per line, so a multi-line value passes on its first line. Use `[[ =~ ]]`.
 - A daemon started from the desktop autostart must close file descriptors above 2, or the window
   manager waits for it forever (#3369).
+- `kill -0 "$pid"` fails on a live process of another user when `apparmor.txt` lacks
+  `capability kill`. Test `/proc/$pid`, or the service itself (#3406, fixed in #3408).
 
 ## Dockerfile and architecture
 

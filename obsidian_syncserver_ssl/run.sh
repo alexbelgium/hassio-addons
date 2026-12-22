@@ -198,7 +198,8 @@ for i in $(seq 1 "$READY_RETRIES"); do
         ready=true
         break
     fi
-    kill -0 "$COUCH_PID" 2> /dev/null || die "CouchDB exited during startup. See the log above."
+    # Not kill -0: CouchDB runs as another user, which the AppArmor profile forbids signalling.
+    [[ -d "/proc/$COUCH_PID" ]] || die "CouchDB exited during startup. See the log above."
     log "Waiting for CouchDB to come up (${i}/${READY_RETRIES})"
     sleep "$READY_DELAY"
 done
