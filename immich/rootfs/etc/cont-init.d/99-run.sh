@@ -175,6 +175,15 @@ check_vchord_extension() {
     fi
 }
 
+# The base image makes Immich listen on IPv4 only, while Supervisor gives add-ons an IPv6 address too:
+# connections to an IPv6 address of the host are then refused (#3377). "::" serves both, but only
+# works when IPv6 is on, which its start check needs on the loopback interface
+listen_on_ipv6() {
+    if [ -z "${SERVER_HOST:-}" ] && [ -d /var/run/s6/container_environment ] && grep -q " lo$" /proc/net/if_inet6 2> /dev/null; then
+        printf "::" > /var/run/s6/container_environment/SERVER_HOST
+    fi
+}
+
 #########################
 # Main script execution #
 #########################
@@ -207,6 +216,7 @@ if bashio::config.true 'VIPS_NOVECTOR'; then
     export VIPS_NOVECTOR="1"
 fi
 
+listen_on_ipv6
 check_db_hostname
 migrate_database
 export_db_env
