@@ -16,6 +16,8 @@ fi
 # Create ingress configuration for Caddyfile
 cat << EOF >> /etc/caddy/Caddyfile
 :8082 {
+  # No password here: only nginx, which checks that the request is ingress, may connect
+  bind 127.0.0.1
   root * ${EXTRACTED}
   file_server browse
   handle /By_Date/* {
