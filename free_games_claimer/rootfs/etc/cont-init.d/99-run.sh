@@ -13,8 +13,9 @@ mkdir -p "${CONFIG_DIR}" /config/data
 
 # Recover from an old add-on bug that could create config.env as a directory.
 if [ -d "${CONFIG_FILE}" ]; then
-    bashio::log.warning "Found a directory at ${CONFIG_FILE}; replacing it with a configuration file"
-    rm -rf "${CONFIG_FILE}"
+    bashio::log.warning "Found a directory at ${CONFIG_FILE}; replacing it with a configuration file if it is empty"
+    rmdir "${CONFIG_FILE}" \
+        || bashio::exit.nok "CONFIG_LOCATION must be a file, but ${CONFIG_FILE} is a folder with files in it. Set it to a file, for example /config/config.env"
 fi
 
 if [ ! -f "${CONFIG_FILE}" ]; then
