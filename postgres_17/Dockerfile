@@ -17,12 +17,13 @@
 
 ARG BUILD_FROM
 ARG BUILD_VERSION
-ARG BUILD_UPSTREAM="17-vectorchord1.5.0-pgvector0.8.7"
+ARG BUILD_UPSTREAM="18-vectorchord1.5.0-pgvector0.8.7"
 
 # Older PostgreSQL majors, from the images of the same upstream release: the same VectorChord
 # and pgvector as the final image, which is what lets their clusters be upgraded, and served
 # as they are when an upgrade fails. The part of the tag after the major is shared
 FROM ${BUILD_FROM}:15-${BUILD_UPSTREAM#*-} AS pg15
+FROM ${BUILD_FROM}:17-${BUILD_UPSTREAM#*-} AS pg17
 
 FROM ${BUILD_FROM}:${BUILD_UPSTREAM}
 
@@ -43,6 +44,8 @@ ENV S6_CMD_WAIT_FOR_SERVICES=1 \
 # Older PostgreSQL majors
 COPY --from=pg15 /usr/lib/postgresql/15 /usr/lib/postgresql/15
 COPY --from=pg15 /usr/share/postgresql/15 /usr/share/postgresql/15
+COPY --from=pg17 /usr/lib/postgresql/17 /usr/lib/postgresql/17
+COPY --from=pg17 /usr/share/postgresql/17 /usr/share/postgresql/17
 
 # Add rootfs
 COPY rootfs/ /
