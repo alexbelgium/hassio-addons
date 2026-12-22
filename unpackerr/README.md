@@ -64,8 +64,8 @@ Unpackerr monitors completed downloads and extracts archives automatically.
 
 ### Setup Steps
 
-1. Start the addon once: it creates `/app_configs/xxx-unpackerr/unpackerr.conf`
-2. In that file, set the URL and API key of your *arr apps (or a watch folder, in the `[[folder]]` section), then restart the addon
+1. Start the addon once: it creates `/app_configs/db21ed7f_unpackerr/unpackerr.conf` (the folder ending in `_unpackerr`, if your prefix is different)
+2. In that file, set the URL and API key of your \*arr apps (or a watch folder, in the `[[folder]]` section), then restart the addon
 3. Make sure `PUID` and `PGID` can read and write your download folder (the app can't run as root)
 4. Monitor the logs for activity
 
@@ -97,7 +97,7 @@ cifsdomain: "workgroup"
 
 ### Integration with *arr Apps
 
-Unpackerr asks each *arr app for its finished downloads and extracts them in place. It must see the downloads at the same path as the *arr app, or at a path listed under `paths` for that app in `unpackerr.conf`.
+Unpackerr asks each \*arr app for its finished downloads and extracts them in place. It must see the downloads at the same path as the \*arr app, or at a path listed under `paths` for that app in `unpackerr.conf`.
 
 ### Mounting Drives
 
