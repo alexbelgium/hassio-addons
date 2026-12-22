@@ -175,22 +175,29 @@ check_vchord_extension() {
     fi
 }
 
-# Immich v4 lets environment variables override the settings saved in its web UI, and the
-# base image sets one when none is given: the local machine learning URL, or machine learning
-# off in noml. Pass the saved setting on instead, so a remote server keeps working.
+# Immich v4 lets environment variables override its config file and the settings saved in its web
+# UI, and the base image sets one when none is given: the local machine learning URL, or machine
+# learning off in noml. Pass the existing setting on instead, so a remote server keeps working.
 keep_ml_setting() {
-    local key="urls" value
+    local key="urls" value=""
     [ -d /etc/s6-overlay/s6-rc.d/svc-machine-learning ] || key="enabled"
     local var="IMMICH_CONFIG_MACHINE_LEARNING_${key^^}"
     local old_var="IMMICH_MACHINE_LEARNING_${key^^}"
     old_var="${old_var%S}"
     if [ -n "${!var:-}${!old_var:-}" ] || [ ! -d /var/run/s6/container_environment ]; then return 0; fi
 
+    # Same order as Immich: the config file (JSON or YAML) first, then the database
+    if [ -n "${IMMICH_CONFIG_FILE:-}" ]; then
+        value=$(/usr/bin/python3 -c 'import json, sys, yaml; print(json.dumps(yaml.safe_load(open(sys.argv[1]))["machineLearning"][sys.argv[2]]))' \
+            "$IMMICH_CONFIG_FILE" "$key" 2> /dev/null) || true
+    fi
     # The table does not exist yet on a new installation
-    value=$(psql "postgres://$DB_USERNAME_URI:$DB_PASSWORD_URI@$DB_HOSTNAME:$DB_PORT/${DB_DATABASE_NAME}" -tAc \
-        "SELECT value->'machineLearning'->'${key}' FROM system_metadata WHERE key = 'system-config';" 2> /dev/null) || true
+    if [ -z "$value" ]; then
+        value=$(psql "postgres://$DB_USERNAME_URI:$DB_PASSWORD_URI@$DB_HOSTNAME:$DB_PORT/${DB_DATABASE_NAME}" -tAc \
+            "SELECT value->'machineLearning'->'${key}' FROM system_metadata WHERE key = 'system-config';" 2> /dev/null) || true
+    fi
     if [ -n "$value" ]; then
-        bashio::log.info "Keeping the machine learning setting saved in Immich: ${key}=${value}"
+        bashio::log.info "Keeping the existing machine learning setting: ${key}=${value}"
         printf "%s" "$value" > "/var/run/s6/container_environment/${var}"
     fi
 }

@@ -52,6 +52,10 @@ This add-on tracks **Immich v4** (built on the `ghcr.io/imagegenius/immich:4-cud
 - **Mobile app**: version 3 or newer is required.
 - **Machine learning**: The image now sets the machine learning URL through an environment variable, which locks that field in the Immich settings. A URL you had already saved there is kept. To change it, set `IMMICH_CONFIG_MACHINE_LEARNING_URLS` in `env_vars` (comma-separated list; `http://127.0.0.1:3003` is the built-in server).
 - **Immich in a dashboard (iframe)**: Immich v4 sends security headers by default, which block embedding it in another site such as a Home Assistant webpage card, and block custom map servers. To go back to the previous behaviour, set `IMMICH_HELMET_FILE` to `false` in `env_vars`.
+- **Immich over HTTPS**: these headers include HSTS. If you open Immich over HTTPS on the same host name as another service that only uses plain HTTP, such as Home Assistant on port 8123, browsers will then force HTTPS for that service too. Setting `IMMICH_HELMET_FILE` to `false` stops sending it.
+- **Reverse proxy**: it must pass the original `Host` header, otherwise Immich v4 can reject changes with `Cross-origin request blocked`.
+- **Config file**: if you use `IMMICH_CONFIG_FILE`, settings missing from that file now come from the ones saved in the Immich settings instead of the defaults. Check that no old setting becomes active again.
+- **Shared links and API scripts**: links created through the API no longer allow uploads unless `allowUpload` is `true`, and several API fields changed. Check your own scripts against the migration guide.
 - **Companion add-ons**: as of 2026-12-22, [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) have open upstream issues or fixes for Immich v4. If you rely on them, wait for their updates before upgrading.
 - **CPU**: on `amd64`, machine learning requires an x86-64-v2 (or newer) CPU, as with v3.
 

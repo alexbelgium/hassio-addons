@@ -52,6 +52,10 @@ This add-on tracks **Immich v4** (built on the `ghcr.io/imagegenius/immich:4-nom
 - **Mobile app**: version 3 or newer is required.
 - **Machine learning**: This add-on ships without machine learning. To use a remote machine learning server, set `IMMICH_CONFIG_MACHINE_LEARNING_ENABLED` to `true` in `env_vars`, leave the `DISABLE_MACHINE_LEARNING` option at `false`, then enter its URL in the Immich settings. If you had already enabled it in the Immich settings, the add-on keeps it enabled, unless `DISABLE_MACHINE_LEARNING` is `true`.
 - **Immich in a dashboard (iframe)**: Immich v4 sends security headers by default, which block embedding it in another site such as a Home Assistant webpage card, and block custom map servers. To go back to the previous behaviour, set `IMMICH_HELMET_FILE` to `false` in `env_vars`.
+- **Immich over HTTPS**: these headers include HSTS. If you open Immich over HTTPS on the same host name as another service that only uses plain HTTP, such as Home Assistant on port 8123, browsers will then force HTTPS for that service too. Setting `IMMICH_HELMET_FILE` to `false` stops sending it.
+- **Reverse proxy**: it must pass the original `Host` header, otherwise Immich v4 can reject changes with `Cross-origin request blocked`.
+- **Config file**: if you use `IMMICH_CONFIG_FILE`, settings missing from that file now come from the ones saved in the Immich settings instead of the defaults. Check that no old setting becomes active again.
+- **Shared links and API scripts**: links created through the API no longer allow uploads unless `allowUpload` is `true`, and several API fields changed. Check your own scripts against the migration guide.
 - **Companion add-ons**: as of 2026-12-22, [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) have open upstream issues or fixes for Immich v4. If you rely on them, wait for their updates before upgrading.
 
 See the official [v4 migration guide](https://immich.app/blog/v4-migration) for details.

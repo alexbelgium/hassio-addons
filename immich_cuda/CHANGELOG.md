@@ -6,6 +6,9 @@
 - BREAKING CHANGE: the mobile app must be version 3 or newer
 - BREAKING CHANGE: security headers are now on by default and block showing Immich in a Home Assistant webpage card. Set `IMMICH_HELMET_FILE` to `false` in `env_vars` to allow it again
 - A machine learning URL saved in the Immich settings keeps working after the upgrade; to change it later, use `IMMICH_CONFIG_MACHINE_LEARNING_URLS` in `env_vars`
+- BREAKING CHANGE: if you use `IMMICH_CONFIG_FILE`, settings missing from that file now come from the ones saved in the Immich settings instead of the defaults
+- BREAKING CHANGE: several API fields changed, so check your own scripts. See the README for this, HTTPS (HSTS) and reverse proxies
+- The new Immich `/cache` folder is kept across restarts and updates, and left out of backups
 - As of 2026-12-22, [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) have open upstream issues or fixes for Immich v4: if you rely on them, wait for their updates before upgrading
 - Migration guide: https://immich.app/blog/v4-migration
 
