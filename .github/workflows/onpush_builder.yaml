@@ -502,16 +502,23 @@ jobs:
           git config --global user.email "actions@github.com"
           git fetch origin master
 
-          # Revert exactly the commits THIS push introduced (before..HEAD_SHA).
+          # Undo exactly what THIS push changed (before..HEAD_SHA), as one commit.
           # Do not diff against the live master tip: concurrent pushes (e.g. the
           # updater bot committing one addon per push) can land on master while
           # this job is running, and a moving HEAD would sweep their unrelated,
           # successful commits into the revert too.
-          if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
-            mapfile -t commits < <(git rev-list "${BEFORE}..${HEAD_SHA}")
-          else
-            commits=("$HEAD_SHA")
+          # Not commit by commit: `git revert` refuses a merge commit, so a PR
+          # merged with one was never reverted.
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            BEFORE=$(git rev-parse "${HEAD_SHA}^")
           fi
+          # The maintainer routine and post_merge_check.sh look for these lines
+          undo=$({
+            printf 'Revert "%s"\n\n' "$(git log -1 --format=%s "$HEAD_SHA")"
+            git log --format='This reverts commit %H.' "${BEFORE}..${HEAD_SHA}"
+          } | git commit-tree "${BEFORE}^{tree}" -p "$HEAD_SHA")
+
+          git checkout -B master origin/master
 
           # The prebuild-sanitize job may have pushed its own [nobuild] commit
           # on top of HEAD_SHA earlier in this same run. It's still this push's
@@ -519,18 +526,9 @@ jobs:
           # SHA rather than widening the range to "whatever is on master now."
           # It must be reverted first, since it sits on top of HEAD_SHA.
           if [ "$SANITIZE_COMMITTED" = "true" ] && [ -n "$SANITIZE_SHA" ]; then
-            commits=("$SANITIZE_SHA" "${commits[@]}")
+            git revert --no-edit "$SANITIZE_SHA"
           fi
-
-          if [ "${#commits[@]}" -eq 0 ]; then
-            echo "Nothing to revert."
-            exit 0
-          fi
-
-          git checkout -B master origin/master
-          for commit in "${commits[@]}"; do
-            git revert --no-edit "$commit"
-          done
+          git cherry-pick "$undo"
 
           # Master may have moved again since we fetched (e.g. another
           # concurrent updater push), so retry the push with a rebase.
