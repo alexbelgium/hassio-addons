@@ -46,17 +46,12 @@ check_db_hostname() {
 }
 
 # The database can still be starting, or being upgraded, when the host boots or both add-ons are
-# updated. Everything below needs it, including the machine learning setting saved in it
+# updated. Immich cannot run without it, and starting anyway would skip the setup below, including
+# the machine learning setting saved in the database
 wait_for_database() {
-    local tries=0
     until pg_isready -q -h "$DB_HOSTNAME" -p "$DB_PORT"; do
-        tries=$((tries + 1))
-        if [ "$tries" -gt 60 ]; then
-            bashio::log.warning "The database at $DB_HOSTNAME:$DB_PORT does not answer after 2 minutes. Restart this add-on once it runs."
-            return 0
-        fi
-        echo "Waiting for the database... ($tries/60)"
-        sleep 2
+        bashio::log.warning "Waiting for the database at $DB_HOSTNAME:$DB_PORT, which does not answer yet"
+        sleep 10
     done
 }
 
