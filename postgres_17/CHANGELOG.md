@@ -1,5 +1,5 @@
 
-## 18.7.1 (2026-12-22)
+## 18.7.0.1 (2026-12-22)
 
 - Fixed: detect an existing PostgreSQL cluster in a versioned database subdirectory, not only directly in the database folder (#3405)
 - Fixed: refuse to initialize over unrecognized or ambiguous database data, stop the add-on if PostgreSQL fails to start, and stop the actual running cluster on shutdown
