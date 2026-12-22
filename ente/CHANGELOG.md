@@ -1,4 +1,7 @@
- 
+## 4.4.28.11 (2026-12-22)
+- ⚠️ Home Assistant backups now include the internal PostgreSQL database, which was left out before: make a new backup after updating. Photos and videos (`/config/minio-data`) are still not included, copy them separately
+- The add-on is now stopped during its backup (`backup: cold`) so the database files are consistent
+
 ## 4.4.28.10 (2026-12-19)
 - Update to latest version from ente/ente (changelog : https://github.com/ente/ente/releases)
 - Upstream tag : 1.3.72

@@ -153,10 +153,13 @@ The addon includes:
 
 ## Backup Recommendations
 
-For data safety, regularly backup:
-- `/config/minio-data` (or your custom storage location) - Contains all photos/videos
-- PostgreSQL database (handled automatically by the addon)
-- Addon configuration
+Home Assistant backups of this add-on contain its configuration and the internal PostgreSQL database (`/config/postgres`). `backup: cold` means the add-on is stopped during the backup so the database files are consistent.
+
+They do **not** contain:
+- Your photos and videos in `/config/minio-data`, left out because of their size. Copy that folder separately, with the add-on stopped. A restore needs both the database and this folder.
+- An external database (`USE_EXTERNAL_DB: true`). Back it up on its own server.
+
+Backups made with version 4.4.28.10 or earlier do not contain the internal database.
 
 ## Support
 
