@@ -368,7 +368,7 @@ done < <(
 # - /.env is commonly used by apps expecting dotenv format
 # - /etc/environment is read by PAM/system tooling; KEY="value" is acceptable
 ################################################################################
-# Both hold every secret: root-only. mktemp creates the file 600, a fixed
+# Both hold every secret: mode 600. mktemp creates the file 600, a fixed
 # "$ENV_FILE.tmp" would reuse the mode of a leftover file; cp would keep the
 # image's 644 on /etc/environment.
 ENV_TMP="$(mktemp "$ENV_FILE.XXXXXX")"
@@ -377,6 +377,9 @@ ENV_TMP="$(mktemp "$ENV_FILE.XXXXXX")"
     cat "$KV_FILE"
     echo "$BLOCK_END"
 } > "$ENV_TMP"
+# python-dotenv and Flask walk up to /.env by themselves and crash if they cannot
+# read it, so it belongs to the user the app runs as (#3363, #3401).
+chown "${PUID:-0}:${PGID:-0}" "$ENV_TMP" || bashio::log.warning "Could not give $ENV_FILE to ${PUID:-0}:${PGID:-0}"
 mv "$ENV_TMP" "$ENV_FILE"
 install -m 600 "$ENV_FILE" "$ETC_ENV_FILE"
 

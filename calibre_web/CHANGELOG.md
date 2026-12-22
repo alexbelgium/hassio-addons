@@ -1,4 +1,7 @@
  
+## 0.6.28.1 (2026-12-22)
+- Fix: the app did not start (`PermissionError: [Errno 13] Permission denied: '/.env'`) when `PUID` was set to anything other than 0. The generated `/.env` now belongs to the configured `PUID`/`PGID` and stays closed to other users (https://github.com/alexbelgium/hassio-addons/issues/3401)
+
 ## 0.6.28 (2026-12-19)
 - Update to latest version from linuxserver/docker-calibre-web (changelog : https://github.com/linuxserver/docker-calibre-web/releases)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
