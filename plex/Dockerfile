@@ -34,7 +34,7 @@ RUN \
     file=$(grep -sril 'Server claimed successfully' /etc) \
     && sed -i 's/with-contenv bash/with-contenv bashio/g' $file \
     && sed -i '2iexport PLEX_CLAIM=$(bashio::config "claim")' $file \
-    && sed -i '3i[ $PLEX_CLAIM = "Get_from_https://www.plex.tv/claim" ] && bashio::log.warning "Please change the PLEX_CLAIM code from the options" && exit 1 || true' $file
+    && sed -i '3i[ "$PLEX_CLAIM" != "Get_from_https://www.plex.tv/claim" ] || { bashio::log.warning "No claim code set in the options: Plex starts without claiming the server"; PLEX_CLAIM=""; }' $file
 
 #ENV PLEX_MEDIA_SERVER_APPLICATION_SUPPORT_DIR="/share/plex/Library/Application Support"
 
