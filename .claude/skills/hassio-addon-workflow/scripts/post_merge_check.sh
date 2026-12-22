@@ -39,7 +39,7 @@ if grep -qE '^[^/]+/config\.(json|ya?ml)$' <<< "$(printf '%s\n' "${FILES[@]}")";
     done
     url="https://github.com/$REPO/actions/runs/$run"
     case "$conclusion" in
-    success) echo "BUILD: succeeded $url" ;;
+    success) echo "BUILD: the Builder run succeeded $url" ;;
     skipped) echo "BUILD: skipped ([nobuild]) $url" ;;
     *)
         echo "BUILD: FAILED ($conclusion) $url"; built=0

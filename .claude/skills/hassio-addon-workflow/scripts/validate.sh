@@ -12,13 +12,12 @@ base=$(git merge-base origin/master HEAD) || { echo "no merge base: git fetch or
 
 paths=()
 for a in "$@"; do
-    [ "$a" = --vs-master ] && continue # the old flag; it is now the only mode
     [ -d "$a" ] || { echo "no such add-on: $a" >&2; exit 1; }
     paths+=("${a%/}/")
 done
 # The working tree, not HEAD: this is run before the commit as well as after it
-mapfile -t changed < <({ git diff --name-only --no-renames "$base" -- "${paths[@]}"
-    git ls-files --others --exclude-standard -- "${paths[@]}"; } | sort -u)
+mapfile -d '' -t changed < <({ git diff -z --name-only --no-renames "$base" -- "${paths[@]}"
+    git ls-files -z --others --exclude-standard -- "${paths[@]}"; } | sort -zu)
 [ "${#changed[@]}" -gt 0 ] || { echo "nothing changed since ${base:0:9}"; exit 1; }
 echo "== ${#changed[@]} changed file(s) since ${base:0:9} =="
 
@@ -55,7 +54,7 @@ lint_added() { # <name> <file> <command...>
 declare -A addons=()
 for f in "${changed[@]}"; do
     [[ "$f" =~ ^([^/]+)/config\.(json|ya?ml)$ ]] && addons[${BASH_REMATCH[1]}]=1
-    [ -f "$f" ] && [ ! -L "$f" ] || continue
+    if [ ! -f "$f" ] || [ -L "$f" ]; then continue; fi
     first=$(head -c 200 "$f" | tr -d '\0' | head -1)
     case "$f" in
     *.sh | */run | */finish | */autostart | */cont-init.d/*)
@@ -98,7 +97,7 @@ PY
     version="${out%% *}"; [ "${out#* }" = "" ] || bad "$cfg: ${out#* }"
     old=$(at_base "$cfg" | python3 -c 'import sys,yaml; print((yaml.safe_load(sys.stdin) or {}).get("version",""))')
     [ "$version" != "$old" ] || echo "  WARN $a: version still $version, so Supervisor will not offer the update"
-    if ! grep -qxF "$a/CHANGELOG.md" <<< "$changed_list"; then bad "$a: CHANGELOG.md not updated (CI requires it)"
+    if [ ! -f "$a/CHANGELOG.md" ] || ! grep -qxF "$a/CHANGELOG.md" <<< "$changed_list"; then bad "$a: CHANGELOG.md not updated (CI requires it)"
     elif ! grep -qF "## $version " "$a/CHANGELOG.md" && [ "$version" != "$old" ]; then echo "  WARN $a: no '## $version (date)' heading in CHANGELOG.md"; fi
 done
 

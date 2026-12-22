@@ -85,8 +85,9 @@ Established while moving 27 add-ons to `app_config` (#3359 to #3376):
 
 ## Dockerfile and architecture
 
-- **`.templates/` modules are downloaded from master during the build.** A PR cannot add a module
-  and use it: merge the template first.
+- **The scripts named in `MODULES` are downloaded from master during the build.** A PR cannot add or
+  change one and use it: merge the template first. (The `ha_*.sh` build scripts are copied from the
+  branch.)
 - Use `BUILD_ARCH`, not `TARGETARCH`, and declare each `ARG` in the stage that uses it: an
   undeclared one is empty, and its `if` block silently never runs. Check for what it should install.
   PR builds pass only `BUILD_FROM`, so `BUILD_ARCH` and `BUILD_VERSION` are empty there.
@@ -122,9 +123,9 @@ Established while moving 27 add-ons to `app_config` (#3359 to #3376):
 
 ## CI and the builder
 
-- **"Merged" is not "on master".** The builder reverts a push when its build fails twice, also for
-  causes outside the diff (#2993, #3346). It reverts commit by commit, which fails on a merge
-  commit: squash. `post_merge_check.sh` checks the result by content, since a squashed or reverted
+- **"Merged" is not "on master".** The builder tries to revert a push when its build fails twice, also
+  for causes outside the diff (#2993, #3346). It reverts commit by commit, which fails on a merge
+  commit and leaves master broken: squash. `post_merge_check.sh` checks the result by content, since a squashed or reverted
   commit makes ancestry meaningless.
 - A failure before the build jobs can revert the push without opening an `Image build failed` issue.
 - `[nobuild]` counts only in the pushed head commit's message.

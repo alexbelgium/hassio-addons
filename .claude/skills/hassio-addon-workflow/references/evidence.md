@@ -27,8 +27,9 @@ No root there, so no s6 `/init`, chown or low ports: only the app process was te
 The fake Supervisor answers `info` calls and nothing else (no MQTT or MySQL service discovery). It
 runs amd64 only, unprivileged, without devices, AppArmor or a real Home Assistant frontend. Cloud
 containers have no IPv6, so a server that listens on `[::]` fails there (baikal, librespeed). For a
-browser test of ingress, put a proxy on the test network at 172.30.32.2 that strips
-`/api/hassio_ingress/<token>`, and drive it with Playwright.
+browser test of ingress, or any bug that depends on the path, stop `addon_test_supervisor` once the
+add-on has started and run a proxy at its address (172.30.32.2) that strips
+`/api/hassio_ingress/<token>`. Drive it with Playwright. The script itself only requests `/`.
 
 ## Reading the numbers
 

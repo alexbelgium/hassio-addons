@@ -40,13 +40,15 @@ checks() {
 # What each review bot did with this commit. "Not reviewed" is easy to miss: CodeRabbit reports a
 # rate limit as a neutral check, and neither bot reviews drafts.
 bot_reviews() {
-    local cr cx
-    cr=$(rest_pages "$API/commits/$1/check-runs?check_name=CodeRabbit" .check_runs |
-        jq -rs 'sort_by(.started_at) | last // empty | if .status != "completed" then "running"
-            elif .conclusion == "success" then "reviewed" else "NOT reviewed: \(.output.title // .conclusion)" end')
+    local runs comments cr cx
+    if ! runs=$(rest_pages "$API/commits/$1/check-runs?check_name=CodeRabbit" .check_runs) ||
+        ! comments=$(rest_pages "$API/issues/$PR/comments" .); then
+        echo "  UNKNOWN: could not read them"; return 1
+    fi
+    cr=$(jq -rs 'sort_by(.started_at) | last // empty | if .status != "completed" then "running"
+            elif .conclusion == "success" then "reviewed" else "NOT reviewed: \(.output.title // .conclusion)" end' <<< "$runs")
     echo "  CodeRabbit: ${cr:-NOT reviewed: no run on this commit}"
-    cx=$(rest_pages "$API/issues/$PR/comments" . |
-        jq -r 'select(.user.login == "chatgpt-codex-connector[bot]") | .body' |
+    cx=$(jq -r 'select(.user.login == "chatgpt-codex-connector[bot]") | .body' <<< "$comments" |
         sed -n 's/.*codex-review-state:v1 \({.*}\) *-->.*/\1/p' | tail -1 |
         jq -r --arg sha "$1" '.code_review | if .commit_sha == $sha then "\(.status)" else "NOT reviewed: last review was on \(.commit_sha // "none" | .[0:9])" end')
     echo "  Codex: ${cx:-NOT reviewed: no summary comment}"
@@ -131,20 +133,22 @@ watch)
         if out=$(checks "$sha") && blocking=$(grep -Ev "${ADVISORY%\$}"$'\t' <<< "$out") && [ -n "$blocking" ]; then
             [ "$out" != "$prev" ] && { awk -F'\t' '{ printf "%s=%s  ", $1, $2 } END { print "" }' <<< "$out"; prev="$out"; }
             if grep -q $'\tfail$' <<< "$blocking"; then rc=1; break; fi
-            # check-addon-changes creates the build jobs, so wait until it has reported at all
-            if ! grep -q $'\tpending$' <<< "$blocking" && grep -q '^check-addon-changes' <<< "$blocking"; then rc=0; break; fi
+            # The three gates appear (or appear as skipped) only after check-addon-changes, so a list
+            # without them is not complete yet
+            if ! grep -q $'\tpending$' <<< "$blocking" && grep -q '^Check if CHANGELOG' <<< "$blocking" &&
+                grep -q '^Addon linting' <<< "$blocking" && grep -q '^Test addon build' <<< "$blocking"; then rc=0; break; fi
         fi
         [ "$SECONDS" -ge "$end" ] && break
         sleep 60
     done
+    [ $rc -ne 0 ] || [ "$(head_sha)" = "$sha" ] || { echo "the PR head moved or could not be read: run this again"; rc=2; }
     case $rc in
     0) echo "CHECKS: passed on ${sha:0:9}" ;;
     1) echo "CHECKS: FAILED on ${sha:0:9}: $(grep $'\tfail$' <<< "$blocking" | cut -f1 | paste -sd, -)" ;;
-    2) echo "CHECKS: not settled after ${MINS} min. This is not a pass" ;;
+    2) echo "CHECKS: no verdict on ${sha:0:9}. This is not a pass" ;;
     esac
     grep -q '^Test addon build'$'\t''skip$' <<< "${out:-}" && echo "  no add-on config.* changed: CHANGELOG, linter and build were skipped, not passed"
     echo "bot reviews:"; bot_reviews "$sha"
-    [ "$(head_sha)" = "$sha" ] || echo "NOTE: the PR head moved while watching; run this again"
     exit "$rc"
     ;;
 *) usage ;;

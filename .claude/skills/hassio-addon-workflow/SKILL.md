@@ -30,6 +30,7 @@ Sessions run in two places, and preflight tells which:
 | GitHub | REST only: `gh api`, never `gh pr` | everything |
 | Codex CLI | on the maintainer's computer | here |
 | Checkout | your own | shared: work in a worktree, never `git stash` |
+| Shell output | complete | `rtk` can hide lines: for output you will parse, use a file or `rtk proxy <cmd>` |
 
 **One rule above the others: ship the smallest thing that works, built from what the repo already
 has.** One person maintains 120+ add-ons, so the same problem should be solved the same way
@@ -88,7 +89,8 @@ CHANGELOG entry in the same commit as the fix. Then:
   means that a linter did not run: it is not a pass.
 - `run_image.sh <addon>` on the result, with `--full` if the Dockerfile changed. Run it twice for a
   second boot, and with old user data for an upgrade. Exercise the behaviour you changed and the
-  failure the report described, not only the start page.
+  failure the report described, not only the start page. Without Docker, test the app process as in
+  `references/evidence.md` and say that this is all you tested.
 
 ## 5. Simplify
 
@@ -109,8 +111,8 @@ name. Reviews push towards more code, so repeat step 5 on what the review added,
   changed. Otherwise they are skipped, which is not a pass. No job checks the version bump.
 - The body says what was tested and how, what was not, and how to undo the riskiest part. Mention
   anything that cannot be undone, such as a data migration.
-- CodeRabbit and Codex review a PR only once it is **ready**, not while it is a draft, and
-  CodeRabbit skips titles containing `[nobuild]` or `bump`. Put `[nobuild]` in the squash commit
+- CodeRabbit and Codex do not review a draft on their own: mark the PR **ready**. CodeRabbit also
+  skips titles containing `[nobuild]`, `bump` or `dependabot`. Put `[nobuild]` in the squash commit
   message instead.
 
 ## 8. Reviews
@@ -132,8 +134,7 @@ you.
 
 Merge only when the maintainer asked for it, and **squash**: the builder cannot revert a merge
 commit. Then run `post_merge_check.sh <PR>`. It waits for the Builder and checks that the change is
-still on master, because the builder reverts every push whose build fails, even for a registry
-outage. On a failure, read the `Image build failed` issue it prints and fix on a new branch.
+still on master, because the builder reverts a push whose build fails, even for a registry outage. On a failure, read the `Image build failed` issue it prints and fix on a new branch.
 
 A passing build shows that the image builds, not that the change works. Where the add-on is
 installed and restarting it is allowed, repeat the measurement from step 2.
