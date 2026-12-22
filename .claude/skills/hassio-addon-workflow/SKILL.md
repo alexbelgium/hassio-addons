@@ -137,7 +137,8 @@ commit. Then run `post_merge_check.sh <PR>`. It waits for the Builder and checks
 still on master, because the builder reverts a push whose build fails, even for a registry outage. On a failure, read the `Image build failed` issue it prints and fix on a new branch.
 
 A passing build shows that the image builds, not that the change works. Where the add-on is
-installed and restarting it is allowed, repeat the measurement from step 2.
+installed and may be updated, repeat the measurement from step 2 once the new version runs there
+(check `BUILD_VERSION` first). Otherwise report that this was not done.
 
 ## 10. Report
 

@@ -6,7 +6,7 @@ An independent model that reads the files itself. Used on the plan (step 3) and 
 
 - **On the Home Assistant host**: the command below.
 - **From a cloud session**: the CLI is not in the container. Start a Remote Control session on the
-  maintainer's computer (or use whatever device access the session has), push the branch first, and
+  maintainer's computer, which is that same host, push the branch first, and
   have it run the command below in a worktree of that branch and return the answer file verbatim.
 - **Neither available**: say that the CLI review did not happen. The Codex bot on the PR
   (`@codex review`) still reviews the diff, but it does not answer your questions.

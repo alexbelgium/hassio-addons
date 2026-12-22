@@ -76,7 +76,8 @@ threads() {
 case "$CMD" in
 status)
     sha=$(head_sha) || exit 2
-    echo "== checks on ${sha:0:9} ($(gh api "$API/pulls/$PR" --jq '"\(.state), draft=\(.draft), merge state \(.mergeable_state)"')) =="
+    meta=$(gh api "$API/pulls/$PR" --jq '"\(.state), draft=\(.draft), merge state \(.mergeable_state)"') || exit 2
+    echo "== checks on ${sha:0:9} ($meta) =="
     out=$(checks "$sha") || { echo "could not read the checks" >&2; exit 2; }
     awk -F'\t' '{ printf "  %-8s %s\n", $2, $1 }' <<< "$out"
     echo "== bot reviews on this commit =="

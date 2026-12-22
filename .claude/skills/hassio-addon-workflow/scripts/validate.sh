@@ -5,6 +5,7 @@
 #
 # Only findings that the change ADDS are reported: many files here have old ones.
 # Exit 0: passed. Exit 1: a check failed. Exit 3: nothing failed, but a linter could not run.
+# Markdown is not linted: a CHANGELOG entry in the style of its neighbours already breaks MD022/MD032.
 # It does not build or run the image: see run_image.sh.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -72,6 +73,7 @@ for f in "${changed[@]}"; do
         # shellcheck disable=SC2086
         lint_added hadolint "$f" $HADOLINT ${HADOLINT:+-}
         ;;
+    *.md) ran["no linter (Markdown)"]=$((${ran["no linter (Markdown)"]:-0} + 1)) ;;
     *.json) jq empty "$f" 2> /dev/null || bad "not valid JSON: $f" ;;
     *.py) python3 -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$f" 2> /dev/null || bad "python syntax: $f" ;;
     esac

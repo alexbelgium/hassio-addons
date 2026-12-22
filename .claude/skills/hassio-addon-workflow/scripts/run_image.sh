@@ -5,8 +5,8 @@
 #
 #   run_image.sh <addon> [--full] [options.json]
 #
-# Default: the published amd64 image with your rootfs/ copied over it. Fast, but it does not test
-# the Dockerfile. --full builds the Dockerfile for amd64 with CI's preparation steps; the scripts
+# Default: the published amd64 image with your rootfs/ (if any) copied over it. Fast, but it does not
+# test the Dockerfile or files outside rootfs/. --full builds the Dockerfile for amd64 with CI's preparation steps; the scripts
 # named in MODULES come from master, as in CI. In a cloud session it can stop on a download the network policy refuses.
 # options.json overrides the config.yaml option defaults.
 # The add-on's /config, /data, /share, /media and /ssl are kept in $WORK between runs: put old user
@@ -28,6 +28,8 @@ MIRROR=https://mirror.gcr.io # Docker Hub refuses anonymous pulls from shared cl
 docker info > /dev/null 2>&1 || {
     echo "Docker is not running. Start it: dockerd --registry-mirror=$MIRROR > /tmp/dockerd.log 2>&1 &" >&2; exit 2; }
 
+# The previous test must not keep running on the files rewritten below
+docker rm -f addon_test addon_test_supervisor > /dev/null 2>&1 || true
 mkdir -p "$WORK"/{config,data,share,media,ssl}
 rm -rf "$WORK/src"; mkdir "$WORK/src"
 git ls-files -co --exclude-standard -z | while IFS= read -r -d '' path; do if [ -e "$path" ] || [ -L "$path" ]; then printf '%s\0' "$path"; fi; done |
@@ -49,6 +51,7 @@ json.dump({"slug": f"local_{c['slug']}", "name": c["name"], "version": str(c["ve
            "ip_address": "172.30.33.10", "hostname": "addon-test", "options": o, "arch": "amd64", "machine": "generic-x86-64",
            "network": c.get("ports") or {}, "supervisor": "test", "homeassistant": "test", "timezone": "Etc/UTC"},
           open(f"{work}/info.json", "w"))
+open(f"{work}/env", "w").writelines(f"{k}={v}\n" for k, v in (c.get("environment") or {}).items())
 open(f"{work}/vars", "w").write("\n".join([c["image"].replace("{arch}", "amd64"), str(c["version"]), str(port or ""), "--init" if c.get("init", True) else "",
     " ".join(p.split("/")[0] for p in (c.get("ports") or {}) if not p.endswith("/udp"))]) + "\n")
 PY
@@ -79,12 +82,16 @@ EOF
     docker build -t addon_test "${args[@]}" "$src"
 else
     # COPY cannot remove what the published image has, so delete what the branch deleted
-    gone=$(git diff --name-only --no-renames --diff-filter=D "$(git merge-base origin/master HEAD)" -- "$ADDON/rootfs" |
-        sed "s#^$ADDON/rootfs##; s#.*#\"&\"#" | paste -sd, -)
-    printf 'FROM %s:latest\n%sCOPY rootfs/ /\n' "$IMAGE" "${gone:+RUN [\"rm\", \"-f\", $gone]$'\n'}" | docker build -q --pull -t addon_test -f - "$src"
+    # (rootfs can be a link to another add-on's)
+    root=$(realpath -m --relative-to=. "$ADDON/rootfs")
+    gone=$(git diff -z --name-only --no-renames --diff-filter=D "$(git merge-base origin/master HEAD)" -- "$root" |
+        python3 -c 'import json,sys
+names = [n[len(sys.argv[1]):] for n in sys.stdin.read().split("\0") if n]
+print("RUN " + json.dumps(["rm", "-f"] + names) if names else "")' "$root")
+    copy=""; [ -d "$src/rootfs" ] && copy="COPY rootfs/ /"
+    printf 'FROM %s:latest\n%s\n%s\n' "$IMAGE" "$gone" "$copy" | docker build -q --pull -t addon_test -f - "$src"
 fi
 
-docker rm -f addon_test addon_test_supervisor > /dev/null 2>&1 || true
 docker network inspect addon_test > /dev/null 2>&1 ||
     docker network create --subnet 172.30.32.0/23 --gateway 172.30.32.1 addon_test > /dev/null
 cat > "$WORK/supervisor.py" <<'PY'
@@ -105,7 +112,7 @@ docker run -d --name addon_test_supervisor --network addon_test --ip 172.30.32.2
 vols=(); for d in config data share media ssl; do vols+=(-v "$WORK/$d:/$d"); done
 # shellcheck disable=SC2086 # --init or nothing, as Supervisor does from the "init" key
 docker run -d $INIT --name addon_test --network addon_test --ip 172.30.33.10 --hostname addon-test \
-    -e SUPERVISOR_TOKEN=test -e TZ=Etc/UTC "${vols[@]}" addon_test > /dev/null
+    --env-file "$WORK/env" -e SUPERVISOR_TOKEN=test -e TZ=Etc/UTC "${vols[@]}" addon_test > /dev/null
 
 get() { # <supervisor|other> <port>: HTTP status, or the connection error
     local py='import sys,urllib.request as u,urllib.error as e
@@ -124,7 +131,7 @@ if [ -n "$probe" ]; then
         case "$(get supervisor "$probe")" in no\ answer* | 502) sleep 1 ;; *) break ;; esac
     done
 fi
-echo "== container: $(docker inspect -f '{{.State.Status}} exit={{.State.ExitCode}}' addon_test) (image: $($FULL && echo "full build" || echo "published + your rootfs, Dockerfile NOT tested")) =="
+echo "== container: $(docker inspect -f '{{.State.Status}} exit={{.State.ExitCode}}' addon_test) (image: $($FULL && echo "full build" || echo "published + your rootfs/; Dockerfile and other files NOT tested")) =="
 docker logs addon_test 2>&1 | grep -iE 'error|fatal|unbound|not found|denied|exiting [1-9]' | head -20 || true
 rc=0; [ "$(docker inspect -f '{{.State.Running}}' addon_test)" = true ] || rc=1
 if [ -n "$INGRESS" ]; then

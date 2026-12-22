@@ -38,7 +38,7 @@ if [ -z "$SLUG" ]; then
     for c in "${b//-/_}" "$b"; do [ -f "$c/config.yaml" ] && { SLUG="$c"; break; }; done
 fi
 [ -f "$SLUG/config.yaml" ] || { echo "  cannot tell which add-on this is: preflight.sh <addon-slug>"; exit 1; }
-v() { sed -n 's/^version:[[:space:]]*//p' | head -1 | tr -d "\"'"; }
+v() { sed -n 's/[[:space:]]\+#.*//; s/^version:[[:space:]]*//p' | head -1 | tr -d "\"'"; }
 here=$(v < "$SLUG/config.yaml")
 if [ "$here" = "$BUILD_VERSION" ]; then
     echo "  $SLUG: checkout and running image are both $here (same version, not proof of the same source)"
