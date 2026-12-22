@@ -1,4 +1,8 @@
  
+## 1.43.6.11212.338.1 (2026-12-22)
+
+- Fix: Plex starts when the `claim` option still has its default text. It used to stop there and never start; now the server starts unclaimed
+
 ## 1.43.6.11212.338 (2026-12-19)
 - Update to latest version from linuxserver/docker-plex (changelog : https://github.com/linuxserver/docker-plex/releases)
 - Upstream tag : 1.43.6.11212-fa660d0cd-ls338
