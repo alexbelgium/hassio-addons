@@ -1,6 +1,7 @@
 
 ## 4.0.1 (2026-12-22)
 - Migrate to Immich v4 (now based on the `ghcr.io/imagegenius/immich:4-cuda` image line, tracking the v4 major release)
+- This version is not installed by the add-on auto-update: start the update yourself, once your backup is ready
 - BREAKING CHANGE: back up your PostgreSQL database first. Immich migrates it at the first start, and going back to v3 means restoring that backup
 - BREAKING CHANGE: VectorChord 0.4 or newer is required. Update the `Postgres 15`/`Postgres 17` add-on first if yours is older
 - BREAKING CHANGE: the mobile app must be version 3 or newer
