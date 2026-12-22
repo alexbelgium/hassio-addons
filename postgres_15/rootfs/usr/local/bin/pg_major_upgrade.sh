@@ -116,8 +116,9 @@ finish_swap() {
     if [ ! -d "$PGDATA" ]; then
         mv -T "$WORK/new" "$PGDATA" || return 1
     fi
-    # The work directory only goes once the upgraded cluster really is the one in place
-    [ "$(cat "$PGDATA/PG_VERSION")" = "$NEW" ] || return 1
+    # The work directory only goes once the upgraded cluster really is the one in place. Not
+    # compared to $NEW: it can be the work of an earlier image, for an earlier major
+    [ -s "$PGDATA/PG_VERSION" ] && [ "$(cat "$PGDATA/PG_VERSION")" != "$old" ] || return 1
     echo "${BUILD_VERSION:-}" > "$STAMP"
     sync
     rm -rf "$WORK" "$FAILED"
@@ -208,7 +209,7 @@ main() {
     if [ -f "$WORK/READY" ]; then
         log "Finishing the upgrade that was interrupted"
         finish_swap || { log "Could not put the upgraded cluster in place"; exit 2; }
-        exit 10
+        [ "$(cat "$PGDATA/PG_VERSION")" != "$NEW" ] || exit 10
     fi
     rm -rf "$WORK"
 

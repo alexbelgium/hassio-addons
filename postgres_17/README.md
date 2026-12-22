@@ -81,7 +81,7 @@ At every start, before PostgreSQL accepts connections, the add-on prepares the d
   restarted afterwards.
 - **A database from an older PostgreSQL major** (15 or 17) is upgraded with `pg_upgrade`. The upgrade
   runs on a copy; your database is only replaced once the upgraded copy has been started and
-  checked. It needs as much free space as the database itself.
+  checked. It needs a little more free space than the size of the database itself.
   - On success, the previous database is kept in `database.pg<version>.bak` (next to `database`
     in the add-on config folder) and removed at the first start of the add-on 7 days or more
     after the upgrade. You can delete it earlier.
