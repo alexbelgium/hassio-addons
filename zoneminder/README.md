@@ -76,7 +76,7 @@ ZoneMinder requires a MySQL/MariaDB database. Install the MariaDB addon and conf
 ### Storage Paths
 
 - Images: Configured via `Images_location` option
-- Events: `/var/cache/zoneminder/events2`
+- Events: `/config/addons_config/zoneminder/events` (`/var/cache/zoneminder/events2` is a link to the same folder)
 - Sounds: `/var/cache/zoneminder/sounds2`
 - Config: `/config/addons_config/zoneminder`
 

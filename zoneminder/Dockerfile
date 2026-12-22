@@ -27,6 +27,14 @@ ENV S6_CMD_WAIT_FOR_SERVICES=1 \
     S6_CMD_WAIT_FOR_SERVICES_MAXTIME=0 \
     S6_SERVICES_GRACETIME=0
 
+# Record in the add-on config folder: the upstream path is a volume that is deleted with the container.
+# It is set in the config file, in the default storage of a new database, and in an existing database
+RUN sed -i 's|/var/cache/zoneminder/events|/config/addons_config/zoneminder/events|g' /etc/zm/conf.d/01-system-paths.conf /usr/share/zoneminder/db/zm_create.sql \
+    && sed -i "/^start_zoneminder () {/a [ \"\$remoteDB\" -eq 1 ] || mysql -u root zm -e \"UPDATE Storage SET Path='/config/addons_config/zoneminder/events' WHERE Path='/var/cache/zoneminder/events';\"" /usr/local/bin/entrypoint.sh \
+    && grep -q '^ZM_DIR_EVENTS=/config/addons_config/zoneminder/events$' /etc/zm/conf.d/01-system-paths.conf \
+    && grep -q "'/config/addons_config/zoneminder/events', 'Default'" /usr/share/zoneminder/db/zm_create.sql \
+    && grep -q 'UPDATE Storage SET' /usr/local/bin/entrypoint.sh
+
 # Change config location
 # hadolint ignore=DL4006
 RUN sed -i 's|/etc/zm.conf|/config/addons_config/zoneminder/zm.conf|g' /usr/local/bin/entrypoint.sh \
