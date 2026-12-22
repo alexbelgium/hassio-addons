@@ -16,7 +16,7 @@
 
 ARG BUILD_FROM
 ARG BUILD_VERSION
-ARG BUILD_UPSTREAM="1.6.0-pg18"
+ARG BUILD_UPSTREAM="github-pg18-noble"
 FROM ${BUILD_FROM}:${BUILD_UPSTREAM}
 
 ##################
@@ -41,6 +41,10 @@ RUN \
     \
     # avoid error
     && sed -i 's|(cat /config/\.database-version)|(cat /config/\.database-version 2>/dev/null)|g' /etc/services.d/*/run \
+    \
+    # Rebuild the database indexes when the base image changes its C library
+    && sed -i '/^# Create database if it does not exist/i /usr/local/bin/refresh_collation.sh' /etc/services.d/guacamole/run \
+    && grep -q refresh_collation /etc/services.d/guacamole/run \
     \
     # Allow syslog
     && mkdir -p /tmpsock \

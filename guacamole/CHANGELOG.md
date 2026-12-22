@@ -1,3 +1,10 @@
+## 1.6.1 (2026-12-22)
+- ⚠️ **IMPORTANT: MAKE A BACKUP OF THE ADD-ON BEFORE UPDATING.** To go back to an earlier version, restore that backup
+- RDP now uses FreeRDP 3 instead of FreeRDP 2, for recent Windows and GNOME hosts (#3319)
+- Base image is now `abesnier/guacamole:github-pg18-noble` (Ubuntu 24.04, PostgreSQL still 18). FreeRDP 3 is only available in upstream's builds of the Guacamole development branch, which reports itself as 1.6.1
+- At the first start, the database indexes are rebuilt once for the newer system libraries. Connections and users are kept
+- Automatic upstream updates are paused, as this image tag has no version number
+
 ## 1.6.0.5 (2026-12-04)
 - Ingress: keep keyboard focus in the remote session after switching away from the Home Assistant window or tab. Returning to HA now focuses the Guacamole panel again instead of sending the first keys to Home Assistant's shortcuts (#3274, #3285)
 
