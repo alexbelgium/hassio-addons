@@ -52,6 +52,7 @@ The installation of this add-on is pretty straightforward and not different in c
 
 1. Add my add-ons repository to your home assistant instance (in supervisor addons store at top right, or click button below if you have configured my HA)
    [![Open your Home Assistant instance and show the add add-on repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Falexbelgium%2Fhassio-addons)
+1. Install and start the MariaDB add-on: Seafile stores its database there, and no longer supports SQLite.
 1. Install this add-on.
 1. Click the `Save` button to store your configuration.
 1. Set the add-on options to your preferences
@@ -69,8 +70,7 @@ Webui can be found at <http://homeassistant:8000> (Seahub) and <http://homeassis
 
 1. Default login: `me@example.com` / `a_very_secret_password`
 2. Change admin credentials after first login
-3. Install and start the MariaDB add-on: Seafile stores its database there, and no longer supports SQLite
-4. Set proper file server root URL for external access
+3. Set proper file server root URL for external access
 
 > **File server URL**: The add-on now writes `SERVICE_URL` and `FILE_SERVER_ROOT` directly to `conf/seahub_settings.py`. `SERVICE_URL` uses the `url` option when set (otherwise `SERVER_IP` with port `8000`), while `FILE_SERVER_ROOT` follows the `FILE_SERVER_ROOT` option (defaulting to `http://<your host>:8082`). Keep `FILE_SERVER_ROOT` aligned with your accessible file server endpoint so download links resolve correctly.
 
