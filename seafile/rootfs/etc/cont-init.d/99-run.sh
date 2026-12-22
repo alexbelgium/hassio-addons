@@ -248,9 +248,11 @@ DATABASE_SELECTION=${DATABASE_SELECTION:-$(bashio::config 'database')}
 
 case "${DATABASE_SELECTION}" in
 
-    # Use sqlite
+    # Seafile 12 has no sqlite support any more
     sqlite)
-        export "SQLITE=1" && sed -i "1a export SQLITE=1" /home/seafile/*.sh
+        bashio::log.fatal "Seafile no longer supports SQLite. Install and start the MariaDB addon, then set the database option to mariadb_addon"
+        bashio::log.fatal "To move an existing SQLite library first, see https://github.com/ChatDeBlofeld/seafile-arm-docker-base/blob/v11.0.13/SQLITE_2_MYSQL.md"
+        bashio::exit.nok
         ;;
 
         # Use mariadb

@@ -69,7 +69,7 @@ Webui can be found at <http://homeassistant:8000> (Seahub) and <http://homeassis
 
 1. Default login: `me@example.com` / `a_very_secret_password`
 2. Change admin credentials after first login
-3. Configure database (SQLite default, MariaDB recommended for production)
+3. Install and start the MariaDB add-on: Seafile stores its database there, and no longer supports SQLite
 4. Set proper file server root URL for external access
 
 > **File server URL**: The add-on now writes `SERVICE_URL` and `FILE_SERVER_ROOT` directly to `conf/seahub_settings.py`. `SERVICE_URL` uses the `url` option when set (otherwise `SERVER_IP` with port `8000`), while `FILE_SERVER_ROOT` follows the `FILE_SERVER_ROOT` option (defaulting to `http://<your host>:8082`). Keep `FILE_SERVER_ROOT` aligned with your accessible file server endpoint so download links resolve correctly.
@@ -87,7 +87,7 @@ Webui can be found at <http://homeassistant:8000> (Seahub) and <http://homeassis
 | `FILE_SERVER_ROOT` | str | `http://homeassistant.local:8082` | File server root URL |
 | `PORT` | str | `8082` | File server port |
 | `url` | str | | External URL for Seafile |
-| `database` | list | `sqlite` | Database type (sqlite/mariadb_addon) |
+| `database` | list | `mariadb_addon` | Database type. `sqlite` is no longer supported by Seafile |
 | `data_location` | str | `/share/seafile` | Data storage location |
 | `CONFIG_LOCATION` | str | | Custom config file location |
 | `localdisks` | str | | Local drives to mount (e.g., `sda1,sdb1`). Add a folder after the drive to mount only that folder, e.g. `MYNAS/public` mounts only that folder, at `/mnt/MYNAS/public`. Folder mounts need an add-on version released after 2026-09-19. |
@@ -122,8 +122,6 @@ This addon supports mounting both local drives and remote SMB shares:
 
 - **Local drives**: See [Mounting Local Drives in Addons](https://github.com/alexbelgium/hassio-addons/wiki/Mounting-Local-Drives-in-Addons)
 - **Remote shares**: See [Mounting Remote Shares in Addons](https://github.com/alexbelgium/hassio-addons/wiki/Mounting-remote-shares-in-Addons)
-
-**Important**: If storing database on mounted drive, ensure SQLite database is also hosted there to prevent data loss during mount issues.
 
 ## Security
 
