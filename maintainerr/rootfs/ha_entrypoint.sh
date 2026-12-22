@@ -40,7 +40,9 @@ if [ ! -f "$DATA_DIR/.initialized" ]; then
 fi
 export DATA_DIR
 
+# ─── Start nginx for ingress ─────────────────────────────────────────────────
+nginx &
+
 # ─── Start Maintainerr as unprivileged node user ─────────────────────────────
 echo "[Maintainerr] Starting application on port ${UI_PORT:-6246}..."
 exec gosu node /opt/app/start.sh
-# exec nginx

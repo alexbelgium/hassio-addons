@@ -69,6 +69,7 @@ environment:
   DATA_DIR: "/config"
   DEFAULT_PRODUCTION_DATA_DIR: "/config"
 image: ghcr.io/alexbelgium/maintainerr-{arch}
+ingress: true
 init: false
 panel_icon: mdi:movie-search
 map:
@@ -88,5 +89,4 @@ schema:
   TZ: str?
 slug: maintainerr
 url: https://github.com/alexbelgium/hassio-addons/tree/master/maintainerr
-version: "3.34.0"
-webui: "[PROTO:ssl]://[HOST]:[PORT:6246]"
+version: "3.34.0.1"
