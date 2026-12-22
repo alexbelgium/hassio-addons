@@ -1,6 +1,7 @@
 arch:
   - amd64
   - aarch64
+backup: cold
 description: Clientless remote desktop gateway
 devices:
   - /dev/dri
@@ -103,5 +104,5 @@ schema:
 slug: guacamole
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "1.6.0.5"
+version: "1.6.0.6"
 video: true

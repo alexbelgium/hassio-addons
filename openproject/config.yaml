@@ -1,6 +1,7 @@
 arch:
   - amd64
   - aarch64
+backup: cold
 description: Openproject for Home Assistant
 environment:
   APP_DATA_PATH: /data/assets
@@ -34,5 +35,5 @@ schema:
 slug: openproject
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/tree/master/openproject
-version: "18.0.2"
+version: "18.0.2.1"
 webui: "[PROTO:ssl]://[HOST]:[PORT:8080]"

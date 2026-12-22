@@ -1,3 +1,6 @@
+## 1.6.0.6 (2026-12-22)
+- The add-on is now stopped during its Home Assistant backup (`backup: cold`), so the files of its PostgreSQL database are consistent
+
 ## 1.6.0.5 (2026-12-04)
 - Ingress: keep keyboard focus in the remote session after switching away from the Home Assistant window or tab. Returning to HA now focuses the Guacamole panel again instead of sending the first keys to Home Assistant's shortcuts (#3274, #3285)
 
