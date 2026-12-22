@@ -1,5 +1,6 @@
 
 ## 2.1.12.1 (2026-12-22)
+
 - Add ingress: the web interface opens from the Home Assistant sidebar. The direct port is unchanged
  
 ## 2.1.12 (2026-12-19)
