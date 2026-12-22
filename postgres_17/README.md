@@ -99,6 +99,8 @@ At every start, before PostgreSQL accepts connections, the add-on prepares the d
     fails while one has changes its consumer has not read: start the consumer, let it catch up,
     delete `database.upgrade_failed` and restart this add-on while the consumer is running.
 
+Existing clusters in `database/<major>` are detected automatically; the directory name is retained even after a major upgrade (the `PG_VERSION` file determines the actual version). For such clusters the backup and upgrade log paths above are next to that subdirectory. If several clusters are found, the add-on stops rather than guessing which contains the live data.
+
 Applications are disconnected for the duration of an upgrade (roughly the time needed to copy
 the database). Roles, passwords, access rules, port and hostname are unchanged afterwards.
 

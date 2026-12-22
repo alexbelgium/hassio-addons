@@ -78,7 +78,12 @@ RUN chmod 777 /ha_entrypoint.sh
 COPY bashio-standalone.sh /usr/local/lib/bashio-standalone.sh
 RUN chmod 0755 /usr/local/lib/bashio-standalone.sh
 
-RUN sed -i "/Termination signal received/a gosu postgres pg_ctl -D \"\$PGDATA\" -m fast stop" /ha_entrypoint.sh
+# Stop the selected cluster with its own PostgreSQL major, including a failed upgrade fallback.
+RUN sed -i "/Termination signal received/a /usr/local/bin/pg_stop.sh" /ha_entrypoint.sh && \
+    sed -i '/^    run_one_script "\$SCRIPTS"$/i\    if [ "$SCRIPTS" = /etc/cont-init.d/99-run.sh ]; then rm -f /run/postgres-ready /run/postgres-active-data; fi' /ha_entrypoint.sh && \
+    sed -i '/^    run_one_script "\$SCRIPTS"$/a\    if [ "$SCRIPTS" = /etc/cont-init.d/99-run.sh ] \&\& [ ! -f /run/postgres-ready ]; then /usr/local/bin/pg_stop.sh || true; exit 1; fi' /ha_entrypoint.sh && \
+    sed -i '/^  sed -i .*1a exit 0/i\  [ "$script" != /etc/cont-init.d/99-run.sh ] || return 0' /ha_entrypoint.sh && \
+    grep -Fq 'then /usr/local/bin/pg_stop.sh || true; exit 1; fi' /ha_entrypoint.sh
 
 WORKDIR /config
 ENTRYPOINT [ "/usr/bin/env" ]

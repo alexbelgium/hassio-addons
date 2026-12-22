@@ -217,6 +217,10 @@ main() {
 
     [ -s "$PGDATA/PG_VERSION" ] || exit 0
     old="$(cat "$PGDATA/PG_VERSION")"
+    if [[ ! "$old" =~ ^[0-9]+$ ]]; then
+        log "Invalid PostgreSQL version in $PGDATA/PG_VERSION"
+        exit 2
+    fi
     if [ "$old" -gt "$NEW" ]; then
         log "The data in $PGDATA is from PostgreSQL $old, which is newer than this add-on (PostgreSQL $NEW). Update the add-on, or restore a backup taken with this version"
         exit 2

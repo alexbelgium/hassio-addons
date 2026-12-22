@@ -15,7 +15,7 @@ cd /config || true
 # Shown in Home Assistant itself: a failed upgrade must not go unnoticed in a log nobody reads
 notify() {
     bashio::log.error "$1"
-    curl -fsS -o /dev/null -X POST -H "Authorization: Bearer $SUPERVISOR_TOKEN" -H "Content-Type: application/json" \
+    curl --max-time 10 -fsS -o /dev/null -X POST -H "Authorization: Bearer ${SUPERVISOR_TOKEN:-}" -H "Content-Type: application/json" \
         -d "$(jq -n --arg message "$1 See the log of the add-on for details." '{title: "Postgres add-on", notification_id: "postgres_addon_upgrade", message: $message}')" \
         http://supervisor/core/api/services/persistent_notification/create || true
 }
@@ -53,16 +53,21 @@ prepare_cluster() {
 
 start_postgres() {
     bashio::log.info "Starting PostgreSQL $RUN_MAJOR..."
-    PATH="/usr/lib/postgresql/$RUN_MAJOR/bin:$PATH" /usr/local/bin/immich-docker-entrypoint.sh postgres -c config_file=/etc/postgresql/postgresql.conf &
-    true
+    printf '%s\n' "$PGDATA" > /run/postgres-active-data
+    PG_MAJOR="$RUN_MAJOR" PATH="/usr/lib/postgresql/$RUN_MAJOR/bin:$PATH" /usr/local/bin/immich-docker-entrypoint.sh postgres -c config_file=/etc/postgresql/postgresql.conf &
+    POSTGRES_PID=$!
 }
 
 wait_for_postgres() {
     local tries=0
     while ! pg_isready -h "$DB_HOSTNAME" -p "$DB_PORT" -U "$DB_USERNAME" > /dev/null 2>&1; do
+        if ! kill -0 "$POSTGRES_PID" 2>/dev/null; then
+            notify "PostgreSQL $RUN_MAJOR exited before becoming ready."
+            exit 1
+        fi
         tries=$((tries + 1))
         [ "$tries" -ge 60 ] && {
-            bashio::log.error "Postgres did not start after 2 minutes, aborting."
+            notify "PostgreSQL $RUN_MAJOR did not start after 2 minutes, aborting."
             exit 1
         }
         echo "PostgreSQL is starting up... ($tries/60)"
@@ -149,14 +154,25 @@ main() {
     # that does not outlive the container: it is made to be the one of the add-on config folder
     ln -sf "$CONFIG_HOME/postgresql.override.conf" /etc/postgresql/postgresql.override.conf
 
+    local selected
+    if ! selected="$(/usr/local/bin/pg_resolve_data.sh "$PGDATA")"; then
+        notify "Could not safely select a PostgreSQL cluster in $PGDATA. PostgreSQL is not started."
+        exit 1
+    fi
+    if [ "$selected" != "$PGDATA" ]; then
+        bashio::log.info "Using existing PostgreSQL cluster in $selected"
+    fi
+    export PGDATA="$selected"
+
     bashio::log.info "Preparing the PostgreSQL cluster before server start…"
     prepare_cluster
 
     start_postgres
     bashio::log.info "Waiting for PostgreSQL to start…"
     wait_for_postgres
-    restart_immich_addons_if_flagged
-    show_db_extensions
+    touch /run/postgres-ready
+    restart_immich_addons_if_flagged || bashio::log.warning "Could not restart Immich add-ons"
+    show_db_extensions || bashio::log.warning "Could not list database extensions"
 
     if [ -d /config/backups ]; then
         bashio::log.warning "/config/backups is left from an upgrade by an older version of this add-on. Delete it once you have checked that your data is complete"
