@@ -50,10 +50,9 @@ This add-on tracks **Immich v4** (built on the `ghcr.io/imagegenius/immich:4-nom
 - **Back up first**: back up the PostgreSQL database before upgrading. Immich migrates it at the first start, and going back to v3 means restoring that backup.
 - **Database**: Immich v4 requires PostgreSQL 14 or newer with **VectorChord (`vchord`) 0.4 or newer**. The `Postgres 15` and `Postgres 17` add-ons in this repository meet this when up to date. Moving to PostgreSQL 19 is optional.
 - **Mobile app**: version 3 or newer is required.
-- **Machine learning**: This add-on ships without machine learning. To use a remote machine learning server, set `IMMICH_CONFIG_MACHINE_LEARNING_ENABLED` to `true` in `env_vars`, then enter its URL in the Immich settings. If you had already enabled it in the Immich settings, the add-on keeps it enabled.
+- **Machine learning**: This add-on ships without machine learning. To use a remote machine learning server, set `IMMICH_CONFIG_MACHINE_LEARNING_ENABLED` to `true` in `env_vars`, leave the `DISABLE_MACHINE_LEARNING` option at `false`, then enter its URL in the Immich settings. If you had already enabled it in the Immich settings, the add-on keeps it enabled, unless `DISABLE_MACHINE_LEARNING` is `true`.
 - **Immich in a dashboard (iframe)**: Immich v4 sends security headers by default, which block embedding it in another site such as a Home Assistant webpage card, and block custom map servers. To go back to the previous behaviour, set `IMMICH_HELMET_FILE` to `false` in `env_vars`.
-- **Companion add-ons**: as of 2026-12-22, `Immich Frame` and `Immich Power Tools` have open upstream issues or fixes for Immich v4. If you rely on them, wait for their updates before upgrading.
-- **CPU**: on `amd64`, an x86-64-v2 (or newer) CPU is required, as with v3.
+- **Companion add-ons**: as of 2026-12-22, [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) have open upstream issues or fixes for Immich v4. If you rely on them, wait for their updates before upgrading.
 
 See the official [v4 migration guide](https://immich.app/blog/v4-migration) for details.
 
@@ -90,7 +89,7 @@ Webui can be found at `<your-ip>:8080`. PostgreSQL can be either internal or ext
 | `DB_PORT` | int | `5432` | Database port |
 | `DB_ROOT_PASSWORD` | str | | Database root password |
 | `JWT_SECRET` | str | | JWT secret for authentication |
-| `DISABLE_MACHINE_LEARNING` | bool | `false` | Disable ML features (recommended for NoML variant) |
+| `DISABLE_MACHINE_LEARNING` | bool | `false` | Disable ML features. Must be `false` to use a remote machine learning server |
 | `MACHINE_LEARNING_WORKERS` | int | `1` | Number of ML workers (keep at 1 for NoML) |
 | `MACHINE_LEARNING_WORKER_TIMEOUT` | int | `120` | ML worker timeout (seconds) |
 | `VIPS_NOVECTOR` | bool | `false` | Set to `true` to export `VIPS_NOVECTOR=1` and work around aarch64 thumbnail generation issues |
@@ -111,7 +110,7 @@ DB_USERNAME: "immich"
 DB_PASSWORD: "secure_password"
 DB_DATABASE_NAME: "immich"
 JWT_SECRET: "your-secret-key-here"
-DISABLE_MACHINE_LEARNING: true
+DISABLE_MACHINE_LEARNING: false
 MACHINE_LEARNING_WORKERS: 1
 MACHINE_LEARNING_WORKER_TIMEOUT: 120
 ```

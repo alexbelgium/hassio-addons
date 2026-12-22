@@ -52,8 +52,8 @@ This add-on tracks **Immich v4** (built on the `ghcr.io/imagegenius/immich:4-ope
 - **Mobile app**: version 3 or newer is required.
 - **Machine learning**: The image now sets the machine learning URL through an environment variable, which locks that field in the Immich settings. A URL you had already saved there is kept. To change it, set `IMMICH_CONFIG_MACHINE_LEARNING_URLS` in `env_vars` (comma-separated list; `http://127.0.0.1:3003` is the built-in server).
 - **Immich in a dashboard (iframe)**: Immich v4 sends security headers by default, which block embedding it in another site such as a Home Assistant webpage card, and block custom map servers. To go back to the previous behaviour, set `IMMICH_HELMET_FILE` to `false` in `env_vars`.
-- **Companion add-ons**: as of 2026-12-22, `Immich Frame` and `Immich Power Tools` have open upstream issues or fixes for Immich v4. If you rely on them, wait for their updates before upgrading.
-- **CPU**: on `amd64`, an x86-64-v2 (or newer) CPU is required, as with v3.
+- **Companion add-ons**: as of 2026-12-22, [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) have open upstream issues or fixes for Immich v4. If you rely on them, wait for their updates before upgrading.
+- **CPU**: on `amd64`, machine learning requires an x86-64-v2 (or newer) CPU, as with v3.
 
 See the official [v4 migration guide](https://immich.app/blog/v4-migration) for details.
 

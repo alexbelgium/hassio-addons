@@ -5,8 +5,8 @@
 - BREAKING CHANGE: VectorChord 0.4 or newer is required. Update the `Postgres 15`/`Postgres 17` add-on first if yours is older
 - BREAKING CHANGE: the mobile app must be version 3 or newer
 - BREAKING CHANGE: security headers are now on by default and block showing Immich in a Home Assistant webpage card. Set `IMMICH_HELMET_FILE` to `false` in `env_vars` to allow it again
-- A remote machine learning server enabled in the Immich settings keeps working after the upgrade
-- As of 2026-12-22, `Immich Frame` and `Immich Power Tools` have open upstream issues or fixes for Immich v4: if you rely on them, wait for their updates before upgrading
+- A remote machine learning server enabled in the Immich settings keeps working after the upgrade, as long as the `DISABLE_MACHINE_LEARNING` option is `false`: with Immich v4 that option overrides the Immich settings
+- As of 2026-12-22, [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) have open upstream issues or fixes for Immich v4: if you rely on them, wait for their updates before upgrading
 - Migration guide: https://immich.app/blog/v4-migration
 
 ## 3.4.3 (2026-12-19)

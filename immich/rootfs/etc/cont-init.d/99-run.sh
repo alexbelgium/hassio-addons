@@ -159,18 +159,18 @@ check_vector_extension() {
     fi
 }
 
-# Function to check if the VectorChord (vchord) extension is available on the server.
+# Function to check if the VectorChord (vchord) extension, 0.4 or newer, is available on the server.
 # Uses pg_available_extensions (whether the extension CAN be created) rather than
 # pg_extension (whether it has already been created), since Immich creates the extension
 # itself on first startup; checking pg_extension would false-warn on every fresh install.
 check_vchord_extension() {
     echo "Checking if 'vchord' extension is available for database '${DB_DATABASE_NAME}'..."
-    RESULT=$(psql "postgres://$DB_USERNAME_URI:$DB_PASSWORD_URI@$DB_HOSTNAME:$DB_PORT/${DB_DATABASE_NAME}" -tAc "SELECT 1 FROM pg_available_extensions WHERE name = 'vchord';")
+    RESULT=$(psql "postgres://$DB_USERNAME_URI:$DB_PASSWORD_URI@$DB_HOSTNAME:$DB_PORT/${DB_DATABASE_NAME}" -tAc "SELECT 1 FROM pg_available_extensions WHERE name = 'vchord' AND string_to_array(default_version, '.')::int[] >= '{0,4}';")
     if [[ "$RESULT" == "1" ]]; then
         echo "✅ 'vchord' extension is available."
         return 0
     else
-        bashio::log.warning "❌ 'vchord' extension is NOT available."
+        bashio::log.warning "❌ 'vchord' extension 0.4 or newer is NOT available."
         return 1
     fi
 }
