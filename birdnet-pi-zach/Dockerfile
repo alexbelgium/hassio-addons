@@ -120,6 +120,9 @@ RUN \
     # Ensure always pi is used
     grep -srl "/etc/passwd" "$HOME/BirdNET-Pi/" | while IFS= read -r file; do sed -i "s=/etc/passwd=/etc/passwd | head -1=g" "$file"; done && \
     \
+    # 31-config_checks.sh removes the systemctl lines of this script: keep its if blocks valid
+    sed -i "s/if systemctl is-enabled.*; then$/if false; then :/" "$HOME/BirdNET-Pi/scripts/update_birdnet_snippets.sh" && \
+    \
     # Patch PHP (CVE-2026-109618/109619): pull the Debian-patched php packages
     apt-get install -y --only-upgrade '^php.*' && \
     dpkg --compare-versions "$(dpkg-query -W -f='${Version}' php8.2-fpm)" ge 8.2.35 && \

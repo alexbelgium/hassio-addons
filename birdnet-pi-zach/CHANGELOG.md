@@ -1,3 +1,8 @@
+## 2026.12.22 (2026-12-22)
+
+- Fix: the update script stopped at a syntax error at each start (`update_birdnet_snippets.sh: line 225`), so an existing installation did not get the database tables that newer versions need (reviews, species preferences, notes)
+- The ingress port only accepts requests from Home Assistant (shared with birdnet-pi)
+
 ## 2026.10.31 (31-10-2026)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Security: upgrade the PHP packages to the Debian-patched release at build time (the build fails if php8.2-fpm is still below 8.2.35), fixing CVE-2026-109618 (out-of-memory leading to remote code execution) and CVE-2026-109619 (use-after-free leading to remote code execution), which affect PHP 8.2 below 8.2.35. Reported and documented by rdz-oss in [BattyBirdNET-Pi discussion #150](https://github.com/rdz-oss/BattyBirdNET-Pi/discussions/150). Update and restart the add-on to get the fixed image
