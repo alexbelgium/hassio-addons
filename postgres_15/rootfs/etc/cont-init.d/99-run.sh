@@ -55,24 +55,15 @@ start_postgres() {
     bashio::log.info "Starting PostgreSQL $RUN_MAJOR..."
     printf '%s\n' "$PGDATA" > /run/postgres-active-data || return 1
     PG_MAJOR="$RUN_MAJOR" PATH="/usr/lib/postgresql/$RUN_MAJOR/bin:$PATH" /usr/local/bin/immich-docker-entrypoint.sh postgres -c config_file=/etc/postgresql/postgresql.conf &
-    POSTGRES_PID=$!
 }
 
 wait_for_postgres() {
-    local tries=0
-    while ! pg_isready -h "$DB_HOSTNAME" -p "$DB_PORT" -U "$DB_USERNAME" > /dev/null 2>&1; do
-        if ! kill -0 "$POSTGRES_PID" 2>/dev/null; then
-            notify "PostgreSQL $RUN_MAJOR exited before becoming ready."
-            exit 1
-        fi
-        tries=$((tries + 1))
-        [ "$tries" -ge 60 ] && {
-            notify "PostgreSQL $RUN_MAJOR did not start after 2 minutes, aborting."
-            exit 1
-        }
-        echo "PostgreSQL is starting up... ($tries/60)"
-        sleep 2
-    done
+    # The upstream entrypoint drops privileges. A signal probe of its PID can
+    # fail in Home Assistant even while PostgreSQL is starting normally (#3407).
+    if ! PATH="/usr/lib/postgresql/$RUN_MAJOR/bin:$PATH" /usr/local/bin/pg_wait_ready.sh "$DB_HOSTNAME" "$DB_PORT" "$DB_USERNAME"; then
+        notify "PostgreSQL $RUN_MAJOR did not become ready after 60 connection attempts, aborting."
+        return 1
+    fi
 }
 
 restart_immich_addons_if_flagged() {
