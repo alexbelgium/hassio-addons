@@ -1,4 +1,7 @@
- 
+## 6.7.21.1 (2026-12-22)
+
+- New installs with the built-in SQLite database start at the first try. The first start stopped with `Could not open input file: artisan`, and only a restart helped. Existing data is not touched
+
 ## 6.7.21 (2026-12-19)
 - Update to latest version from firefly-iii/firefly-iii (changelog : https://github.com/firefly-iii/firefly-iii/releases)
  
