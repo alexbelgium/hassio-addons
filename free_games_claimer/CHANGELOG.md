@@ -1,4 +1,7 @@
- 
+## 2.2.5 (2026-12-22)
+
+- Fix: if `CONFIG_LOCATION` was a folder instead of a file, for example `/config`, the add-on deleted that folder with everything in it, including the claim history and the browser profiles. It now shows an error and does not start the application. Only an empty folder is replaced
+
 ## 2.2.4 (2026-10-24)
 - Update to latest version from P-Adamiec/Free-Games-Claimer-Remaster (changelog : https://github.com/P-Adamiec/Free-Games-Claimer-Remaster/releases)
 - Upstream tag : 1.18

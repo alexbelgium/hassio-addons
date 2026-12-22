@@ -1,3 +1,7 @@
+## 2.2.6.2 (2026-12-22)
+
+- Fix: if `config.ini.php` had no `base_url` line, or more than one, the start script could empty the file or damage it
+
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Local disks: `localdisks` can now mount a single folder of a disk with `disk/folder` (e.g. `sda1/public` or `NAS/public`, mounted at `/mnt/<disk>/<folder>`). Existing values are unchanged.
 - Migrate legacy add-on configuration map names to current app configuration terminology.
