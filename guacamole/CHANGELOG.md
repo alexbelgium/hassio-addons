@@ -1,9 +1,9 @@
-## 1.6.1 (2026-12-22)
+## 2026.12.22 (2026-12-22)
 - ⚠️ **IMPORTANT: MAKE A BACKUP OF THE ADD-ON BEFORE UPDATING.** To go back to an earlier version, restore that backup
 - RDP now uses FreeRDP 3 instead of FreeRDP 2, for recent Windows and GNOME hosts (#3319)
 - Base image is now `abesnier/guacamole:github-pg18-noble` (Ubuntu 24.04, PostgreSQL still 18). FreeRDP 3 is only available in upstream's builds of the Guacamole development branch, which reports itself as 1.6.1
 - At the first start, the database indexes are rebuilt once for the newer system libraries. Connections and users are kept
-- Automatic upstream updates are paused, as this image tag has no version number
+- The add-on version is now a date, as this image has no version number of its own. Automatic updates follow each new build of the image
 
 ## 1.6.0.6 (2026-12-22)
 - The add-on is now stopped during its Home Assistant backup (`backup: cold`), so the files of its PostgreSQL database are consistent
