@@ -68,6 +68,7 @@ environment:
   FG_PLUGINS: ""
   FG_WEBUI_PASSWD: homeassistant123
 image: ghcr.io/alexbelgium/flexget-{arch}
+ingress: true
 init: false
 map:
   - share:rw
@@ -80,6 +81,7 @@ options:
   PGID: 0
   PUID: 0
   WebuiPass: homeassistant123
+panel_icon: mdi:download-multiple
 ports:
   5050/tcp: 5050
 ports_description:
@@ -96,5 +98,4 @@ schema:
 slug: flexget
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "3.22.23"
-webui: "[PROTO:ssl]://[HOST]:[PORT:5050]"
+version: "3.22.23.1"
