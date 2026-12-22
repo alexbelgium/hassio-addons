@@ -1,7 +1,7 @@
 ## 2026.12.22 (2026-12-22)
 - Security: the build merges only open BirdNET-Pi pull requests that were opened by alexbelgium or come from a branch of alexbelgium/BirdNET-Pi. Any open pull request was merged before, whoever opened it. The pull requests included today do not change
 - The build stops when the list of pull requests cannot be read, instead of publishing an image without them
-- Security: the web interface that ingress uses has no password, and other add-ons could open it, web terminal included. It now answers only Home Assistant. The sidebar panel and the direct port are unchanged
+- Security: the web interface that ingress uses has no password, and other add-ons could open it. It now answers only Home Assistant. The sidebar panel and the direct port are unchanged
 
 ## 2026.10.31 (31-10-2026)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
