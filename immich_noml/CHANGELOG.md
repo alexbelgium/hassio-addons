@@ -1,6 +1,6 @@
  
 ## 3.4.3.1 (2026-12-22)
-- Preparation for Immich v4: the add-on auto-update will not install version 4 by itself, because it changes your database and needs a backup first. You will start that update yourself. Updates within version 3 still install automatically
+- Preparation for Immich v4, which changes your database and needs a backup first: auto-update is now paused for this add-on, so version 4 is not installed without you. It works again once you have updated to version 4 yourself
 
 ## 3.4.3 (2026-12-19)
 - Update to latest version from ghcr.io/imagegenius/immich:3-noml
