@@ -156,6 +156,7 @@ The addon includes:
 Home Assistant backups of this add-on contain its configuration and the internal PostgreSQL database (`/config/postgres`). `backup: cold` means the add-on is stopped during the backup so the database files are consistent.
 
 They do **not** contain:
+
 - Your photos and videos in `/config/minio-data`, left out because of their size. Copy that folder separately, with the add-on stopped. A restore needs both the database and this folder.
 - An external database (`USE_EXTERNAL_DB: true`). Back it up on its own server.
 
