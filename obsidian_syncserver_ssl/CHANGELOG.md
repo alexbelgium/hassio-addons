@@ -1,4 +1,7 @@
  
+## 3.5.4.1 (2026-12-22)
+- Fixed: the add-on stopped with "CouchDB exited during startup" when CouchDB needed more than about 5 seconds to start
+ 
 ## 3.5.4-nouveau (2026-12-19)
 - Update to latest version from library/couchdb
  
