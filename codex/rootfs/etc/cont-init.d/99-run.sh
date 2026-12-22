@@ -44,13 +44,12 @@ sed -i "s|%%interface%%|${ingress_interface}|g" /etc/nginx/servers/ingress.conf
 sed -i "s|%%subpath%%|${FB_BASEURL}/|g" /etc/nginx/servers/ingress.conf
 mkdir -p /var/log/nginx && touch /var/log/nginx/error.log
 
-# Correct baseurl
-for file in /config/hypercorn.toml $(find /usr -name hypercorn.toml.default); do
-    if [ -f "$file" ]; then
-        sed -i "/root_path/d" "$file"
-        sed -i "1a root_path = \"${FB_BASEURL}\"" "$file"
-    fi
-done
+# Codex builds its urls below the ingress path
+export GRANIAN_URL_PATH_PREFIX="$FB_BASEURL"
+
+# Extra browser addresses from which Codex accepts changes
+CODEX_CSRF_TRUSTED_ORIGINS="$(bashio::config 'csrf_allowed')"
+export CODEX_CSRF_TRUSTED_ORIGINS
 
 ##############
 # LAUNCH APP #
@@ -59,8 +58,7 @@ done
 bashio::log.warning "Default password admin:admin..."
 bashio::log.info "Starting..."
 
-# shellcheck disable=SC2086
-/./usr/local/bin/codex &
+codex &
 true
 
 bashio::net.wait_for 9810 localhost 900 || true
