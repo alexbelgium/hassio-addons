@@ -1,3 +1,7 @@
+## 1.3.0.9 (2026-12-22)
+
+- Fix: the add-on did not start with `Updates: daily2` when import configurations were present
+
 ## 1.3.0.8 (28-09-2026)
 
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)

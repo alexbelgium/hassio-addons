@@ -86,9 +86,8 @@ case "$database" in
                 bashio::log.fatal "You have selected to not use the automatic MariaDB detection by manually configuring the addon options, but the option $var is not set."
                 exit 1
             fi
-            "$var=$(bashio::config "var")"
-            export "${var?}"
-            bashio::log.blue "$var=$(bashio::config "var")"
+            export "$var=$(bashio::config "$var")"
+            if [ "$var" != DB_PASSWORD ]; then bashio::log.blue "$var=${!var}"; fi
         done
         # Alert if MariaDB is available
         if bashio::services.available 'mysql'; then
@@ -96,7 +95,7 @@ case "$database" in
         fi
 
         # Create database
-        mysql --skip-ssl --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USERNAME" --password="$DB_PASSWORD" -e"CREATE DATABASE IF NOT EXISTS $DB_DATABASE;"
+        mysql --skip-ssl --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USERNAME" --password="$DB_PASSWORD" -e"CREATE DATABASE IF NOT EXISTS \`$DB_DATABASE\`;"
 
         ;;
 

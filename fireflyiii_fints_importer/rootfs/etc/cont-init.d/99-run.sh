@@ -28,7 +28,7 @@ if bashio::config.has_value 'Updates'; then
         bashio::log.info "$FREQUENCY updates"
         echo ""
 
-        for i in $(seq 4 2 12); do
+        for i in $(seq 2 2 12); do
             hour="   $i"
             freqDir="/etc/periodic/daily$i"
             echo "0    ${hour:(-4)}       *       *       *       run-parts \"$freqDir\"" >> /etc/crontabs/root
