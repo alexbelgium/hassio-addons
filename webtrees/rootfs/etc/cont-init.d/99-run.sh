@@ -129,8 +129,7 @@ fi
 echo "... align base url with latest addon value"
 if [ -f "$DATA_LOCATION"/config.ini.php ]; then
     echo "Aligning base_url addon config"
-    sed -i "/^base_url *=/ d" "$DATA_LOCATION"/config.ini.php
-    sed -i "1a base_url=\"$BASE_URL\"" "$DATA_LOCATION"/config.ini.php
+    sed -i -e "1a base_url=\"$BASE_URL\"" -e "/^[[:blank:]]*base_url[[:blank:]]*=/ d" "$DATA_LOCATION"/config.ini.php
 fi
 
 ##############
