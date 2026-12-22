@@ -1,172 +1,151 @@
 #!/usr/bin/env bash
-# Work through bot review comments on a PR. Resolving a thread needs the GraphQL API (the REST
-# API cannot do it), which is the only reason this script exists.
+# Checks, bot reviews and review threads of a PR.
 #
-#   pr_review.sh list    <PR>                  every inline comment, grouped
-#   pr_review.sh status  <PR>                  checks + unresolved thread count
+#   pr_review.sh status  <PR>                      checks, bot reviews on the head commit, threads
+#   pr_review.sh list    <PR>                      full text of the review comments and bodies
 #   pr_review.sh reply   <PR> <COMMENT_ID> <text|@file>
-#   pr_review.sh resolve <PR> <THREAD_ID...|--all [--yes]>   --all = every unresolved; asks
-#                                              first, or --yes when not on a terminal (agents)
-#   pr_review.sh watch   <PR> [minutes]        poll checks (run this backgrounded)
+#   pr_review.sh resolve <PR> <COMMENT_ID...>      ids from status; any comment of the thread works
+#   pr_review.sh watch   <PR> [minutes]            poll the checks (default 180; run backgrounded)
 #
-# watch exits 0 when every blocking check passed *or was skipped* — a PR touching no add-on
-# skips all three gates, and it says so — 1 on failure, 2 if it ran out of minutes. Codacy is
-# advisory here: printed every poll, excluded from the verdict.
-#
-# Reviewers seen here: coderabbitai (deepest; reviews ~9 min after open, or on
-# "@coderabbitai review"), chatgpt-codex-connector, Copilot, Codacy.
-#
-# Verify every claim before agreeing. Bots are frequently right and occasionally confidently
-# wrong; a reproduction takes a minute and decides it either way. Push back with evidence when
-# you are right, then resolve: every handled thread is resolved, fixed or declined.
+# watch exits 0 when every blocking check passed or was skipped, 1 on a failure, 2 when it ran out
+# of minutes or could not read the checks. It judges checks only: read the "bot reviews" lines too,
+# because a rate-limited or skipped CodeRabbit run does not fail any check.
 set -uo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/gh_rest.sh"
 
-REPO="${HASSIO_REPO:-}"
-[ -z "$REPO" ] && REPO=$(gh repo view --json nameWithOwner --jq .nameWithOwner 2> /dev/null)
-[ -z "$REPO" ] && { echo "cannot determine repo; set HASSIO_REPO=owner/name" >&2; exit 1; }
-echo "repo: $REPO" >&2
+usage() { sed -n '2,13p' "$0" | sed 's/^# \?//'; exit 2; }
 CMD="${1:-}"; PR="${2:-}"
-[ -z "$CMD" ] || [ -z "$PR" ] && { sed -n '2,20p' "$0" | sed 's/^# \?//'; exit 1; }
+[[ "$PR" =~ ^[0-9]+$ ]] || usage
+API="repos/$REPO"
+# Red on many add-on PRs and gates nothing (master has no branch protection): shown, not counted.
+ADVISORY='^Codacy Static Code Analysis$'
+
+head_sha() { gh api "$API/pulls/$PR" --jq .head.sha; }
+
+# name <TAB> pass|skip|pending|fail, latest run per name. Unknown states count as fail.
+checks() {
+    local runs statuses
+    runs=$(rest_pages "$API/commits/$1/check-runs" .check_runs) || return 1
+    statuses=$(rest_pages "$API/commits/$1/statuses" .) || return 1
+    {
+        jq -r '[.name, (if .status != "completed" then "pending"
+            elif .conclusion == "success" then "pass"
+            elif (.conclusion == "skipped" or .conclusion == "neutral") then "skip"
+            else "fail" end), (.started_at // "9999")] | @tsv' <<< "$runs"
+        jq -r '[.context, ({success: "pass", pending: "pending"}[.state] // "fail"), .created_at] | @tsv' <<< "$statuses"
+    } | sort -t$'\t' -k1,1 -k3,3r | awk -F'\t' 'NF && !seen[$1]++ { print $1 "\t" $2 }'
+}
+
+# What each review bot did with this commit. "Not reviewed" is easy to miss: CodeRabbit reports a
+# rate limit as a neutral check, and neither bot reviews drafts.
+bot_reviews() {
+    local cr cx
+    cr=$(rest_pages "$API/commits/$1/check-runs?check_name=CodeRabbit" .check_runs |
+        jq -rs 'sort_by(.started_at) | last // empty | if .status != "completed" then "running"
+            elif .conclusion == "success" then "reviewed" else "NOT reviewed: \(.output.title // .conclusion)" end')
+    echo "  CodeRabbit: ${cr:-NOT reviewed: no run on this commit}"
+    cx=$(rest_pages "$API/issues/$PR/comments" . |
+        jq -r 'select(.user.login == "chatgpt-codex-connector[bot]") | .body' |
+        sed -n 's/.*codex-review-state:v1 \({.*}\) *-->.*/\1/p' | tail -1 |
+        jq -r --arg sha "$1" '.code_review | if .commit_sha == $sha then "\(.status)" else "NOT reviewed: last review was on \(.commit_sha // "none" | .[0:9])" end')
+    echo "  Codex: ${cx:-NOT reviewed: no summary comment}"
+}
+
+# resolved|OPEN <TAB> comment ids (comma-separated) <TAB> path:line <TAB> GraphQL thread id or "-".
+# Cloud sessions have a REST route for threads; elsewhere only GraphQL lists and resolves them.
+threads() {
+    local out
+    if out=$(gh api "$API/pulls/$PR/ccr/review_threads" 2> /dev/null); then
+        jq -r '.[] | [(if .resolved then "resolved" else "OPEN" end), (.comment_ids | map(tostring) | join(",")),
+            "\(.path):\(.line // "-")", "-"] | @tsv' <<< "$out"
+        return
+    fi
+    # shellcheck disable=SC2016 # GraphQL variables, not shell ones
+    gh api graphql --paginate -F n="$PR" -f o="${REPO%%/*}" -f r="${REPO##*/}" -f query='
+        query($o: String!, $r: String!, $n: Int!, $endCursor: String) {
+          repository(owner: $o, name: $r) { pullRequest(number: $n) {
+            reviewThreads(first: 100, after: $endCursor) { pageInfo { hasNextPage endCursor }
+              nodes { id isResolved path line comments(first: 100) { nodes { databaseId } } } } } } }' \
+        --jq '.data.repository.pullRequest.reviewThreads.nodes[] | [(if .isResolved then "resolved" else "OPEN" end),
+            ([.comments.nodes[].databaseId | tostring] | join(",")), "\(.path):\(.line // "-")", .id] | @tsv'
+}
 
 case "$CMD" in
-list)
-    echo "== inline comments on #$PR =="
-    gh api "repos/$REPO/pulls/$PR/comments" --paginate \
-        --jq 'sort_by(.created_at)[] | "=== [\(.id)] \(.user.login) | \(.path):\(.line // .original_line) ===\n\(.body)\n"'
-    echo "== review bodies =="
-    gh api "repos/$REPO/pulls/$PR/reviews" \
-        --jq '.[] | select(.body != "") | "--- \(.user.login) (\(.state)) ---\n\(.body[0:4000])\n"'
-    ;;
 status)
-    gh pr checks "$PR" 2>&1 | head -15
-    echo
-    gh api graphql -f query="{repository(owner:\"${REPO%%/*}\",name:\"${REPO##*/}\"){pullRequest(number:$PR){reviewThreads(first:50){nodes{id isResolved path comments(first:1){nodes{author{login}}}}}}}}" \
-        --jq '.data.repository.pullRequest.reviewThreads.nodes[] | "\(if .isResolved then "resolved" else "OPEN    " end) \(.id) \(.comments.nodes[0].author.login) \(.path)"'
+    sha=$(head_sha) || exit 2
+    echo "== checks on ${sha:0:9} ($(gh api "$API/pulls/$PR" --jq '"\(.state), draft=\(.draft), merge state \(.mergeable_state)"')) =="
+    out=$(checks "$sha") || { echo "could not read the checks" >&2; exit 2; }
+    awk -F'\t' '{ printf "  %-8s %s\n", $2, $1 }' <<< "$out"
+    echo "== bot reviews on this commit =="
+    bot_reviews "$sha"
+    echo "== review threads (state, comment ids, place) =="
+    out=$(threads) || { echo "could not list the review threads" >&2; exit 2; }
+    cut -f1-3 <<< "$out" | sed 's/^/  /'
+    ;;
+list)
+    c=$(rest_pages "$API/pulls/$PR/comments" .) || { echo "could not read the comments" >&2; exit 2; }
+    r=$(rest_pages "$API/pulls/$PR/reviews" .) || { echo "could not read the reviews" >&2; exit 2; }
+    echo "== inline comments =="
+    jq -r '"=== [\(.id)] \(.user.login) | \(.path):\(.line // .original_line) ===\n\(.body)\n"' <<< "$c"
+    echo "== review bodies =="
+    jq -r 'select(.body != "") | "--- \(.user.login) (\(.state)) on \(.commit_id[0:9]) ---\n\(.body)\n"' <<< "$r"
     ;;
 reply)
     ID="${3:?comment id}"; BODY="${4:?text or @file}"
-    if [ "${BODY#@}" != "$BODY" ]; then
-        out=$(gh api "repos/$REPO/pulls/$PR/comments/$ID/replies" -F body=@"${BODY#@}" --jq '.id' 2>&1)
-        rc=$?
-    else
-        out=$(gh api "repos/$REPO/pulls/$PR/comments/$ID/replies" -f body="$BODY" --jq '.id' 2>&1)
-        rc=$?
-    fi
-    # Silently "succeeding" here is worse than failing: a later session reads the transcript and
-    # believes a reviewer was answered when they were not.
-    if [ "$rc" -eq 0 ] && [ -n "$out" ]; then
+    # -F reads a file for a value starting with @; -f sends the text as it is
+    flag=-f; [ "${BODY#@}" != "$BODY" ] && flag=-F
+    if out=$(gh api "$API/pulls/$PR/comments/$ID/replies" "$flag" body="$BODY" --jq .id 2>&1) && [ -n "$out" ]; then
         echo "replied to $ID (comment $out)"
     else
         echo "FAILED to reply to $ID: $out" >&2
-        echo "  (top-level review bodies have different ids and cannot take replies here)" >&2
+        echo "  (a review body or a PR conversation comment has no thread: answer those with a PR comment)" >&2
         exit 1
     fi
     ;;
 resolve)
-    shift 2
-    ids="$*"
-    if [ "${ids:-}" = "--all" ] || [ "${ids:-}" = "--all --yes" ]; then
-        echo "About to resolve EVERY unresolved thread. Only do this once you have replied to each one."
-        gh api graphql -f query="{repository(owner:\"${REPO%%/*}\",name:\"${REPO##*/}\"){pullRequest(number:$PR){reviewThreads(first:100){nodes{isResolved path comments(first:1){nodes{author{login} body}}}}}}}" \
-            --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved==false) | "  - \(.comments.nodes[0].author.login) \(.path): \(.comments.nodes[0].body[0:90])"'
-        if [ "$ids" != "--all --yes" ]; then
-            # Without a terminal (an agent's shell) read would wait forever
-            [ -t 0 ] || { echo "not a terminal: re-run with --all --yes" >&2; exit 1; }
-            printf 'Type "yes" to resolve all: '; read -r ok
-            [ "$ok" = "yes" ] || { echo "aborted"; exit 1; }
+    shift 2; [ $# -gt 0 ] || usage
+    all=$(threads) || { echo "could not list the review threads" >&2; exit 2; }
+    rc=0
+    for id in "$@"; do
+        line=$(awk -F'\t' -v id="$id" '$4 == id || index("," $2 ",", "," id ",")' <<< "$all")
+        IFS=$'\t' read -r _ ids _ node <<< "$line"
+        if [ -z "$line" ]; then
+            done="no such thread"
+        elif [ "$node" = - ]; then
+            done=FAILED
+            gh api -X POST "$API/pulls/$PR/ccr/comments/${ids%%,*}/resolve" > /dev/null && done=true
+        else
+            done=$(gh api graphql -f query="mutation{resolveReviewThread(input:{threadId:\"$node\"}){thread{isResolved}}}" \
+                --jq .data.resolveReviewThread.thread.isResolved)
         fi
-        ids=""
-    elif [ -z "$ids" ]; then
-        echo "usage: pr_review.sh resolve <PR> <THREAD_ID...>   (or --all [--yes])" >&2
-        echo "resolve each thread as you answer it; get ids from: pr_review.sh status $PR" >&2
-        exit 1
-    fi
-    if [ -z "$ids" ]; then
-        ids=$(gh api graphql -f query="{repository(owner:\"${REPO%%/*}\",name:\"${REPO##*/}\"){pullRequest(number:$PR){reviewThreads(first:100){nodes{id isResolved}}}}}" \
-            --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved==false) | .id') \
-            || { echo "could not list review threads" >&2; exit 1; }
-    fi
-    [ -z "$ids" ] && { echo "nothing unresolved"; exit 0; }
-    rfail=0
-    for id in $ids; do
-        r=$(gh api graphql -f query="mutation{resolveReviewThread(input:{threadId:\"$id\"}){thread{isResolved}}}" \
-            --jq '.data.resolveReviewThread.thread.isResolved' 2>&1)
-        echo "  $id -> $r"
-        [ "$r" = "true" ] || rfail=1
+        if [ "$done" = true ]; then echo "  $id: resolved"; else echo "  $id: ${done:-FAILED}"; rc=1; fi
     done
-    # exiting 0 on a failed mutation would let a session believe threads were resolved
-    exit "$rfail"
+    exit "$rc"
     ;;
 watch)
-    MINS="${3:-180}"   # the addon build alone has taken ~3h; 20 was far too short
-    # Checks that are red on essentially every add-on PR here and gate nothing: master carries no
-    # branch protection, and #3019, #3044 and #3050 all merged with Codacy failing. They are kept
-    # out of the verdict but always printed, so the reader still sees them and can judge. This is
-    # deliberately a denylist of known noise, not an allowlist of blocking checks — a job added to
-    # CI later counts as blocking until someone puts it here on purpose.
-    ADVISORY_CHECKS="Codacy Static Code Analysis"   # one per line if more are ever added
-    wfail=2            # not 0: running out of minutes with checks still pending is not a pass
-    c=""; bstates=""; adv=""
-    for i in $(seq 1 "$MINS"); do
-        # gh pr checks emits TAB-separated columns with no header when its output is not a TTY,
-        # which inside this $(... | awk) it never is. (Attached to a terminal it prints a wholly
-        # different ANSI table; --json would be sturdier still but does not exist before gh 2.36,
-        # and 2.23 ships here.) Every blocking gate has spaces in its name — "Addon linting
-        # (wger)", "Test addon build (wger)" — so awk's default separator split them on
-        # whitespace: "Codacy Static Code Analysis<TAB>fail" became "Codacy=Static" and the state
-        # column was never read at all. watch printed "all passing" on a red #3044 and on #3042
-        # with the linter failing, and could not see a pending build either.
-        # If that format ever does change, the allowlist below fails safe rather than passing: a
-        # header row lands in the failure branch, and a space-aligned table parses to no rows,
-        # which keeps watch waiting instead of returning 0.
-        rows=$(gh pr checks "$PR" 2> /dev/null | awk -F'\t' -v ADV="$ADVISORY_CHECKS" '
-            BEGIN { n = split(ADV, a, "\n"); for (j = 1; j <= n; j++) adv[a[j]] = 1 }
-            NF >= 2 { print (($1 in adv) ? "A" : "B") "\t" $1 "=" $2 "\t" $2 }')
-        if [ -z "$rows" ]; then
-            # Normal in the first minutes after `gh pr create`, and also whenever gh errors.
-            # Calling that "settled" would report success for checks that never ran.
-            echo "[$i] no checks reported yet (gh returned nothing) — still waiting"
-            sleep 60; continue
+    MINS="${3:-180}"
+    sha=$(head_sha) || exit 2
+    end=$((SECONDS + MINS * 60)); rc=2; prev=""
+    while :; do
+        if out=$(checks "$sha") && blocking=$(grep -Ev "${ADVISORY%\$}"$'\t' <<< "$out") && [ -n "$blocking" ]; then
+            [ "$out" != "$prev" ] && { awk -F'\t' '{ printf "%s=%s  ", $1, $2 } END { print "" }' <<< "$out"; prev="$out"; }
+            if grep -q $'\tfail$' <<< "$blocking"; then rc=1; break; fi
+            # check-addon-changes creates the build jobs, so wait until it has reported at all
+            if ! grep -q $'\tpending$' <<< "$blocking" && grep -q '^check-addon-changes' <<< "$blocking"; then rc=0; break; fi
         fi
-        c=$(printf '%s\n' "$rows" | cut -f2 | tr '\n' ' ')
-        echo "[$i] $c"
-        # Judge the state column only, never the joined name=state line: a check whose NAME
-        # contains "fail" must not read as a failure.
-        bstates=$(printf '%s\n' "$rows" | awk -F'\t' '$1 == "B" { print $3 }' | tr '\n' ' ')
-        adv=$(printf '%s\n' "$rows" | awk -F'\t' '$1 == "A" { print $2 }' | tr '\n' ' ')
-        if [ -z "$bstates" ]; then
-            echo "  only advisory checks have reported — no blocking check has run yet"
-            sleep 60; continue
-        fi
-        # Allowlist the good states rather than denylisting the bad ones: an unrecognised state
-        # must land in the failure branch, because falling through to "passing" is this command's
-        # worst outcome.
-        nbad=0; npend=0
-        for s in $bstates; do
-            case "$s" in
-            pass | skipping) ;;
-            pending) npend=$((npend + 1)) ;;
-            *) nbad=$((nbad + 1)) ;;
-            esac
-        done
-        if [ "$nbad" -gt 0 ]; then
-            echo "settled — blocking checks FAILED:"
-            printf '%s\n' "$rows" |
-                awk -F'\t' '$1 == "B" && $3 != "pass" && $3 != "skipping" && $3 != "pending" { print "    " $2 }'
-            wfail=1; break
-        elif [ "$npend" -gt 0 ]; then
-            sleep 60; continue
-        else
-            echo "settled — blocking checks passing"; wfail=0; break
-        fi
+        [ "$SECONDS" -ge "$end" ] && break
+        sleep 60
     done
-    [ "$wfail" -eq 2 ] && echo "gave up after ${MINS}m, checks still unsettled — NOT a pass"
-    # Printed on pass and on failure alike: it is excluded from the verdict, not hidden.
-    [ -n "$adv" ] && echo "  advisory (non-blocking, not counted in the verdict): $adv"
-    # A PR touching no */config.* skips the CHANGELOG, linter and build jobs outright (#3018).
-    case " $bstates " in *" skipping "*) echo "  ...of which some were SKIPPED — a skipped job tested nothing" ;; esac
-    echo "note: long queues here are usually account runner contention, not your diff."
-    exit "$wfail"
+    case $rc in
+    0) echo "CHECKS: passed on ${sha:0:9}" ;;
+    1) echo "CHECKS: FAILED on ${sha:0:9}: $(grep $'\tfail$' <<< "$blocking" | cut -f1 | paste -sd, -)" ;;
+    2) echo "CHECKS: not settled after ${MINS} min. This is not a pass" ;;
+    esac
+    grep -q '^Test addon build'$'\t''skip$' <<< "${out:-}" && echo "  no add-on config.* changed: CHANGELOG, linter and build were skipped, not passed"
+    echo "bot reviews:"; bot_reviews "$sha"
+    [ "$(head_sha)" = "$sha" ] || echo "NOTE: the PR head moved while watching; run this again"
+    exit "$rc"
     ;;
-*) echo "unknown: $CMD"; exit 1 ;;
+*) usage ;;
 esac

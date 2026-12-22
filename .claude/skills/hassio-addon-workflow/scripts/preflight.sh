@@ -1,100 +1,48 @@
 #!/usr/bin/env bash
-# Orient before starting add-on work: what tools exist, are we inside the running add-on, and
-# — the one that actually bites — does the checkout match what is running?
+# Say where this session runs, what works here, and whether the checkout matches what is running.
 #
-# Usage: preflight.sh [repo-path] [addon-slug]
+# Usage: preflight.sh [addon-slug]
+# Exit 2: the running add-on was not built from this checkout's version of it.
 set -uo pipefail
+cd "$(git rev-parse --show-toplevel 2> /dev/null)" 2> /dev/null || { echo "run this inside the repo" >&2; exit 1; }
+SLUG="${1:-}"
+has() { command -v "$1" > /dev/null 2>&1; }
 
-# Default to the checkout this is run from, never a fixed path: a fixed path silently inspected
-# the main checkout while the caller worked in a worktree, reporting a branch nobody was editing —
-# the exact stale-checkout trap this script exists to catch. Falling back to one when git cannot
-# answer would recreate it, so refuse instead and make the caller say which repo they mean.
-REPO="${1:-}"
-if [ -z "$REPO" ]; then
-    REPO=$(git rev-parse --show-toplevel 2> /dev/null) || REPO=""
-fi
-SLUG="${2:-}"
-
-echo "== tools =="
-for c in gh git codex rtk headroom tokensave shellcheck hadolint yamllint python3 jq; do
-    printf '  %-11s %s\n' "$c" "$(command -v "$c" > /dev/null 2>&1 && echo yes || echo MISSING)"
-done
-[ -x /data/codex/bin/codex-real ] && echo "  codex-real  yes (prefer: codex exec --model gpt-6.2-sol)"
-
-echo
-echo "== running add-on =="
+echo "== here =="
 if [ -n "${BUILD_VERSION:-}" ]; then
-    echo "  BUILD_VERSION=$BUILD_VERSION   HOME=${HOME:-?}"
-    echo "  -> live measurement is possible; see measure.sh"
+    echo "  inside a running add-on (BUILD_VERSION=$BUILD_VERSION): measure.sh and env_trace.sh work on it"
 else
-    echo "  not inside a running add-on (no BUILD_VERSION); source-only analysis"
+    echo "  not inside an add-on: nothing here can be measured live"
 fi
+if docker info > /dev/null 2>&1; then echo "  Docker: running. Test images with run_image.sh"
+elif has dockerd; then echo "  Docker: installed, not started. run_image.sh prints the start command"
+else echo "  Docker: none. Use image_rootfs.sh; CI is the only build test"; fi
+if has codex; then echo "  Codex CLI: yes"; else echo "  Codex CLI: no. It runs on the maintainer's computer: references/codex-review.md"; fi
+if gh api graphql -f query='{viewer{login}}' > /dev/null 2>&1; then echo "  GitHub: REST and GraphQL"
+elif gh api rate_limit > /dev/null 2>&1; then echo "  GitHub: REST only. gh pr, gh issue and gh repo fail; use gh api and pr_review.sh"
+else echo "  GitHub: no access"; fi
+for t in shellcheck hadolint yamllint; do has "$t" || has uvx || echo "  $t: missing, and no uv to fetch it: validate.sh will say INCOMPLETE"; done
 
-echo
 echo "== repo =="
-# git-aware check: in a worktree .git is a file, not a directory
-if [ -z "$REPO" ]; then
-    echo "  not inside a git checkout, and no repo path given"
-    echo "  -> pass one explicitly: preflight.sh <repo-path> [addon-slug]"
-    exit 1
-fi
-if ! git -C "$REPO" rev-parse --git-dir > /dev/null 2>&1; then
-    echo "  no git repo at $REPO"
-    exit 1
-fi
-cd "$REPO" || exit 0
-branch=$(git branch --show-current 2> /dev/null || echo "(detached)")
-echo "  path=$REPO"
-echo "  branch=$branch"
-
-# Another session may be mid-operation in this shared checkout.
-echo "  recent reflog (entries you did not make mean another session is active):"
-git reflog --date=iso -3 2> /dev/null | sed 's/^/    /'
-
-# The trap this exists for: a stale branch looks entirely normal.
-if [ -n "${BUILD_VERSION:-}" ]; then
-    # Hostname is <8-hex>-<slug-with-dashes>. Anchor the hex to 8 chars: an unanchored
-    # [0-9a-f]* also eats real prefixes (dab-radio -> radio, cafe-monitor -> monitor).
-    # Slugs may legitimately contain dashes (birdnet-go), so try both forms.
-    if [ -z "$SLUG" ] && [ -n "${HOSTNAME:-}" ]; then
-        base=$(printf '%s' "$HOSTNAME" | sed 's/^[0-9a-f]\{8\}-//')
-        for cand in "$(printf '%s' "$base" | tr '-' '_')" "$base"; do
-            [ -f "$REPO/$cand/config.yaml" ] && { SLUG="$cand"; break; }
-        done
-        [ -z "$SLUG" ] && SLUG="$base"
-    fi
-    cfg="$REPO/$SLUG/config.yaml"
-    if [ ! -f "$cfg" ]; then
-        echo
-        echo "  could not find $SLUG/config.yaml — pass the slug as \$2 to enable the"
-        echo "  revision check (this is the check the script exists for)." >&2
-        exit 3
-    fi
-    if [ -f "$cfg" ]; then
-        here=$(grep -E '^version:' "$cfg" | head -1 | tr -d "\"'" | awk '{print $2}')
-        echo
-        echo "  $SLUG/config.yaml version = $here"
-        echo "  running image BUILD_VERSION = $BUILD_VERSION"
-        if [ "$here" = "$BUILD_VERSION" ]; then
-            # version is bumped once per PR, so a later commit or a dirty tree matches here.
-            echo "  VERSION MATCH — source revision itself is not verified."
-        else
-            echo "  MISMATCH — this branch is NOT what is running."
-            git fetch origin master --quiet 2> /dev/null
-            master=$(git show origin/master:"$SLUG/config.yaml" 2> /dev/null |
-                grep -E '^version:' | head -1 | tr -d "\"'" | awk '{print $2}')
-            echo "  origin/master version = ${master:-unknown}"
-            echo "  -> work from origin/master; analysing this branch will mislead you."
-            echo
-            echo "== suggested isolated worktree (/tmp is noexec; use /data) =="
-            echo "  git worktree add --detach /data/claude/.work/<task> origin/master"
-            echo "  NOTE: never 'git stash' under /data/claude — refs/stash is shared."
-            exit 2
-        fi
-    fi
+git fetch -q origin master || echo "  WARNING: could not fetch origin/master; what follows may be stale"
+echo "  $(pwd) on $(git branch --show-current | grep . || echo "a detached HEAD"), $(git rev-list --count HEAD..origin/master) commit(s) behind origin/master, $(git status --porcelain | grep -c .) uncommitted file(s)"
+if [ "$(git worktree list | grep -c .)" -gt 1 ]; then
+    echo "  shared by $(git worktree list | grep -c .) worktrees: never git stash (refs/stash is shared), and work in your own:"
+    echo "    git worktree add -b <branch> <dir> origin/master"
 fi
 
-echo
-echo "== suggested isolated worktree (/tmp is noexec; use /data) =="
-echo "  git worktree add --detach /data/claude/.work/<task> origin/master"
-echo "  NOTE: never 'git stash' under /data/claude — refs/stash is shared across worktrees."
+[ -n "${BUILD_VERSION:-}" ] || exit 0
+# The hostname is <8 hex>-<slug with dashes>; a slug can itself contain dashes
+if [ -z "$SLUG" ]; then
+    b="${HOSTNAME:-}"; [[ "$b" =~ ^[0-9a-f]{8}-(.+)$ ]] && b="${BASH_REMATCH[1]}"
+    for c in "${b//-/_}" "$b"; do [ -f "$c/config.yaml" ] && { SLUG="$c"; break; }; done
+fi
+[ -f "$SLUG/config.yaml" ] || { echo "  cannot tell which add-on this is: preflight.sh <addon-slug>"; exit 1; }
+v() { sed -n 's/^version:[[:space:]]*//p' | head -1 | tr -d "\"'"; }
+here=$(v < "$SLUG/config.yaml")
+if [ "$here" = "$BUILD_VERSION" ]; then
+    echo "  $SLUG: checkout and running image are both $here (same version, not proof of the same source)"
+else
+    echo "  $SLUG: MISMATCH. Running $BUILD_VERSION, checkout $here, origin/master $(git show "origin/master:$SLUG/config.yaml" | v)"
+    exit 2
+fi

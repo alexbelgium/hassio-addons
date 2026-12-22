@@ -9,8 +9,8 @@
 #
 # Usage: image_rootfs.sh <image[:tag]> <dest-dir> [arch]   # arch defaults to this host's (amd64/arm64)
 #   image_rootfs.sh docker.io/diegosouzapw/omniroute:3.8.52 /data/claude/.work/repro-3204/root
-# Prints the image config (Env, Entrypoint, Cmd, WorkingDir) last. Dest must be under /data:
-# /tmp is noexec. Device nodes and ownership are skipped (no root), which is fine for app code.
+# Prints the image config (Env, Entrypoint, Cmd, WorkingDir) last. Device nodes and ownership are
+# skipped (no root), which is fine for app code.
 set -euo pipefail
 
 ref="${1:?image[:tag]}"; dest="${2:?dest dir}"
