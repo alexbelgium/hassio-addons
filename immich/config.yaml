@@ -4,6 +4,8 @@ arch:
 backup_exclude:
   - "**/machine-learning/*"
   - "/data/*/data/*/.immich-cache/*"
+breaking_versions:
+  - "4.0.0"
 description:
   Self-hosted photo and video backup solution directly from your mobile
   phone

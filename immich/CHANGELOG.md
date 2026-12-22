@@ -11,6 +11,9 @@
 - The new Immich `/cache` folder is kept across restarts and updates, and left out of backups
 - As of 2026-12-22, [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) have open upstream issues or fixes for Immich v4: if you rely on them, wait for their updates before upgrading
 - Migration guide: https://immich.app/blog/v4-migration
+ 
+## 3.4.3.1 (2026-12-22)
+- Preparation for Immich v4, which changes your database and needs a backup first: auto-update is now paused for this add-on, so version 4 is not installed without you. It works again once you have updated to version 4 yourself
 
 ## 3.4.3 (2026-12-19)
 - Update to latest version from ghcr.io/imagegenius/immich:3
