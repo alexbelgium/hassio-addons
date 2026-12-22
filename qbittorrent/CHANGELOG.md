@@ -1,3 +1,7 @@
+## 5.3.1.2 (2026-12-22)
+
+- The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
+
 ## 5.3.1.1 (2026-12-02)
 
 - Fix: the VPN proxy (`vpn_proxy_enabled`) refused other add-ons with `Unauthorized connection from "fd0c:ac1e:2100::..."` because they reach it over the IPv6 add-on network, which was not allowed. The IPv6 add-on network is now allowed (#3250)

@@ -1,5 +1,8 @@
 server {
   listen {{ .interface }}:{{ .port }} default_server;
+  # Only the Supervisor's ingress proxy may use this server.
+  allow 172.30.32.2;
+  deny all;
   server_name vue.torrent;
   include /etc/nginx/includes/server_params.conf;
   include /etc/nginx/includes/proxy_params.conf;
