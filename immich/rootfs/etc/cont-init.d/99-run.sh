@@ -31,18 +31,6 @@ check_db_hostname() {
         export DB_HOSTNAME="$host_ip"
         bashio::log.warning "DB_HOSTNAME was set to homeassistant.local. Using detected IP: $DB_HOSTNAME"
     fi
-
-    if ! ping -c 1 -W 3 "$DB_HOSTNAME" > /dev/null 2>&1; then
-        bashio::log.warning "------------------------------------"
-        bashio::log.warning "DB_HOSTNAME ($DB_HOSTNAME) is not reachable."
-        bashio::log.warning "Please set it to the IP address of your database."
-        bashio::log.warning "The addon will stop until this is fixed."
-        bashio::log.warning "------------------------------------"
-        sleep 30
-        bashio::app.stop
-    else
-        echo "$DB_HOSTNAME is reachable."
-    fi
 }
 
 # The database can still be starting, or being upgraded, when the host boots or both add-ons are
@@ -50,7 +38,7 @@ check_db_hostname() {
 # the machine learning setting saved in the database
 wait_for_database() {
     until pg_isready -q -h "$DB_HOSTNAME" -p "$DB_PORT"; do
-        bashio::log.warning "Waiting for the database at $DB_HOSTNAME:$DB_PORT, which does not answer yet"
+        bashio::log.warning "Waiting for the database at $DB_HOSTNAME:$DB_PORT, which does not answer yet. If this lasts, check DB_HOSTNAME and DB_PORT"
         sleep 10
     done
 }

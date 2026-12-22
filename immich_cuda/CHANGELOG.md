@@ -9,7 +9,7 @@
 - BREAKING CHANGE: `DISABLE_MACHINE_LEARNING: true` now also turns off a remote machine learning server enabled in the Immich settings. If you use one, set the option to `false`: the built-in server stays off while the saved URL is a remote one
 - BREAKING CHANGE: if you use `IMMICH_CONFIG_FILE`, settings missing from that file now come from the ones saved in the Immich settings instead of the defaults
 - BREAKING CHANGE: several API fields changed, so check your own scripts. See the README for this, HTTPS (HSTS) and reverse proxies
-- Fix: the add-on now waits for a database that is still starting or being upgraded, instead of skipping its database setup
+- Fix: the add-on now waits for a database that is still starting or being upgraded, instead of skipping its database setup, or of stopping when the database host does not answer a ping
 - Add the `encoded_video_location` option to store transcoded videos outside `data_location`, as in the main Immich add-on (#3238)
 - Immich now also listens on IPv6 when the add-on network has it. To go back to IPv4 only, set `SERVER_HOST` to `0.0.0.0` in `env_vars` (#3377)
 - The new Immich `/cache` folder is kept across restarts and updates, and left out of backups
