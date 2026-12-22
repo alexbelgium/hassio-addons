@@ -76,9 +76,11 @@ ln -sf /config/database /root/.comixed
 # ComiXed 4 stops at start on a database written by ComiXed 1.6 (add-on 1.4 and older)
 database=/config/database/comixed.mv.db
 if [ -f "$database" ] && head -c 4096 "$database" | grep -aq 'format:1,'; then
-    mv "$database" "$database.1.6"
+    old="$database.1.6"
+    if [ -e "$old" ]; then old="$old.$(date +%Y%m%d%H%M%S)"; fi
+    mv "$database" "$old"
     bashio::log.warning "ComiXed 4 cannot open the database of ComiXed 1.6: starting with an empty library, please import your comics again"
-    bashio::log.warning "The old database is kept as $database.1.6 in the add-on config folder"
+    bashio::log.warning "The old database is kept as $old in the add-on config folder"
 fi
 
 ##############
