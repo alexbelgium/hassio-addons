@@ -158,7 +158,7 @@ Home Assistant backups of this add-on contain its configuration and the internal
 They do **not** contain:
 
 - Your photos and videos in `/config/minio-data`, left out because of their size. A restore needs both the database and this folder, so stop the add-on, make the Home Assistant backup, copy the folder, then start the add-on again. That way both copies match.
-- An external database (`USE_EXTERNAL_DB: true`). Back it up on its own server.
+- An external database (`USE_EXTERNAL_DB: true`). Back it up on its own server, while the add-on is still stopped for the media copy.
 
 Backups made with version 4.4.28.10 or earlier do not contain the internal database.
 
