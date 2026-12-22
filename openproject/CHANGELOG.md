@@ -1,3 +1,7 @@
+## 18.0.2.2 (2026-12-22)
+
+- Fix: OpenProject refused to start with `INSECURE SECRET_KEY_BASE DETECTED`, even when the `OPENPROJECT_SECRET_KEY_BASE` option was set. The option is now used, and without a private value the add-on creates a random key and keeps it. Every user has to log in again once
+
 ## 18.0.2.1 (2026-12-22)
 - The add-on is now stopped during its Home Assistant backup (`backup: cold`), so the files of its PostgreSQL database are consistent
 

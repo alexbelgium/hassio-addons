@@ -42,7 +42,7 @@ Webui can be found at `<your-ip>:port`.
 
 ## Security
 
-`OPENPROJECT_SECRET_KEY_BASE` ships with the default value `addon_secret`. This key signs session cookies and tokens, so anyone who knows it can forge a login session. The upstream image also ships `SECRET_KEY_BASE=OVERWRITE_ME`. Set the same long random value in the `OPENPROJECT_SECRET_KEY_BASE` option and as `SECRET_KEY_BASE` in `env_vars`. The add-on prints a warning in its startup log while the default is still set.
+`OPENPROJECT_SECRET_KEY_BASE` signs session cookies and tokens, so anyone who knows it can forge a login session. Set a long random value. While it is empty or a known default such as `addon_secret`, the add-on uses a random key that it creates at first start and keeps in its data folder. Changing the key logs every user out.
 
 ## Installation
 
