@@ -197,7 +197,7 @@ keep_ml_setting() {
             "SELECT value->'machineLearning'->'${key}' FROM system_metadata WHERE key = 'system-config';" 2> /dev/null) || true
     fi
     if [ -n "$value" ]; then
-        bashio::log.info "Keeping the existing machine learning setting: ${key}=${value}"
+        bashio::log.info "Keeping the existing machine learning setting (${key})"
         printf "%s" "$value" > "/var/run/s6/container_environment/${var}"
     fi
 }
