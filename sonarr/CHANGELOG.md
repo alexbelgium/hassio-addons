@@ -1,3 +1,7 @@
+## 5.0.0.3119.1 (2026-12-22)
+
+- The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
+
  
 ## 5.0.0.3119 (2026-12-10)
 - Update to latest version from linuxserver/docker-sonarr (changelog : https://github.com/linuxserver/docker-sonarr/releases)

@@ -1,3 +1,6 @@
+## 1.2.4.1 (2026-12-22)
+
+- The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
 - Migrate legacy add-on configuration map names to current app configuration terminology.
 
 ## 1.2.4 (2026-04-23)

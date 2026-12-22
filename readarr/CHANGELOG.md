@@ -1,3 +1,7 @@
+## 0.4.18.4 (2026-12-22)
+
+- The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
+
 ## 0.4.18.3 (2026-11-17)
 
 - Security: warn in the startup log and README when `connection_mode` is `ingress_noauth` while port 8787 is published. No default changed.
