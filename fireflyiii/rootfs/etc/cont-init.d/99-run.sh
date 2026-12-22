@@ -62,13 +62,8 @@ case $(bashio::config 'DB_CONNECTION') in
 
         # Creating database
         if [ ! -f /config/addons_config/fireflyiii/database/database.sqlite ]; then
-            # Create database
+            # An empty file is enough: Firefly III creates its tables at launch
             touch /config/addons_config/fireflyiii/database/database.sqlite
-            # Install database
-            echo "updating database"
-            php artisan migrate:refresh --seed --quiet
-            php artisan firefly-iii:upgrade-database --quiet
-            php artisan passport:install --quiet
         fi
 
         # Creating symlink
