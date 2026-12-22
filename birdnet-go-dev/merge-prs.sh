@@ -278,8 +278,12 @@ else
 fi
 
 # Open, non-draft PRs only ("in review"), oldest first for a stable merge order.
+# Only branches of the fork itself: anyone can open a PR from their own copy, and
+# its code would run in the build and ship in the image without any review.
 mapfile -t prs < <(echo "${pr_json}" \
-    | jq -r 'sort_by(.number) | .[] | select(.draft == false) | "\(.number)\t\(.head.sha)\t\(.title)"')
+    | jq -r --arg fork "${FORK}" 'sort_by(.number) | .[]
+        | select(.draft == false and .head.repo.full_name == $fork)
+        | "\(.number)\t\(.head.sha)\t\(.title)"')
 
 if [ "${#prs[@]}" -eq 0 ]; then
     log "No open non-draft PRs to merge - building upstream-synced main only"

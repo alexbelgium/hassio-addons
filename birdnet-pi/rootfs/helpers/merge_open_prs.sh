@@ -16,10 +16,13 @@ if git rev-parse --is-shallow-repository > /dev/null 2>&1 && git rev-parse --is-
     git fetch --unshallow || git fetch --deepen=100000
 fi
 
-# Get list of open, non-draft PR numbers via GitHub API
+# Get list of open, non-draft PR numbers via GitHub API. Only PRs opened by alexbelgium or
+# from a branch of the repository itself: anyone can open one, and its code would run in the
+# build and ship in the image without any review.
 echo "🔍 Fetching open PRs..."
-mapfile -t PRS < <(curl -s "https://api.github.com/repos/alexbelgium/BirdNET-Pi/pulls?state=open&per_page=100" \
-    | jq -r '.[] | select(.draft==false) | .number')
+# A failed request stops the build: an empty list would ship an image without these PRs
+pr_json=$(curl -fsS --retry 5 --retry-all-errors "https://api.github.com/repos/alexbelgium/BirdNET-Pi/pulls?state=open&per_page=100")
+mapfile -t PRS < <(echo "$pr_json" | jq -r '.[] | select(.draft==false and (.user.login=="alexbelgium" or .head.repo.full_name=="alexbelgium/BirdNET-Pi")) | .number')
 
 if [[ ${#PRS[@]} -eq 0 ]]; then
     echo "✅ No open non-draft PRs found."
