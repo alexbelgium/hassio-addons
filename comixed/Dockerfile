@@ -17,22 +17,17 @@
 ARG BUILD_FROM
 ARG BUILD_VERSION
 FROM ${BUILD_FROM} AS builder
-FROM openjdk:17-jdk-slim
-RUN set +u && set +e && \
-    apt-get update && \
-    apt-get install -y --no-install-recommends \
-       openjdk-11-jre \
-       unzip \
-       wget \
-       bash \
-       locales \
-       locales-all && \
-    rm -rf /var/lib/apt/lists/* && \
-    locale-gen "en_US.UTF-8"
+FROM ubuntu:latest
 
+# Java comes from the upstream image too, so that it always fits ComiXed.
+# The upstream image is not used directly: it declares /library and /imports as
+# volumes, which 99-run.sh links to the add-on's config folder
+COPY --from=builder /opt/java/openjdk /opt/java/openjdk
 COPY --from=builder /app /app
 
+ENV JAVA_HOME=/opt/java/openjdk
 ENV PATH="$JAVA_HOME/bin:${PATH}"
+ENV LANG=C.UTF-8
 
 ##################
 # 2 Modify Image #

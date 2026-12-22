@@ -69,18 +69,27 @@ ln -sf /config/library /library
 ln -sf /config/imports /imports
 ln -sf /config/database /root/.comixed
 
+################
+# OLD DATABASE #
+################
+
+# ComiXed 4 stops at start on a database written by ComiXed 1.6 (add-on 1.4 and older)
+database=/config/database/comixed.mv.db
+if [ -f "$database" ] && head -c 4096 "$database" | grep -aq 'format:1,'; then
+    mv "$database" "$database.1.6"
+    bashio::log.warning "ComiXed 4 cannot open the database of ComiXed 1.6: starting with an empty library, please import your comics again"
+    bashio::log.warning "The old database is kept as $database.1.6 in the add-on config folder"
+fi
+
 ##############
 # LAUNCH APP #
 ##############
 
-bashio::log.warning "When run for the first time, ComiXed creates two default accounts for logging into the system:"
-bashio::log.warning "Username: comixedadmin@localhost Password: comixedadmin"
-bashio::log.warning "Username: comixedreader@localhost Password: comixedreader"
+bashio::log.info "On a new installation, the web interface asks you to create the admin account"
 
 bashio::log.info "Starting..."
 
-# shellcheck disable=SC2086
-/./app/"$(find /app -type d -name 'comixed-release*' | head -n 1)"/bin/run.sh -L /config/comixed.log
+/app/comixed-release/bin/run.sh -L /config/comixed.log
 
 #& true
 #bashio::net.wait_for 7171 localhost 900 || true
