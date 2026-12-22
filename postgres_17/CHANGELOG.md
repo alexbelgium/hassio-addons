@@ -1,4 +1,8 @@
 
+## 18.7.0.2 (2026-12-22)
+
+- Fixed: PostgreSQL could be shut down during successful startup when the container could not signal the server process. Wait for actual database readiness instead (#3407).
+
 ## 18.7.0.1 (2026-12-22)
 
 - Fixed: detect an existing PostgreSQL cluster in a versioned database subdirectory, not only directly in the database folder (#3405)

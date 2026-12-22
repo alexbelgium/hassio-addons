@@ -12,6 +12,36 @@ read -r -a AS_PG <<< "${PG_UPGRADE_RUNAS-gosu postgres}"
 # Answered through the VectorChord index
 SQL="SELECT id FROM selftest ORDER BY e <-> '[1,2,3]' LIMIT 1"
 
+# Exercise the exact startup readiness probe with a delayed server and a permanently
+# unavailable server. A signal probe can be denied on HA OS even when the server is alive.
+# Stub pg_isready to force the timing rather than relying on a slow database startup.
+probe_dir="$(mktemp -d)"
+(
+    trap 'rm -rf "$probe_dir"' EXIT
+    cat > "$probe_dir/pg_isready" <<'PROBE'
+#!/usr/bin/env bash
+count="$(cat "$PROBE_COUNT" 2>/dev/null || echo 0)"
+count=$((count + 1))
+echo "$count" > "$PROBE_COUNT"
+[ "$count" -ge "$PROBE_READY_AFTER" ]
+PROBE
+    chmod +x "$probe_dir/pg_isready"
+    export PROBE_COUNT="$probe_dir/count" PROBE_READY_AFTER=3
+    export PATH="$probe_dir:$PATH"
+    # This simulates a restricted container that denies a signal to the postgres UID.
+    kill() { return 1; }
+    export -f kill
+    /usr/local/bin/pg_wait_ready.sh localhost 5432 postgres 5 0
+    [ "$(cat "$PROBE_COUNT")" = 3 ]
+    rm "$PROBE_COUNT"
+    export PROBE_READY_AFTER=99
+    if /usr/local/bin/pg_wait_ready.sh localhost 5432 postgres 3 0; then
+        echo "Self-test FAILED: an unavailable postgres was declared ready"
+        exit 1
+    fi
+    [ "$(cat "$PROBE_COUNT")" = 3 ]
+)
+
 # Exercise the exact startup directory resolver, even in the pinned PostgreSQL 15 image.
 resolve=/usr/local/bin/pg_resolve_data.sh
 rm -rf /tmp/selftest
@@ -93,9 +123,10 @@ for bindir in /usr/lib/postgresql/*/bin; do
     fi
 
     [ "$("$resolve" /tmp/selftest/database)" = "$PGDATA" ]
-    "${AS_PG[@]}" pg_ctl -w -D "$PGDATA" -l /tmp/selftest/new.log start > /dev/null \
+    "${AS_PG[@]}" pg_ctl -W -D "$PGDATA" -l /tmp/selftest/new.log start > /dev/null \
         -o "-c config_file=/tmp/selftest/postgresql.conf -c listen_addresses='' -c unix_socket_directories=/tmp/selftest" \
         || { cat /tmp/selftest/new.log; exit 1; }
+    /usr/local/bin/pg_wait_ready.sh /tmp/selftest 5432 postgres || { cat /tmp/selftest/new.log; exit 1; }
     "${AS_PG[@]}" psql -h /tmp/selftest -U postgres -AtqX -c "SET enable_seqscan = off" -c "EXPLAIN $SQL" | grep -q "Index Scan using selftest_e_idx"
     [ "$("${AS_PG[@]}" psql -h /tmp/selftest -U postgres -AtqX -c "SET enable_seqscan = off" -c "$SQL")" = 1 ]
     "${AS_PG[@]}" pg_ctl -w -D "$PGDATA" stop > /dev/null
