@@ -63,7 +63,7 @@ update_extensions() {
 
     chmod 700 "$PGDATA"
     # Bootstrap superuser, which is not necessarily the POSTGRES_USER option of today
-    SUPERUSER="$("${AS_PG[@]}" "$bindir/postgres" --single -D "$PGDATA" template1 <<< "SELECT rolname FROM pg_authid WHERE oid = 10" 2> /dev/null \
+    SUPERUSER="$("${AS_PG[@]}" "$bindir/postgres" --single -c wal_level=logical -D "$PGDATA" template1 <<< "SELECT rolname FROM pg_authid WHERE oid = 10" 2> /dev/null \
         | sed -n 's/.*rolname = "\(.*\)".*/\1/p')"
     [ -n "$SUPERUSER" ] || { log "Could not read the superuser of the cluster"; return 1; }
 
@@ -240,7 +240,9 @@ main() {
         find "$PGDATA" \! -user postgres -exec chown postgres '{}' +
         chown postgres "$SOCK"
     fi
-    SERVER_OPTS="-c listen_addresses='' -c unix_socket_directories='$SOCK' -c port=$PORT"
+    # A cluster with a logical replication slot (PowerSync) only starts with this wal_level, and
+    # pg_upgrade only carries the slot over to a cluster that has it
+    SERVER_OPTS="-c listen_addresses='' -c unix_socket_directories='$SOCK' -c port=$PORT -c wal_level=logical"
     [ ! -f "$BIN/$NEW/lib/vchord.so" ] || SERVER_OPTS="$SERVER_OPTS -c shared_preload_libraries=vchord.so"
 
     # pg_upgrade restores the extensions at the version the old cluster has them, against the
