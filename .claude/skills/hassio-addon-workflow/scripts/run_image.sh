@@ -114,6 +114,8 @@ HTTPServer(("", 80), H).serve_forever()
 PY
 docker run -d --name addon_test_supervisor --network addon_test --ip 172.30.32.2 --network-alias supervisor \
     -v "$WORK:/w:ro" python:3-alpine python /w/supervisor.py > /dev/null
+# An add-on that starts before the fake Supervisor answers runs in standalone mode, without ingress
+for _ in $(seq 1 30); do docker exec addon_test_supervisor nc -z 127.0.0.1 80 && break; sleep 0.5; done
 vols=(); for d in config data share media ssl; do vols+=(-v "$WORK/$d:/$d"); done
 # shellcheck disable=SC2086 # --init or nothing, as Supervisor does from the "init" key
 docker run -d $INIT --name addon_test --network addon_test --ip 172.30.33.10 --hostname addon-test \

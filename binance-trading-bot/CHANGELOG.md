@@ -1,3 +1,6 @@
+## 0.0.101.3 (2026-12-22)
+- The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
+
  
 ## 0.0.101.2 (2026-12-13)
 - ⚠ `config.yaml` and the custom script moved from `/homeassistant/addons_config/binance-trading-bot` to this app's own config folder (`/app_configs/xxx-binance-trading-bot`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)
