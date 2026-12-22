@@ -11,6 +11,7 @@ set -e
 # copy is retried at the next start.
 
 MARKER="/config/.migrated_from_homeassistant"
+SET_ASIDE="/config/.set_aside_before_migration"
 # Each entry is "legacy folder or file:destination". The destination keeps the same
 # path, so the app's options and the paths saved in its files stay valid.
 MIGRATIONS=()
@@ -47,6 +48,22 @@ if [ ! -f "$MARKER" ]; then
     if [ -n "$WHOLE_FOLDER" ]; then
         bashio::log.error "An option points to the whole folder$WHOLE_FOLDER. Move this app's files from /homeassistant into a subfolder of this app's config folder and set the option to it."
         missing="$WHOLE_FOLDER"
+    fi
+    # Version 1.38.6.1 could not run this script and started on a new empty database. Set the
+    # folders it made aside once, so the old data is not mixed with them. Nothing is deleted.
+    if [ ! -e "$SET_ASIDE" ]; then
+        for pair in "${MIGRATIONS[@]}"; do
+            src="${pair%%:*}"
+            dst="${pair#*:}"
+            [ -z "$missing" ] || break
+            [ -e "$src" ] && [ -e "$dst" ] || continue
+            if mv -T "$dst" "$dst.from_1.38.6.1"; then
+                bashio::log.warning "$dst was made by version 1.38.6.1, which did not copy your old data. It is kept as $dst.from_1.38.6.1"
+            else
+                missing=" $dst (could not be renamed to $dst.from_1.38.6.1)"
+            fi
+        done
+        [ -n "$missing" ] || touch "$SET_ASIDE"
     fi
     # These folders can be very large and /config is usually on the same disk as
     # /homeassistant: check there is room for the copy before starting it

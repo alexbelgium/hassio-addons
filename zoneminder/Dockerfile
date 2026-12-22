@@ -64,6 +64,14 @@ COPY ha_autoapps.sh /ha_autoapps.sh
 RUN sed -i "/chmod 755/a sed -i 's|micro||g' /ha_automatic_packages.sh" /ha_autoapps.sh
 RUN chmod 744 /ha_autoapps.sh && /ha_autoapps.sh "$PACKAGES" && rm /ha_autoapps.sh
 
+# The base image has bash 4.4, but bashio starts scripts through BASH_ARGV0, which needs bash 5:
+# source the script directly instead. The build fails if that did not work
+# hadolint ignore=SC2016
+RUN sed -i -e '/^BASH_ARGV0=/d' -e '/^shift$/d' -e 's/^source "$0" "$@"$/source "$@"/' /usr/lib/bashio/bashio && \
+    echo 'command -v bashio::config' > /tmp/bashio_test && \
+    /usr/bin/bashio /tmp/bashio_test && \
+    rm /tmp/bashio_test
+
 ################
 # 4 Entrypoint #
 ################
