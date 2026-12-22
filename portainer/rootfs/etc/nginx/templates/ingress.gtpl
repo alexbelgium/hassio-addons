@@ -11,6 +11,10 @@ server {
   add_header X-Frame-Options "SAMEORIGIN";
   add_header Content-Security-Policy "frame-ancestors *";
 
+  if ($ingress_denied) {
+    return 403;
+  }
+
   location / {
     proxy_pass {{ .protocol }}://backend/;
     resolver 127.0.0.11 valid=180s;
@@ -29,4 +33,11 @@ server {
     # listener only, so direct access on 9099 keeps compression.
     proxy_set_header Accept-Encoding $upstream_accept_encoding;
   }
+}
+
+# Only the Supervisor's ingress proxy may use the ingress port. The direct port,
+# served by the same server, stays open.
+map $server_port:$remote_addr $ingress_denied {
+    default 0;
+    "~^{{ .port }}:(?!172\.30\.32\.2$)" 1;
 }

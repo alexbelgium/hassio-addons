@@ -1,3 +1,6 @@
+## 20.0.2.1 (2026-12-22)
+- The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
+
  
 ## 20.0.2 (2026-12-19)
 - Update to latest version from coderaiser/cloudcmd (changelog : https://github.com/coderaiser/cloudcmd/releases)

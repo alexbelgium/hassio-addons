@@ -1,3 +1,6 @@
+## 2026.12.22.1 (2026-12-22)
+- The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
+
 ## 2026.12.22 (2026-12-22)
 - ⚠️ **IMPORTANT: MAKE A BACKUP OF THE ADD-ON BEFORE UPDATING.** To go back to an earlier version, restore that backup
 - RDP now uses FreeRDP 3 instead of FreeRDP 2, for recent Windows and GNOME hosts (#3319)

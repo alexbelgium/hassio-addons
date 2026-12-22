@@ -1,3 +1,5 @@
+## 2.1.37.5 (2026-12-22)
+- The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Migrate legacy add-on configuration map names to current app configuration terminology.
 ## 2.1.37-4 (2026-01-08)
