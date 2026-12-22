@@ -78,7 +78,7 @@ database=/config/database/comixed.mv.db
 if [ -f "$database" ] && head -c 4096 "$database" | grep -aq 'format:1,'; then
     old="$database.1.6"
     if [ -e "$old" ]; then old="$old.$(date +%Y%m%d%H%M%S)"; fi
-    mv "$database" "$old"
+    mv "$database" "$old" || bashio::exit.nok "Could not rename the old database $database"
     bashio::log.warning "ComiXed 4 cannot open the database of ComiXed 1.6: starting with an empty library, please import your comics again"
     bashio::log.warning "The old database is kept as $old in the add-on config folder"
 fi
