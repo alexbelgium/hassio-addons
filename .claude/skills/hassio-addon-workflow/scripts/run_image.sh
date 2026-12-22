@@ -87,7 +87,12 @@ else
         python3 -c 'import json,sys
 names = [n[len(sys.argv[1]):] for n in sys.stdin.read().split("\0") if n]
 print("RUN " + json.dumps(["rm", "-f"] + names) if names else "")' "$root")
-    copy=""; [ -d "$src/rootfs" ] && copy="COPY rootfs/ /"
+    copy=""
+    if [ -d "$src/rootfs" ]; then
+        copy="COPY rootfs/ /"
+        # Many scripts are 0644 in git and made executable by the Dockerfile, which does not run here
+        find "$src/rootfs" -type f -exec sh -c 'for f; do head -c 2 "$f" | grep -q "^#!" && chmod +x "$f"; done; :' _ {} +
+    fi
     printf 'FROM %s:latest\n%s\n%s\n' "$IMAGE" "$gone" "$copy" | docker build -q --pull -t addon_test -f - "$src"
 fi
 
