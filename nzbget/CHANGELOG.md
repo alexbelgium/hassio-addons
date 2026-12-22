@@ -1,3 +1,7 @@
+## v26.3.277.1 (2026-12-22)
+
+- The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
+
  
 ## v26.3.277 (2026-12-19)
 - Update to latest version from linuxserver/docker-nzbget (changelog : https://github.com/linuxserver/docker-nzbget/releases)

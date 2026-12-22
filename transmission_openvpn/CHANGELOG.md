@@ -1,3 +1,7 @@
+## v5.5.2.3 (2026-12-22)
+
+- The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
+
  
 ## v5.5.2.2 (2026-12-13)
 - ⚠ Data moved to this app's own config folder (`/app_configs/xxx-transmission-openvpn`), which is included in the app's backups. The files are copied at first start to the same path, so options keep working; nothing is overwritten and the old folder is left unchanged (#3328)

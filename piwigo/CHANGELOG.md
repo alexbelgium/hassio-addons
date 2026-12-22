@@ -1,4 +1,7 @@
- 
+## 16.5.0.3 (2026-12-22)
+
+- Fix: Piwigo did not start with the default options, because PHP refuses to run as root unless told to. `PUID` and `PGID` are now 1000 by default, and 0 works too
+
 ## 16.5.0.2 (2026-12-20)
 - Uploaded photos (`upload` and `galleries` folders) are now kept in this app's config folder, at `/app_configs/xxx-piwigo/gallery`. Before, they were in an unmapped container volume that is lost whenever Home Assistant recreates the app container (for example on an update), and this update cannot recover photos already lost that way. Photos uploaded since the app last started are still in that old volume and are not carried over: if you need them, download them from Piwigo before updating
 

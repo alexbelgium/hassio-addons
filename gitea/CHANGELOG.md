@@ -1,4 +1,10 @@
- 
+## 28.5.0.1 (2026-12-22)
+
+- Fix: each start deleted every line of `app.ini` that contained `PROTOCOL`, `DOMAIN`, `ROOT_URL`, `CERT_FILE`, `KEY_FILE` or `APP_NAME`, whatever its section: for example `PROTOCOL` of the mailer, `SSH_DOMAIN` or `EMAIL_DOMAIN_ALLOWLIST`. The add-on options now change only their own setting. **Settings that were already deleted do not come back: check `app.ini` and add them again**
+- Fix: `PROTOCOL=http` could be added to other sections, after any line that contained `server`. Remove it there if you see it, for example in `[mailer]`
+- Fix: the `APP_NAME` option had no effect
+- If the `ROOT_URL` option is empty, a `ROOT_URL` written in `app.ini` is now kept
+
 ## 28.5.0 (2026-12-19)
 - Update to latest version from go-gitea/gitea (changelog : https://github.com/go-gitea/gitea/releases)
  

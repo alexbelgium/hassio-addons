@@ -27,69 +27,42 @@ if [ ! -L "/data/gitea/conf/app.ini" ]; then
     bashio::log.info "app.ini is now accessible in your app_config folder"
 fi
 
-for file in /config/app.ini /etc/templates/app.ini; do
+##################
+# APPLY SETTINGS #
+##################
 
-    if [ ! -f "$file" ]; then
-        continue
-    fi
+# Gitea writes the GITEA__section__KEY variables to app.ini when it starts, and leaves
+# every other setting alone
 
-    ##############
-    # SSL CONFIG #
-    ##############
+bashio::config.require.ssl
+if bashio::config.true 'ssl'; then
+    PROTOCOL=https
+    bashio::log.info "ssl is enabled"
+    GITEA__server__CERT_FILE="/ssl/$(bashio::config 'certfile')"
+    GITEA__server__KEY_FILE="/ssl/$(bashio::config 'keyfile')"
+    export GITEA__server__CERT_FILE GITEA__server__KEY_FILE
+    chmod 744 /ssl/*
+else
+    PROTOCOL=http
+fi
+export GITEA__server__PROTOCOL="$PROTOCOL"
+echo -n "${PROTOCOL}" > /run/health_protocol
 
-    # Clean values
-    sed -i "/PROTOCOL/d" "$file"
-    sed -i "/CERT_FILE/d" "$file"
-    sed -i "/KEY_FILE/d" "$file"
+if bashio::config.has_value 'APP_NAME'; then
+    GITEA____APP_NAME="$(bashio::config 'APP_NAME')"
+    export GITEA____APP_NAME
+fi
 
-    # Add ssl
-    bashio::config.require.ssl
-    if bashio::config.true 'ssl'; then
-        PROTOCOL=https
-        bashio::log.info "ssl is enabled"
-        sed -i "/server/a PROTOCOL=https" "$file"
-        sed -i "/server/a CERT_FILE=/ssl/$(bashio::config 'certfile')" "$file"
-        sed -i "/server/a KEY_FILE=/ssl/$(bashio::config 'keyfile')" "$file"
-        chmod 744 /ssl/*
-    else
-        PROTOCOL=http
-        sed -i "/server/a PROTOCOL=http" "$file"
-    fi
-    echo -n "${PROTOCOL}" > /run/health_protocol
+if bashio::config.has_value 'DOMAIN'; then
+    GITEA__server__DOMAIN="$(bashio::config 'DOMAIN')"
+    export GITEA__server__DOMAIN
+fi
 
-    ##################
-    # ADAPT ROOT_URL #
-    ##################
-
-    if bashio::config.has_value 'ROOT_URL'; then
-        bashio::log.blue "ROOT_URL set, using value : $(bashio::config 'ROOT_URL')"
-    else
-        ROOT_URL="$PROTOCOL://$(bashio::config 'DOMAIN'):$(bashio::app.port 3000)"
-        bashio::log.blue "ROOT_URL not set, using extrapolated value : $ROOT_URL"
-        sed -i "/server/a ROOT_URL=$ROOT_URL" "$file"
-    fi
-
-    ####################
-    # ADAPT PARAMETERS #
-    ####################
-
-    for param in APP_NAME DOMAIN ROOT_URL; do
-        # Remove parameter
-        sed -i "/$param/d" "$file"
-
-        # Define parameter
-        if bashio::config.has_value "$param"; then
-            echo "parameter set : $param=$(bashio::config "$param")"
-            sed -i "/server/a $param = \"$(bashio::config "$param")\"" "$file"
-
-            # Allow at setup
-            sed -i "1a $param=\"$(bashio::config "$param")\"" /etc/s6/gitea/setup
-
-        fi
-
-    done
-
-done
+if bashio::config.has_value 'ROOT_URL'; then
+    GITEA__server__ROOT_URL="$(bashio::config 'ROOT_URL')"
+    export GITEA__server__ROOT_URL
+    bashio::log.blue "ROOT_URL set, using value : $GITEA__server__ROOT_URL"
+fi
 
 ##############
 # LAUNCH APP #

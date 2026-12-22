@@ -1,3 +1,8 @@
+## 3.1.0.2 (2026-12-22)
+
+- Fix the first start: the settings file is created before the scripts that read it, so the chosen theme is applied, and the default library folders in `/share/ubooquity` are created
+- Folders were created with quotes in their name, so missing library folders were never made. The owner of existing library folders is not changed
+
  
 ## 3.1.0.1 (2026-12-13)
 - ⚠ Configuration moved from `/homeassistant/addons_config/ubooquity` to this app's own config folder (`/app_configs/xxx-ubooquity`), which is included in the app's backups. The files are copied at first start; nothing is overwritten and the old folder is left unchanged (#3328)

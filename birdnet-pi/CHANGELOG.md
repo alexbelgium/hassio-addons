@@ -1,3 +1,7 @@
+## 2026.12.22.1 (2026-12-22)
+
+- Security: the build includes two BirdNET-Pi pull requests that live in other people's repositories (158 and 159, both fix injections). It now uses the reviewed commits only, so a later change by their owners is not included. The merged source code is the same as today
+
 ## 2026.12.22 (2026-12-22)
 - Security: the build merges only open BirdNET-Pi pull requests that were opened by alexbelgium or come from a branch of alexbelgium/BirdNET-Pi. Any open pull request was merged before, whoever opened it. The pull requests included today do not change
 - The build stops when the list of pull requests cannot be read, instead of publishing an image without them

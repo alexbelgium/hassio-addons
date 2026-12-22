@@ -23,7 +23,9 @@ if [ ! -d "$CONFIGSOURCE"/mysql ]; then mkdir "$CONFIGSOURCE"/mysql; fi
 
 # Make sure permissions are right
 echo "... checking permissions"
-chown -R "$(id -u):$(id -g)" "$CONFIGSOURCE"/events "$CONFIGSOURCE"/sounds "$IMAGESOURCE"
+chown -R "$(id -u):$(id -g)" "$CONFIGSOURCE"/sounds "$IMAGESOURCE"
+# ZoneMinder records as www-data
+chown -R www-data:www-data "$CONFIGSOURCE"/events
 chown -R mysql:mysql "$CONFIGSOURCE"/mysql
 
 # Make symlinks

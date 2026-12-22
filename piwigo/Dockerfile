@@ -44,6 +44,10 @@ RUN find . -type f \( -name "*.sh" -o -name "run" -o -name "finish" \) -print -e
 RUN sed -i -E 's#(^|[[:space:]])/gallery/#\1/config/gallery/#g' /etc/s6-overlay/s6-rc.d/init-piwigo-config/run && \
     grep -q "/config/gallery/upload" /etc/s6-overlay/s6-rc.d/init-piwigo-config/run
 
+# php-fpm refuses to start when PUID or PGID is 0, unless it gets -R
+RUN sed -i -E 's/(php-fpm[0-9]* -F)$/\1 -R/' /etc/s6-overlay/s6-rc.d/svc-php-fpm/run && \
+    grep -q -- '-F -R$' /etc/s6-overlay/s6-rc.d/svc-php-fpm/run
+
 # Uses /bin for compatibility purposes
 # hadolint ignore=DL4005
 RUN if [ ! -f /bin/sh ] && [ -f /usr/bin/sh ]; then ln -s /usr/bin/sh /bin/sh; fi && \

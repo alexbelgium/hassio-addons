@@ -27,6 +27,14 @@ ENV S6_CMD_WAIT_FOR_SERVICES=1 \
     S6_CMD_WAIT_FOR_SERVICES_MAXTIME=0 \
     S6_SERVICES_GRACETIME=0
 
+# Record in the add-on config folder: the upstream path is a volume that is deleted with the container.
+# It is set in the config file, in the default storage of a new database, and in an existing database
+RUN sed -i 's|/var/cache/zoneminder/events|/config/addons_config/zoneminder/events|g' /etc/zm/conf.d/01-system-paths.conf /usr/share/zoneminder/db/zm_create.sql \
+    && sed -i "/^start_zoneminder () {/a [ \"\$remoteDB\" -eq 1 ] || mysql -u root zm -e \"UPDATE Storage SET Path='/config/addons_config/zoneminder/events' WHERE Path='/var/cache/zoneminder/events';\"" /usr/local/bin/entrypoint.sh \
+    && grep -q '^ZM_DIR_EVENTS=/config/addons_config/zoneminder/events$' /etc/zm/conf.d/01-system-paths.conf \
+    && grep -q "'/config/addons_config/zoneminder/events', 'Default'" /usr/share/zoneminder/db/zm_create.sql \
+    && grep -q 'UPDATE Storage SET' /usr/local/bin/entrypoint.sh
+
 # Change config location
 # hadolint ignore=DL4006
 RUN sed -i 's|/etc/zm.conf|/config/addons_config/zoneminder/zm.conf|g' /usr/local/bin/entrypoint.sh \
@@ -63,6 +71,14 @@ ENV PACKAGES=""
 COPY ha_autoapps.sh /ha_autoapps.sh
 RUN sed -i "/chmod 755/a sed -i 's|micro||g' /ha_automatic_packages.sh" /ha_autoapps.sh
 RUN chmod 744 /ha_autoapps.sh && /ha_autoapps.sh "$PACKAGES" && rm /ha_autoapps.sh
+
+# The base image has bash 4.4, but bashio starts scripts through BASH_ARGV0, which needs bash 5:
+# source the script directly instead. The build fails if that did not work
+# hadolint ignore=SC2016
+RUN sed -i -e 's/^BASH_ARGV0=/__BASHIO_SCRIPT=/' -e 's/^source "$0"/source "$__BASHIO_SCRIPT"/' /usr/lib/bashio/bashio && \
+    echo 'command -v bashio::config' > /tmp/bashio_test && \
+    /usr/bin/bashio /tmp/bashio_test && \
+    rm /tmp/bashio_test
 
 ################
 # 4 Entrypoint #

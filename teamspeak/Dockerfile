@@ -42,6 +42,9 @@ VOLUME [ "/data:/var/ts3server/" ]
 COPY rootfs/ /
 RUN find . -type f \( -name "*.sh" -o -name "run" -o -name "finish" \) -print -exec chmod +x {} \;
 
+# The services of the base image start with /command/with-contenv, which its s6 version does not have
+RUN if [ ! -e /command/with-contenv ]; then mkdir -p /command && ln -s /usr/bin/with-contenv /command/with-contenv; fi
+
 # Uses /bin for compatibility purposes
 # hadolint ignore=DL4005
 RUN if [ ! -f /bin/sh ] && [ -f /usr/bin/sh ]; then ln -s /usr/bin/sh /bin/sh; fi && \
@@ -56,6 +59,11 @@ RUN chmod 744 /ha_automodules.sh && /ha_automodules.sh "$MODULES" && rm /ha_auto
 
 # Manual apps
 ENV PACKAGES=""
+
+# The amd64 base image is Debian 10, whose packages moved to the archive server
+RUN if grep -qs buster /etc/apt/sources.list; then \
+    sed -i -E -e 's#(deb|security)\.debian\.org#archive.debian.org#g' -e '/buster-updates/d' /etc/apt/sources.list && \
+    rm -f /etc/apt/sources.list.d/backports.list; fi
 
 # Automatic apps & bashio
 COPY ha_autoapps.sh /ha_autoapps.sh

@@ -11,11 +11,13 @@
 - Fix: the add-on now waits for a database that is still starting or being upgraded, instead of skipping its database setup, or of stopping when the database host does not answer a ping
 - Fix: the background worker no longer starts too early and crashes once at every start
 - Add the `encoded_video_location` option to store transcoded videos outside `data_location`, as in the main Immich add-on (#3238)
-- Immich now also listens on IPv6 when the add-on network has it. To go back to IPv4 only, set `SERVER_HOST` to `0.0.0.0` in `env_vars` (#3377)
 - The new Immich `/cache` folder is kept across restarts and updates, and left out of backups
 - As of 2026-12-22, [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) have open upstream issues or fixes for Immich v4: if you rely on them, wait for their updates before upgrading
 - Migration guide: https://immich.app/blog/v4-migration
  
+## 3.4.3.2 (2026-12-22)
+- Immich now also listens on IPv6 when the add-on network has it. To go back to IPv4 only, set `SERVER_HOST` to `0.0.0.0` in `env_vars` (#3377)
+
 ## 3.4.3.1 (2026-12-22)
 - Preparation for Immich v4, which changes your database and needs a backup first: auto-update is now paused for this add-on, so version 4 is not installed without you. It works again once you have updated to version 4 yourself
 

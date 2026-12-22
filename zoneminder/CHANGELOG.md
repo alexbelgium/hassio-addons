@@ -1,4 +1,15 @@
- 
+## 1.38.6.3 (2026-12-22)
+
+- ⚠ Fix: recordings were lost at each restart or update of the add-on, because ZoneMinder saved them in a temporary folder of the container. With the built-in database, new recordings are now saved in `addons_config/zoneminder/events`, in the add-on config folder (`/app_configs/xxx-zoneminder`)
+- **Before you update: download the recordings you want to keep** (Export in the ZoneMinder events page). The update removes the old container, and with it the recordings made since the last start. The add-on cannot save them for you
+- Recordings now use space on your disk until ZoneMinder deletes them, and are included in backups of the add-on. Check the `PurgeWhenFull` filter in ZoneMinder. Storage areas with another path are not changed
+- With an external database, the add-on does not change the path: set the default storage to `/config/addons_config/zoneminder/events` yourself, in ZoneMinder under Options > Storage
+
+## 1.38.6.2 (2026-12-22)
+
+- Fix: version 1.38.6.1 did not copy the old data and started on an empty database. The copy now runs at the next start: the old files in `/homeassistant/addons_config/zoneminder` were never changed
+- If you already started 1.38.6.1, what it recorded since then is not merged. It is kept next to the copied data, in a folder ending in `.from_1.38.6.1`, which you can delete once everything is back
+
 ## 1.38.6.1 (2026-12-19)
 - ⚠ Data moved to this app's own config folder (`/app_configs/xxx-zoneminder`), which is included in the app's backups. The files are copied at first start to the same path, after checking there is enough free disk space; nothing is overwritten and the old folder is left unchanged (#3328)
 - The Home Assistant config folder is now mounted read-only at `/homeassistant` (still used for `!secret`)

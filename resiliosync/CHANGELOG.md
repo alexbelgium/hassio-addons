@@ -1,3 +1,7 @@
+## 3.1.2.1076.2 (2026-12-22)
+
+- The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
+
 ## 3.1.2.1076.1 (2026-12-04)
 - Fix `dir_whitelist` update: the startup script edited a non-existent `/config/sync.json` instead of `/config/sync.conf` and aborted, so `/backup`, `/media`, `/share` and `/addons` were never added. `/mnt` (where `networkdisks` and `localdisks` are mounted) is now added as well (#3325)
 - Local disks: `localdisks` can now mount a single folder of a disk with `disk/folder` (e.g. `sda1/public` or `NAS/public`, mounted at `/mnt/<disk>/<folder>`). Existing values are unchanged.

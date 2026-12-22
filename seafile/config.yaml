@@ -89,7 +89,7 @@ options:
   SERVER_IP: homeassistant.local
   TZ: Europe/Paris
   data_location: /share/seafile
-  database: sqlite
+  database: mariadb_addon
   url: seafile.example.com
 panel_admin: false
 panel_icon: mdi:library
@@ -129,5 +129,5 @@ services:
 slug: seafile
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/tree/master/seafile
-version: "12.0.18.6"
+version: "12.0.18.7"
 webui: http://[HOST]:[PORT:8000]

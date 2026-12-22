@@ -64,10 +64,10 @@ Unpackerr monitors completed downloads and extracts archives automatically.
 
 ### Setup Steps
 
-1. Configure your download client to save completed downloads to the extraction path
-2. Set the watch path where extracted files should be placed
-3. Configure *arr apps to monitor the watch path for imports
-4. Start the addon and monitor logs for activity
+1. Start the addon once: it creates `/app_configs/db21ed7f_unpackerr/unpackerr.conf` (the folder ending in `_unpackerr`, if your prefix is different)
+2. In that file, set the URL and API key of your \*arr apps (or a watch folder, in the `[[folder]]` section), then restart the addon
+3. Make sure `PUID` and `PGID` can read and write your download folder (the app can't run as root)
+4. Monitor the logs for activity
 
 ### Options
 
@@ -76,8 +76,6 @@ Unpackerr monitors completed downloads and extracts archives automatically.
 | `PGID` | int | `1000` | Group ID for file permissions |
 | `PUID` | int | `1000` | User ID for file permissions |
 | `TZ` | str | | Timezone (e.g., `Europe/London`) |
-| `extraction_path` | str | `/share/downloads_packed` | Path where downloaded archives are located |
-| `watch_path` | str | `/share/downloads_unpacked` | Path where extracted files are placed |
 | `localdisks` | str | | Local drives to mount (e.g., `sda1,sdb1`). Add a folder after the drive to mount only that folder, e.g. `MYNAS/public` mounts only that folder, at `/mnt/MYNAS/public`. Folder mounts need an add-on version released after 2026-09-19. |
 | `networkdisks` | str | | SMB shares to mount (e.g., `//SERVER/SHARE`) |
 | `cifsusername` | str | | SMB username for network shares |
@@ -90,8 +88,6 @@ Unpackerr monitors completed downloads and extracts archives automatically.
 PGID: 1000
 PUID: 1000
 TZ: "Europe/London"
-extraction_path: "/share/downloads/completed"
-watch_path: "/share/downloads/extracted"
 localdisks: "sda1,sdb1"
 networkdisks: "//192.168.1.100/downloads"
 cifsusername: "dluser"
@@ -101,10 +97,7 @@ cifsdomain: "workgroup"
 
 ### Integration with *arr Apps
 
-Configure your applications to use the appropriate paths:
-- **Download clients**: Save completed downloads to `extraction_path`
-- **Sonarr/Radarr/Lidarr**: Monitor `watch_path` for imports
-- **File structure**: Maintain consistent folder structures
+Unpackerr asks each \*arr app for its finished downloads and extracts them in place. It must see the downloads at the same path as the \*arr app, or at a path listed under `paths` for that app in `unpackerr.conf`.
 
 ### Mounting Drives
 

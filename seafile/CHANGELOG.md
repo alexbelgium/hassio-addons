@@ -1,4 +1,7 @@
- 
+## 12.0.18.7 (2026-12-22)
+
+- Fix: a new installation stopped at first start, because the default database was SQLite, which Seafile 12 no longer supports. The default is now the MariaDB add-on, which must be installed and started first. With `database: sqlite`, the log says what to do
+
 ## 12.0.18.6 (2026-12-13)
 - ⚠ Data moved to this app's own config folder (`/app_configs/xxx-seafile`), which is included in the app's backups. The files are copied at first start to the same path, so options keep working; nothing is overwritten and the old folder is left unchanged (#3328)
 - The Home Assistant config folder is now mounted read-only at `/homeassistant` (still used for `!secret`)
