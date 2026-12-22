@@ -16,11 +16,6 @@
 #   3. container_environment       s6's envdir, read only by services using `with-contenv`
 #   4. the running process         the only stage that actually matters
 #
-# Two consequences worth internalising:
-#   * A cont-init.d script numbered >00 cannot change what stage 2 injected.
-#   * A service starting `#!/usr/bin/env bashio` (LSIO's svc-xorg does) never reads stage 3, so
-#     writing container_environment for it is a silent no-op.
-#
 # Usage: env_trace.sh <VAR> [process-name-or-pid]
 #   env_trace.sh MAX_RES Xvfb
 #   env_trace.sh DRINODE Xvfb        # a working example, for comparison

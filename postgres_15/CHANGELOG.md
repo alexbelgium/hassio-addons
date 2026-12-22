@@ -1,4 +1,8 @@
- 
+
+## 15.18.1.6 (2026-12-22)
+
+- Fixed: databases with a logical replication slot (used by PowerSync in wger) could not have their extensions updated
+
 ## 15.18.1.5 (2026-12-19)
 - Update to latest version from ghcr.io/immich-app/postgres
 - Upstream tag : 15-vectorchord1.5.0-pgvector0.8.7

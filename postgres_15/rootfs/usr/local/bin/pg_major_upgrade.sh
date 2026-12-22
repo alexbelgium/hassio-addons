@@ -63,7 +63,7 @@ update_extensions() {
 
     chmod 700 "$PGDATA"
     # Bootstrap superuser, which is not necessarily the POSTGRES_USER option of today
-    SUPERUSER="$("${AS_PG[@]}" "$bindir/postgres" --single -D "$PGDATA" template1 <<< "SELECT rolname FROM pg_authid WHERE oid = 10" 2> /dev/null \
+    SUPERUSER="$("${AS_PG[@]}" "$bindir/postgres" --single -c wal_level=logical -D "$PGDATA" template1 <<< "SELECT rolname FROM pg_authid WHERE oid = 10" 2> /dev/null \
         | sed -n 's/.*rolname = "\(.*\)".*/\1/p')"
     [ -n "$SUPERUSER" ] || { log "Could not read the superuser of the cluster"; return 1; }
 
@@ -116,9 +116,9 @@ finish_swap() {
     if [ ! -d "$PGDATA" ]; then
         mv -T "$WORK/new" "$PGDATA" || return 1
     fi
-    # The work directory only goes once the upgraded cluster really is the one in place
-    [ "$(cat "$PGDATA/PG_VERSION")" = "$NEW" ] || return 1
-    echo "${BUILD_VERSION:-}" > "$STAMP"
+    # The work directory only goes once the upgraded cluster really is the one in place. Not
+    # compared to $NEW: it can be the work of an earlier image, for an earlier major
+    [ -s "$PGDATA/PG_VERSION" ] && [ "$(cat "$PGDATA/PG_VERSION")" != "$old" ] || return 1
     sync
     rm -rf "$WORK" "$FAILED"
 }
@@ -205,10 +205,13 @@ upgrade() {
 main() {
     local old
 
-    if [ -f "$WORK/READY" ]; then
+    # An empty marker was cut short while being written: the swap has not begun, start over
+    if [ -s "$WORK/READY" ]; then
         log "Finishing the upgrade that was interrupted"
         finish_swap || { log "Could not put the upgraded cluster in place"; exit 2; }
-        exit 10
+        [ -z "${PG_CHANGED_FLAG:-}" ] || touch "$PG_CHANGED_FLAG"
+        # No exit: the cluster may have been prepared by an earlier image, with an older major
+        # or older extensions
     fi
     rm -rf "$WORK"
 
@@ -240,7 +243,9 @@ main() {
         find "$PGDATA" \! -user postgres -exec chown postgres '{}' +
         chown postgres "$SOCK"
     fi
-    SERVER_OPTS="-c listen_addresses='' -c unix_socket_directories='$SOCK' -c port=$PORT"
+    # A cluster with a logical replication slot (PowerSync) only starts with this wal_level, and
+    # pg_upgrade only carries the slot over to a cluster that has it
+    SERVER_OPTS="-c listen_addresses='' -c unix_socket_directories='$SOCK' -c port=$PORT -c wal_level=logical"
     [ ! -f "$BIN/$NEW/lib/vchord.so" ] || SERVER_OPTS="$SERVER_OPTS -c shared_preload_libraries=vchord.so"
 
     # pg_upgrade restores the extensions at the version the old cluster has them, against the
@@ -263,6 +268,7 @@ main() {
     log "The data in $PGDATA is from PostgreSQL $old, upgrading it to $NEW"
     mkdir -p "$WORK" && chown --reference="$PGDATA" "$WORK" && chmod 700 "$WORK" || exit 1
     if upgrade "$old"; then
+        echo "${BUILD_VERSION:-}" > "$STAMP"
         log "Upgrade to PostgreSQL $NEW completed and checked"
         exit 10
     fi

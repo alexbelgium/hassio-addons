@@ -1,4 +1,13 @@
- 
+
+## 18.7.0 (2026-12-22)
+
+- BREAKING CHANGE: PostgreSQL 18. Back up the add-on before updating: going back to PostgreSQL 17 means restoring that backup
+- Databases from PostgreSQL 17 or 15 are upgraded automatically at the first start, on a copy. This needs a little more free space than the size of the database. If it fails, your database stays on its PostgreSQL major, PostgreSQL of that major is started and a notification is shown in Home Assistant. The previous database is kept for at least 7 days. See the README
+- VectorChord (1.5.0) and pgvector (0.8.7) are the same as before, so Immich keeps working without reindexing
+- The add-on is now named `Postgres latest`: it moves to new PostgreSQL majors, `Postgres 15` stays on 15. Its hostname, port and folder do not change
+- Fixed: databases with a logical replication slot (used by PowerSync in wger) could not have their extensions updated or be upgraded
+- Fixed: an upgrade interrupted at its very last step could leave PostgreSQL unable to start, or the extensions not updated, once the add-on itself was updated
+
 ## 17.10.1.5 (2026-12-19)
 - Update to latest version from ghcr.io/immich-app/postgres
 - Upstream tag : 17-vectorchord1.5.0-pgvector0.8.7

@@ -99,7 +99,7 @@ Requirements for applications using this database:
   Immich has not used it since its migration to VectorChord.
 
 This add-on stays on PostgreSQL 15. For automatic upgrades to newer PostgreSQL majors, use the
-"Postgres 17" add-on of this repository, which can take over a copy of this database.
+"Postgres latest" add-on of this repository, which can take over a copy of this database.
 
 ## Installation
 
