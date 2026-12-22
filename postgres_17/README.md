@@ -79,7 +79,7 @@ At every start, before PostgreSQL accepts connections, the add-on prepares the d
 - **Extensions** are updated to the versions shipped by the add-on, and VectorChord indexes are
   rebuilt in the same transaction when VectorChord itself changed. Running Immich add-ons are
   restarted afterwards.
-- **A database from an older PostgreSQL major** (15) is upgraded with `pg_upgrade`. The upgrade
+- **A database from an older PostgreSQL major** (15 or 17) is upgraded with `pg_upgrade`. The upgrade
   runs on a copy; your database is only replaced once the upgraded copy has been started and
   checked. It needs as much free space as the database itself.
   - On success, the previous database is kept in `database.pg<version>.bak` (next to `database`
@@ -95,7 +95,9 @@ At every start, before PostgreSQL accepts connections, the add-on prepares the d
     in `database.upgrade/new`; the next start finishes the step.
   - Not handled automatically: tablespaces outside the database folder, and logical replication
     slots when coming from PostgreSQL 15 (they do not survive `pg_upgrade`; resynchronise the
-    consumer, PowerSync for instance).
+    consumer, PowerSync for instance). From PostgreSQL 17 the slots are kept, but the upgrade
+    fails while one has changes its consumer has not read: start the consumer, let it catch up,
+    delete `database.upgrade_failed` and restart this add-on while the consumer is running.
 
 Applications are disconnected for the duration of an upgrade (roughly the time needed to copy
 the database). Roles, passwords, access rules, port and hostname are unchanged afterwards.
@@ -136,7 +138,7 @@ The `POSTGRES_PASSWORD` option ships with the default value `homeassistant`. Wit
 By default, Postgres will be reachable on the local network of your host system. To improve security, you can disable this behavior and make Postgres available only to other Add-ons within Home Assistant.
 
 1. Configure all Add-ons that use Postgres to connect via the internal DNS name: `db21ed7f-postgres-latest:5432`.
-2. Go to **Settings → Add-ons → Postgres 17 → Configuration**, and under **Network**, remove port `5432` by clearing the text field.
+2. Go to **Settings → Add-ons → Postgres latest → Configuration**, and under **Network**, remove port `5432` by clearing the text field.
 3. Click **Save** and restart the Add-on.
 4. Postgres is now only accessible from other Add-ons and no longer reachable from your local network (e.g., laptop, IoT devices, etc.).
 

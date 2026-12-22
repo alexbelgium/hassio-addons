@@ -111,7 +111,7 @@ SQLite database as if nothing had happened.
 
 ### What you need
 
-1. A PostgreSQL server the add-on can reach — the **Postgres 17** add-on from this
+1. A PostgreSQL server the add-on can reach — the **Postgres latest** add-on from this
    repository works. PowerSync reads the logical write-ahead log, so the server needs
    `wal_level = logical`, which is not the default. With the Postgres add-on, add
 
@@ -139,7 +139,7 @@ SQLite database as if nothing had happened.
    ALTER ROLE wger REPLICATION;
    ```
 
-   On PostgreSQL 16 and later — which includes the Postgres 17 add-on — that is still not
+   On PostgreSQL 16 and later — which includes the Postgres latest add-on — that is still not
    quite enough. Creating the schema runs `CREATE SCHEMA ... AUTHORIZATION
    powersync_storage`, and
    [the documentation](https://www.postgresql.org/docs/17/sql-createschema.html) requires
@@ -191,7 +191,7 @@ env_vars:
   add-on creates. It must be set, it has no useful default.
 - `SITE_URL` must be an absolute `http://` or `https://` URL with no path.
 
-`db21ed7f-postgres-latest` is the internal hostname of this repository's Postgres 17
+`db21ed7f-postgres-latest` is the internal hostname of this repository's Postgres latest
 add-on, so it works without exposing port 5432. A LAN IP also works when PostgreSQL is
 running on an external server.
 
