@@ -77,8 +77,8 @@ map:
 name: Piwigo
 options:
   env_vars: []
-  PGID: 0
-  PUID: 0
+  PGID: 1000
+  PUID: 1000
 ports:
   80/tcp: 81
 ports_description:
@@ -101,5 +101,5 @@ schema:
 slug: piwigo
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "16.5.0.2"
+version: "16.5.0.3"
 webui: "[PROTO:ssl]://[HOST]:[PORT:80]"
