@@ -1,6 +1,7 @@
 arch:
   - amd64
   - aarch64
+backup: cold
 description: Clientless remote desktop gateway
 devices:
   - /dev/dri

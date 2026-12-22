@@ -1,4 +1,6 @@
- 
+## 2.17.0.1 (2026-12-22)
+- The add-on is now stopped during its Home Assistant backup (`backup: cold`), so the files of its PostgreSQL database are consistent
+
 ## 2.17.0 (2026-11-11)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from linkwarden/linkwarden (changelog : https://github.com/linkwarden/linkwarden/releases)

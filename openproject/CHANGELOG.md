@@ -1,4 +1,6 @@
- 
+## 18.0.2.1 (2026-12-22)
+- The add-on is now stopped during its Home Assistant backup (`backup: cold`), so the files of its PostgreSQL database are consistent
+
 ## 18.0.2 (2026-12-10)
 - Update to latest version from opf/openproject (changelog : https://github.com/opf/openproject/releases)
  
