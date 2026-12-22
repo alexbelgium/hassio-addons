@@ -96,6 +96,7 @@ if [ "$VERBOSE" = true ]; then
 else
     nohup java -jar /joal/joal.jar --joal-conf=/data/joal --spring.main.web-environment=true --server.port="8081" --joal.ui.path.prefix="${UIPATH}" --joal.ui.secret-token="$TOKEN" > /dev/null
 fi &
+JOAL_PID=$!
 bashio::log.info "Please wait, loading..."
 
 # Wait for transmission to become available
@@ -128,4 +129,5 @@ if bashio::config.has_value 'run_duration'; then
         && exit 0
 else
     bashio::log.info "Run_duration option not defined, addon will run continuously"
+    wait "$JOAL_PID"
 fi
