@@ -21,8 +21,9 @@ fi
 # build and ship in the image without any review.
 echo "🔍 Fetching open PRs..."
 # A failed request stops the build: an empty list would ship an image without these PRs
-pr_json=$(curl -fsS --retry 5 --retry-all-errors "https://api.github.com/repos/alexbelgium/BirdNET-Pi/pulls?state=open&per_page=100")
-mapfile -t PRS < <(echo "$pr_json" | jq -r '.[] | select(.draft==false and (.user.login=="alexbelgium" or .head.repo.full_name=="alexbelgium/BirdNET-Pi")) | .number')
+pr_list=$(curl -fsS --retry 5 --retry-all-errors "https://api.github.com/repos/alexbelgium/BirdNET-Pi/pulls?state=open&per_page=100" \
+    | jq -r '.[] | select(.draft==false and (.user.login=="alexbelgium" or .head.repo.full_name=="alexbelgium/BirdNET-Pi")) | .number')
+mapfile -t PRS < <(printf '%s' "$pr_list")
 
 if [[ ${#PRS[@]} -eq 0 ]]; then
     echo "✅ No open non-draft PRs found."
