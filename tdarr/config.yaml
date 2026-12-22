@@ -124,5 +124,5 @@ schema:
 slug: tdarr
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "3.14.00.1"
+version: "3.14.00.2"
 video: true

@@ -29,6 +29,10 @@ CONFIGLOCATION="$(bashio::config 'CONFIG_LOCATION')"
 
 # Create folder
 mkdir -p "$CONFIGLOCATION"
+# Files made as another user can't be written. The upstream script does not follow the symlinks made below
+if [ "$PUID" != 0 ]; then
+    find "$CONFIGLOCATION" \( ! -user "$PUID" -o ! -group "$PGID" \) -exec chown -h "$PUID:$PGID" {} +
+fi
 
 # Rename base folder
 mv /app /tdarr

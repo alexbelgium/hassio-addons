@@ -1,3 +1,7 @@
+## 3.14.00.2 (2026-12-22)
+
+- Fix Tdarr not starting with a custom `PUID`/`PGID` ("permission denied"). The files in `CONFIG_LOCATION` now get that owner at start
+- The upstream start scripts now run to the end, so a custom user also gets access to the graphics card and `ffmpegVersion` (in `env_vars`) works
 
 ## 3.14.00.1 (2026-12-22)
 - Add ingress: the web interface opens from the Home Assistant sidebar. The direct ports are unchanged

@@ -33,7 +33,9 @@ ENV S6_CMD_WAIT_FOR_SERVICES=1 \
 
 # Add rootfs
 COPY rootfs/ /
-RUN find . -type f \( -name "*.sh" -o -name "run" -o -name "finish" \) -print -exec chmod +x {} \;
+RUN find . -type f \( -name "*.sh" -o -name "run" -o -name "finish" \) -print -exec chmod +x {} \; && \
+    # The upstream scripts are run with bashio, which stops at the first unset variable or failed command
+    sed -i '1a set +eu +o pipefail' /etc/cont-init.d/01-setup-perms /etc/cont-init.d/02-hw-transcoding /etc/cont-init.d/03-setup-ffmpeg
 
 # Uses /bin for compatibility purposes
 # hadolint ignore=DL4005
