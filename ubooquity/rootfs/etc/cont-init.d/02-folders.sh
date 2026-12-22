@@ -2,7 +2,7 @@
 # shellcheck shell=bash
 set -e
 
-# Remove empty config file
+# The scripts below need this file, but upstream only creates it after them
 if [ ! -s /config/preferences.json ]; then
-    rm /config/preferences.json || true
+    cp /defaults/preferences.json /config/preferences.json
 fi
