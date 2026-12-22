@@ -1,6 +1,8 @@
 arch:
   - aarch64
   - amd64
+breaking_versions:
+  - "1.4.1"
 description: managing digital comics
 devices:
   - /dev/dri
@@ -87,5 +89,5 @@ schema:
 slug: comixed
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "1.4"
+version: "1.4.1"
 webui: "[PROTO:ssl]://[HOST]:[PORT:7171]"

@@ -1,3 +1,7 @@
+## 1.4.1 (2026-12-22)
+
+- BREAKING CHANGE: ComiXed goes from 1.6.9 to 4.0.1, which cannot open the old database. The add-on starts with an empty library: create an admin account, then import your comics again. The comic files are not changed, and the old database is kept as `database/comixed.mv.db.1.6` in the add-on config folder. Make a backup first if you may want to go back
+- Java now comes from the ComiXed image, as ComiXed 4 needs a newer version than the add-on had
 - Local disks: `localdisks` can now mount a single folder of a disk with `disk/folder` (e.g. `sda1/public` or `NAS/public`, mounted at `/mnt/<disk>/<folder>`). Existing values are unchanged.
 - Migrate legacy add-on configuration map names to current app configuration terminology.
 - Added support for configuring extra environment variables via the `env_vars` add-on option alongside config.yaml. See https://github.com/alexbelgium/hassio-addons/wiki/Add-Environment-variables-to-your-Addon-2 for details.
