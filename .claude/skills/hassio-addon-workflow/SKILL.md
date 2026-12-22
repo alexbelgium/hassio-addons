@@ -138,7 +138,8 @@ still on master, because the builder reverts a push whose build fails, even for 
 
 A passing build shows that the image builds, not that the change works. Where the add-on is
 installed and may be updated, repeat the measurement from step 2 once the new version runs there
-(check `BUILD_VERSION` first). Otherwise report that this was not done.
+(check its `version` in the Supervisor `/addons` API first, see `references/evidence.md`). Otherwise
+report that this was not done.
 
 ## 10. Report
 

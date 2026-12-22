@@ -64,18 +64,17 @@ if $FULL; then
 f=[p for n in ("json","yaml","yml") for p in glob.glob(f"{sys.argv[1]}/build.{n}")]
 print((yaml.safe_load(open(f[0])).get("build_from") or {}).get("amd64","") if f else "")' "$src")
     args=(--build-arg BUILD_ARCH=amd64 --build-arg BUILD_VERSION="$VERSION")
-    if [ -n "$base" ] && [ -f ~/.ccr/agent-proxy-ca.crt ]; then
+    if [ -f ~/.ccr/agent-proxy-ca.crt ]; then
         # Cloud session: HTTPS inside a build goes through a proxy whose CA the base must trust, and
-        # which refuses the bashio download (403): take bashio from a published image instead
-        cp ~/.ccr/ca-bundle.crt ~/.ccr/agent-proxy-ca.crt "$WORK/"
-        docker build -q -t addon_test_base -f - "$WORK" <<EOF
-FROM $base
+        # which refuses the bashio download (403): take bashio from a published image instead.
+        # Added after the FROM lines, so that a BUILD_UPSTREAM suffix there still applies
+        cp ~/.ccr/ca-bundle.crt ~/.ccr/agent-proxy-ca.crt "$src/"
+        sed -i -E '/^FROM .*BUILD_FROM/r /dev/stdin' "$src/Dockerfile" <<'EOF'
 COPY ca-bundle.crt /etc/ssl/certs/ca-certificates.crt
 COPY agent-proxy-ca.crt /usr/local/share/ca-certificates/
 COPY --from=ghcr.io/alexbelgium/requestrr-amd64:latest /usr/lib/bashio /usr/lib/bashio
 RUN ln -sf /usr/lib/bashio/bashio /usr/bin/bashio
 EOF
-        base=addon_test_base
         args+=(--network host --build-arg HTTPS_PROXY="$HTTPS_PROXY" --build-arg https_proxy="$HTTPS_PROXY")
     fi
     [ -n "$base" ] && args+=(--build-arg BUILD_FROM="$base")
