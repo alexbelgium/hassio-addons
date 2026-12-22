@@ -1,4 +1,9 @@
- 
+## 2.8.7.1 (2026-12-22)
+- Fix: Codex did not start, because its program moved to another folder in the upstream image
+- Fix: saving anything through ingress after logging in was refused (403, "Origin checking failed"). Codex now sees the address of Home Assistant that the browser uses, and `csrf_allowed` works again
+- The base image now comes from ghcr.io, since upstream deprecated the Docker Hub one
+- The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
+
 ## 2.8.7 (2026-12-19)
 - Update to latest version from ajslater/codex (changelog : https://github.com/ajslater/codex/releases)
  

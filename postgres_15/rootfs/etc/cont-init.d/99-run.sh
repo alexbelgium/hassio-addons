@@ -15,7 +15,7 @@ cd /config || true
 # Shown in Home Assistant itself: a failed upgrade must not go unnoticed in a log nobody reads
 notify() {
     bashio::log.error "$1"
-    curl -fsS -o /dev/null -X POST -H "Authorization: Bearer $SUPERVISOR_TOKEN" -H "Content-Type: application/json" \
+    curl --max-time 10 -fsS -o /dev/null -X POST -H "Authorization: Bearer ${SUPERVISOR_TOKEN:-}" -H "Content-Type: application/json" \
         -d "$(jq -n --arg message "$1 See the log of the add-on for details." '{title: "Postgres add-on", notification_id: "postgres_addon_upgrade", message: $message}')" \
         http://supervisor/core/api/services/persistent_notification/create || true
 }
@@ -27,21 +27,21 @@ notify() {
 # the image ships as well
 prepare_cluster() {
     local rc=0
-    touch /run/postgres_upgrading
+    touch /run/postgres_upgrading || return 1
     PG_CHANGED_FLAG="$RESTART_FLAG_FILE" PGPASSWORD="$(bashio::config 'POSTGRES_PASSWORD')" /usr/local/bin/pg_major_upgrade.sh || rc=$?
-    rm -f /run/postgres_upgrading
+    rm -f /run/postgres_upgrading || return 1
     case "$rc" in
         0) ;;
         10)
             # Immich is restarted after an upgrade, as it is after an extension update, which
             # the helper flags itself
-            touch "$RESTART_FLAG_FILE"
+            touch "$RESTART_FLAG_FILE" || return 1
             ;;
         11)
             notify "The extensions of a database could not be updated to the versions of this add-on. PostgreSQL is started, but applications using them (Immich) may fail."
             ;;
         1)
-            RUN_MAJOR="$(cat "$PGDATA/PG_VERSION")"
+            RUN_MAJOR="$(cat "$PGDATA/PG_VERSION")" || return 1
             notify "The upgrade of the database from PostgreSQL $RUN_MAJOR to $PG_MAJOR failed. Your data is kept as it was and PostgreSQL $RUN_MAJOR is started instead; the upgrade is tried again with the next version of the add-on."
             ;;
         *)
@@ -53,51 +53,45 @@ prepare_cluster() {
 
 start_postgres() {
     bashio::log.info "Starting PostgreSQL $RUN_MAJOR..."
-    PATH="/usr/lib/postgresql/$RUN_MAJOR/bin:$PATH" /usr/local/bin/immich-docker-entrypoint.sh postgres -c config_file=/etc/postgresql/postgresql.conf &
-    true
+    printf '%s\n' "$PGDATA" > /run/postgres-active-data || return 1
+    PG_MAJOR="$RUN_MAJOR" PATH="/usr/lib/postgresql/$RUN_MAJOR/bin:$PATH" /usr/local/bin/immich-docker-entrypoint.sh postgres -c config_file=/etc/postgresql/postgresql.conf &
 }
 
 wait_for_postgres() {
-    local tries=0
-    while ! pg_isready -h "$DB_HOSTNAME" -p "$DB_PORT" -U "$DB_USERNAME" > /dev/null 2>&1; do
-        tries=$((tries + 1))
-        [ "$tries" -ge 60 ] && {
-            bashio::log.error "Postgres did not start after 2 minutes, aborting."
-            exit 1
-        }
-        echo "PostgreSQL is starting up... ($tries/60)"
-        sleep 2
-    done
+    # The upstream entrypoint drops privileges. A signal probe of its PID can
+    # fail in Home Assistant even while PostgreSQL is starting normally (#3407).
+    if ! PATH="/usr/lib/postgresql/$RUN_MAJOR/bin:$PATH" /usr/local/bin/pg_wait_ready.sh "$DB_HOSTNAME" "$DB_PORT" "$DB_USERNAME"; then
+        notify "PostgreSQL $RUN_MAJOR did not become ready after 60 connection attempts, aborting."
+        return 1
+    fi
 }
 
 restart_immich_addons_if_flagged() {
     [ ! -f "$RESTART_FLAG_FILE" ] && return 0
     bashio::log.warning "Detected pending Immich add‑on restart flag. Restarting all running Immich add‑ons…"
 
-    local addons_json found=0
+    local addons_json slugs slug found=0 failed=0
     addons_json=$(curl -fsSL -H "Authorization: Bearer $SUPERVISOR_TOKEN" http://supervisor/addons) || {
         bashio::log.error "Supervisor API call failed or unauthorized: $addons_json"
-        rm -f "$RESTART_FLAG_FILE"
         return 1
     }
 
-    if command -v jq > /dev/null; then
-        for slug in $(echo "$addons_json" | jq -r '.data.addons[] | select(.state=="started") | .slug'); do
-            if [[ "$slug" == *immich* ]]; then
-                bashio::log.info "Restarting addon $slug"
-                curl -fsSL -X POST -H "Authorization: Bearer $SUPERVISOR_TOKEN" "http://supervisor/addons/$slug/restart"
-                found=1
+    # jq is also required by the database connection setup above. Check parsing explicitly:
+    # this function is called in an OR-list, so errexit is not active inside it.
+    slugs="$(jq -r '.data.addons[] | select(.state=="started") | .slug' <<< "$addons_json")" || return 1
+    while IFS= read -r slug; do
+        if [[ "$slug" == *immich* ]]; then
+            bashio::log.info "Restarting addon $slug"
+            found=1
+            if ! curl -fsSL -X POST -H "Authorization: Bearer $SUPERVISOR_TOKEN" "http://supervisor/addons/$slug/restart"; then
+                bashio::log.error "Could not restart addon $slug; will retry on next startup"
+                failed=1
             fi
-        done
-    else
-        for slug in $(echo "$addons_json" | grep -o '"slug":"[^"]*"' | cut -d: -f2 | tr -d '"'); do
-            if [[ "$slug" == *immich* ]]; then
-                bashio::log.info "Restarting addon $slug"
-                curl -fsSL -X POST -H "Authorization: Bearer $SUPERVISOR_TOKEN" "http://supervisor/addons/$slug/restart"
-                found=1
-            fi
-        done
-    fi
+        fi
+    done <<< "$slugs"
+
+    # Preserve pending dependent work if any restart request failed.
+    [ "$failed" -eq 0 ] || return 1
 
     [ "$found" -eq 0 ] && bashio::log.info "No Immich-related addon found running."
     rm -f "$RESTART_FLAG_FILE"
@@ -149,14 +143,27 @@ main() {
     # that does not outlive the container: it is made to be the one of the add-on config folder
     ln -sf "$CONFIG_HOME/postgresql.override.conf" /etc/postgresql/postgresql.override.conf
 
-    bashio::log.info "Preparing the PostgreSQL cluster before server start…"
-    prepare_cluster
+    local selected
+    if ! selected="$(/usr/local/bin/pg_resolve_data.sh "$PGDATA")"; then
+        notify "Could not safely select a PostgreSQL cluster in $PGDATA. PostgreSQL is not started."
+        exit 1
+    fi
+    if [ "$selected" != "$PGDATA" ]; then
+        bashio::log.info "Using existing PostgreSQL cluster in $selected"
+    fi
+    export PGDATA="$selected"
 
-    start_postgres
+    bashio::log.info "Preparing the PostgreSQL cluster before server start…"
+    prepare_cluster || return 1
+
+    start_postgres || return 1
     bashio::log.info "Waiting for PostgreSQL to start…"
-    wait_for_postgres
-    restart_immich_addons_if_flagged
-    show_db_extensions
+    # The shared entrypoint may source this script in a conditional; never write the
+    # readiness marker unless the readiness check succeeds, even without errexit.
+    wait_for_postgres || return 1
+    touch /run/postgres-ready || return 1
+    restart_immich_addons_if_flagged || bashio::log.warning "Could not restart Immich add-ons"
+    show_db_extensions || bashio::log.warning "Could not list database extensions"
 
     if [ -d /config/backups ]; then
         bashio::log.warning "/config/backups is left from an upgrade by an older version of this add-on. Delete it once you have checked that your data is complete"
