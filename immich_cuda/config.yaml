@@ -2,7 +2,7 @@ arch:
   - amd64
 backup_exclude:
   - "**/machine-learning/*"
-  - "**/immich-cache/*"
+  - "/data/*/data/*/immich-cache/*"
 description:
   Self-hosted photo and video backup solution directly from your mobile phone
 devices:
