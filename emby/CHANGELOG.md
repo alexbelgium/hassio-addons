@@ -1,3 +1,7 @@
+## 4.10.3.0.1 (2026-12-22)
+
+- The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
+
  
 ## 4.10.3.0 (2026-12-05)
 - Update to latest version from linuxserver/docker-emby (changelog : https://github.com/linuxserver/docker-emby/releases)
