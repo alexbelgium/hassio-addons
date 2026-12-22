@@ -17,7 +17,7 @@ Maintainerr integrates with:
 1. Add the repository to Home Assistant.
 2. Install the **Maintainerr** add-on.
 3. Start the add-on.
-4. Open the Web UI on port `6246`.
+4. Open the Web UI from the sidebar using Ingress, or on port `6246`.
 
 ## Configuration
 
