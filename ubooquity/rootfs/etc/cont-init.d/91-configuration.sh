@@ -5,9 +5,9 @@ set -e
 ###########
 # FOLDERS #
 ###########
-FILES=$(jq ".filesPaths[0].pathString" /config/preferences.json)
-COMICS=$(jq ".comicsPaths[0].pathString" /config/preferences.json)
-BOOKS=$(jq ".booksPaths[0].pathString" /config/preferences.json)
+# Create the library folders that are missing. Existing ones keep their owner
+jq -r '(.filesPaths + .comicsPaths + .booksPaths)[]?.pathString // empty' /config/preferences.json | while IFS= read -r folder; do
+    [ -d "$folder" ] || { mkdir -p "$folder" && chown "$PUID:$PGID" "$folder"; } || true
+done
 
-mkdir -p "$FILES" "$COMICS" "$BOOKS" /config || true
-chown -R "$PUID:$PGID" "$FILES" "$COMICS" "$BOOKS" /config || true
+chown -R "$PUID:$PGID" /config || true
