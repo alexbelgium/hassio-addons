@@ -43,15 +43,19 @@ Self-hosted photo and video backup solution directly from your mobile phone with
 
 This addon is based on the [docker image](https://github.com/imagegenius/docker-immich) from imagegenius with CUDA support enabled for enhanced performance.
 
-## Immich v3
+## Immich v4
 
-This add-on tracks **Immich v3** (built on the `ghcr.io/imagegenius/immich:3-cuda` image line).
+This add-on tracks **Immich v4** (built on the `ghcr.io/imagegenius/immich:4-cuda` image line).
 
-- **Database**: Immich v3 requires PostgreSQL (14–17) with the **VectorChord (`vchord`)** extension; upstream `pgvecto.rs` support has been removed. The `Postgres 15` and `Postgres 17` add-ons in this repository already provide a VectorChord-capable database and are the recommended choice (you can also use the official `ghcr.io/immich-app/postgres:*-vectorchord*` image).
-- **Upgrading from Immich v2**: keep your existing VectorChord-capable database so Immich can migrate its data automatically. If your database still holds data in the old `pgvecto.rs` extension, leave that extension in place until Immich has finished migrating to VectorChord.
-- **CPU**: on `amd64`, Immich v3 requires an x86-64-v2 (or newer) CPU.
+- **Back up first**: back up the PostgreSQL database before upgrading. Immich migrates it at the first start, and going back to v3 means restoring that backup.
+- **Database**: Immich v4 requires PostgreSQL 14 or newer with **VectorChord (`vchord`) 0.4 or newer**. The `Postgres 15` and `Postgres 17` add-ons in this repository meet this when up to date. Moving to PostgreSQL 19 is optional.
+- **Mobile app**: version 3 or newer is required.
+- **Machine learning**: The image now sets the machine learning URL through an environment variable, which locks that field in the Immich settings. A URL you had already saved there is kept. To change it, set `IMMICH_CONFIG_MACHINE_LEARNING_URLS` in `env_vars` (comma-separated list; `http://127.0.0.1:3003` is the built-in server).
+- **Immich in a dashboard (iframe)**: Immich v4 sends security headers by default, which block embedding it in another site such as a Home Assistant webpage card, and block custom map servers. To go back to the previous behaviour, set `IMMICH_HELMET_FILE` to `false` in `env_vars`.
+- **Companion add-ons**: as of 2026-12-22, `Immich Frame` and `Immich Power Tools` have open upstream issues or fixes for Immich v4. If you rely on them, wait for their updates before upgrading.
+- **CPU**: on `amd64`, an x86-64-v2 (or newer) CPU is required, as with v3.
 
-See the official [v3 migration guide](https://immich.app/blog/v3-migration) for details.
+See the official [v4 migration guide](https://immich.app/blog/v4-migration) for details.
 
 ## Hardware Requirements
 

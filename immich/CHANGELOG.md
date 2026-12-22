@@ -1,4 +1,14 @@
- 
+
+## 4.0.1 (2026-12-22)
+- Migrate to Immich v4 (now based on the `ghcr.io/imagegenius/immich:4` image line, tracking the v4 major release)
+- BREAKING CHANGE: back up your PostgreSQL database first. Immich migrates it at the first start, and going back to v3 means restoring that backup
+- BREAKING CHANGE: VectorChord 0.4 or newer is required. Update the `Postgres 15`/`Postgres 17` add-on first if yours is older
+- BREAKING CHANGE: the mobile app must be version 3 or newer
+- BREAKING CHANGE: security headers are now on by default and block showing Immich in a Home Assistant webpage card. Set `IMMICH_HELMET_FILE` to `false` in `env_vars` to allow it again
+- A machine learning URL saved in the Immich settings keeps working after the upgrade; to change it later, use `IMMICH_CONFIG_MACHINE_LEARNING_URLS` in `env_vars`
+- As of 2026-12-22, `Immich Frame` and `Immich Power Tools` have open upstream issues or fixes for Immich v4: if you rely on them, wait for their updates before upgrading
+- Migration guide: https://immich.app/blog/v4-migration
+
 ## 3.4.3 (2026-12-19)
 - Update to latest version from ghcr.io/imagegenius/immich:3
  

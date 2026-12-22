@@ -175,6 +175,26 @@ check_vchord_extension() {
     fi
 }
 
+# Immich v4 lets environment variables override the settings saved in its web UI, and the
+# base image sets one when none is given: the local machine learning URL, or machine learning
+# off in noml. Pass the saved setting on instead, so a remote server keeps working.
+keep_ml_setting() {
+    local key="urls" value
+    [ -d /etc/s6-overlay/s6-rc.d/svc-machine-learning ] || key="enabled"
+    local var="IMMICH_CONFIG_MACHINE_LEARNING_${key^^}"
+    local old_var="IMMICH_MACHINE_LEARNING_${key^^}"
+    old_var="${old_var%S}"
+    if [ -n "${!var:-}${!old_var:-}" ] || [ ! -d /var/run/s6/container_environment ]; then return 0; fi
+
+    # The table does not exist yet on a new installation
+    value=$(psql "postgres://$DB_USERNAME_URI:$DB_PASSWORD_URI@$DB_HOSTNAME:$DB_PORT/${DB_DATABASE_NAME}" -tAc \
+        "SELECT value->'machineLearning'->'${key}' FROM system_metadata WHERE key = 'system-config';" 2> /dev/null) || true
+    if [ -n "$value" ]; then
+        bashio::log.info "Keeping the machine learning setting saved in Immich: ${key}=${value}"
+        printf "%s" "$value" > "/var/run/s6/container_environment/${var}"
+    fi
+}
+
 #########################
 # Main script execution #
 #########################
@@ -212,18 +232,18 @@ migrate_database
 export_db_env
 setup_root_user
 setup_database
+keep_ml_setting
 
-# Immich v3 requires the VectorChord ('vchord') extension and no longer supports
-# 'pgvecto.rs'. Warn (non-fatally) when the external database does not expose it, so users
-# get a clear diagnostic instead of an opaque Immich startup failure. Immich creates and
-# validates the extension itself, so we never stop the addon here.
+# Immich v4 requires the VectorChord ('vchord') extension, version 0.4 or newer. Warn
+# (non-fatally) when the external database does not expose it, so users get a
+# clear diagnostic instead of an opaque Immich startup failure. Immich creates and validates the
+# extension itself, so we never stop the addon here.
 if ! check_vchord_extension; then
     bashio::log.warning "------------------------------------------------------------"
-    bashio::log.warning "Immich v3 requires the VectorChord ('vchord') PostgreSQL extension."
-    bashio::log.warning "Support for 'pgvecto.rs' has been removed upstream."
+    bashio::log.warning "Immich v4 requires the VectorChord ('vchord') PostgreSQL extension, 0.4 or newer."
     bashio::log.warning "Use the 'Postgres 15'/'Postgres 17' add-ons from this repository,"
     bashio::log.warning "or another VectorChord-capable PostgreSQL image."
     bashio::log.warning "Immich will attempt to create the extension itself on startup."
-    bashio::log.warning "Migration guide: https://immich.app/blog/v3-migration"
+    bashio::log.warning "Migration guide: https://immich.app/blog/v4-migration"
     bashio::log.warning "------------------------------------------------------------"
 fi
