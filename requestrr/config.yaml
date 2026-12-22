@@ -70,6 +70,7 @@ environment:
   PGID: "0"
   PUID: "0"
 image: ghcr.io/alexbelgium/requestrr-{arch}
+ingress: true
 init: false
 map:
   - app_config:rw
@@ -78,6 +79,7 @@ options:
   env_vars: []
   PGID: 0
   PUID: 0
+panel_icon: mdi:robot
 ports:
   4545/tcp: 4545
 ports_description:
@@ -95,5 +97,4 @@ schema:
 slug: requestrr
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2.1.12"
-webui: "[PROTO:ssl]://[HOST]:[PORT:4545]"
+version: "2.1.12.1"
