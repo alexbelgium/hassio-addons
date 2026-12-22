@@ -57,13 +57,13 @@ if [ ! -f "$MARKER" ]; then
             dst="${pair#*:}"
             [ -z "$missing" ] || break
             [ -e "$src" ] && [ -e "$dst" ] || continue
-            if mv -T "$dst" "$dst.from_1.38.6.1"; then
+            if [ ! -e "$dst.from_1.38.6.1" ] && mv -T "$dst" "$dst.from_1.38.6.1"; then
                 bashio::log.warning "$dst was made by version 1.38.6.1, which did not copy your old data. It is kept as $dst.from_1.38.6.1"
             else
                 missing=" $dst (could not be renamed to $dst.from_1.38.6.1)"
             fi
         done
-        [ -n "$missing" ] || touch "$SET_ASIDE"
+        [ -n "$missing" ] || touch "$SET_ASIDE" || missing=" $SET_ASIDE (could not be created)"
     fi
     # These folders can be very large and /config is usually on the same disk as
     # /homeassistant: check there is room for the copy before starting it
