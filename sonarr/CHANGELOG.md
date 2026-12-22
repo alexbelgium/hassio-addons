@@ -1,3 +1,7 @@
+## 5.0.0.3119.2 (2026-12-22)
+
+- Fix: with `connection_mode: noingress_auth`, the add-on restarted in a loop. One script removed the base URL and another put it back, then restarted
+
 ## 5.0.0.3119.1 (2026-12-22)
 
 - The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
