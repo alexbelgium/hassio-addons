@@ -1,3 +1,6 @@
+## 3.5.2.1 (2026-12-22)
+- The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
+
  
 ## 3.5.2 (2026-11-14)
 - Update to latest version from seerr-team/seerr (changelog : https://github.com/seerr-team/seerr/releases)
