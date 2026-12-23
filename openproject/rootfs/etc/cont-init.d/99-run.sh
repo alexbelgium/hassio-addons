@@ -51,7 +51,8 @@ if [ -s /data/pg/PG_VERSION ]; then
         ./docker/prod/postgres-db-upgrade || bashio::exit.nok "The conversion failed, the old database was not changed"
         # PostgreSQL 18 refuses the md5 password stored by 13: store the image's fixed local password again
         echo "ALTER ROLE openproject PASSWORD 'openproject'" \
-            | runuser -u postgres -- /usr/lib/postgresql/18/bin/postgres --single -D /data/pg-next postgres > /dev/null
+            | runuser -u postgres -- /usr/lib/postgresql/18/bin/postgres --single -D /data/pg-next postgres > /dev/null \
+            || bashio::exit.nok "The conversion failed, the old database was not changed"
         mv /data/pg /data/pg-old
         mv /data/pg-next /data/pg
         PGVERSION="$(cat /data/pg/PG_VERSION)"
