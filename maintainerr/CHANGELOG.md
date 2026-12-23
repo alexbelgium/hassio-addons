@@ -1,3 +1,6 @@
+## 3.34.0.2 (2026-12-23)
+
+- The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
 
 ## 3.34.0.1 (2026-12-22)
 - Add ingress: the web interface opens from the Home Assistant sidebar. The direct port is unchanged

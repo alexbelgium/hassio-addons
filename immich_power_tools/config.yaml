@@ -34,4 +34,4 @@ schema:
 panel_icon: mdi:image-search
 slug: immich_power_tools
 url: https://github.com/alexbelgium/hassio-addons
-version: "0.26.0.3"
+version: "0.26.0.4"

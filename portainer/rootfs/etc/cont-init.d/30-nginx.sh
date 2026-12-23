@@ -31,6 +31,3 @@ bashio::var.json \
     | tempio \
         -template /etc/nginx/templates/ingress.gtpl \
         -out /etc/nginx/servers/ingress.conf
-
-# nginx does not start with an IPv6 address on a host without IPv6
-[ -f /proc/net/if_inet6 ] || sed -i '/listen \[::\]/d' /etc/nginx/servers/ingress.conf

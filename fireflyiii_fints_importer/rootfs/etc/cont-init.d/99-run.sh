@@ -66,9 +66,13 @@ fi
 
 bashio::log.info "Please wait while the app is loading !"
 
+# Listen on IPv6 too when the host has it
+listen="0.0.0.0"
+[ -f /proc/net/if_inet6 ] && listen="[::]"
+
 if bashio::config.true 'silent'; then
     bashio::log.warning "Silent mode activated. Only errors will be shown. Please disable in addon options if you need to debug"
-    php -S 0.0.0.0:8080 /app/index.php > /dev/null
+    php -S "$listen:8080" /app/index.php > /dev/null
 else
-    php -S 0.0.0.0:8080 /app/index.php
+    php -S "$listen:8080" /app/index.php
 fi

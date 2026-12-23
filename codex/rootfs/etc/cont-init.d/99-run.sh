@@ -47,6 +47,11 @@ mkdir -p /var/log/nginx && touch /var/log/nginx/error.log
 # Codex builds its urls below the ingress path
 export GRANIAN_URL_PATH_PREFIX="$FB_BASEURL"
 
+# Listen on IPv6 too when the host has it (the default is IPv4 only)
+if [ -f /proc/net/if_inet6 ]; then
+    export GRANIAN_HOST="${GRANIAN_HOST:-::}"
+fi
+
 # Extra browser addresses from which Codex accepts changes
 CODEX_CSRF_TRUSTED_ORIGINS="$(bashio::config 'csrf_allowed')"
 export CODEX_CSRF_TRUSTED_ORIGINS

@@ -1,3 +1,7 @@
+## 0.26.0.4 (2026-12-23)
+
+- The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
+
 ## 0.26.0.3 (2026-12-21)
 - Fix ingress thumbnails, previews and video URLs in Find/Surprise me results without rewriting unrelated API data.
 - Handle additional JavaScript URL quoting and root-relative CSS assets in ingress, including map resources.

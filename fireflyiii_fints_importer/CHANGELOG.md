@@ -1,3 +1,7 @@
+## 1.3.0.10 (2026-12-23)
+
+- The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
+
 ## 1.3.0.9 (2026-12-22)
 
 - Fix: the add-on did not start with `Updates: daily2` when import configurations were present

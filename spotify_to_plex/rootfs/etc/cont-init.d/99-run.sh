@@ -35,6 +35,11 @@ if [ -z "${ENCRYPTION_KEY:-}" ]; then
     export ENCRYPTION_KEY
 fi
 
+# Let the web page listen on IPv6 too when the host has it (upstream sets IPv4 only)
+if [ -f /proc/net/if_inet6 ]; then
+    sed -i 's/HOSTNAME="0\.0\.0\.0"/HOSTNAME="::"/' /etc/supervisor/conf.d/supervisord.conf
+fi
+
 # Hand off to the upstream supervisord (web + scraper + scheduler)
 cd /app || bashio::exit.nok "Cannot find /app (upstream image layout may have changed)"
 exec /docker-entrypoint.sh supervisord -n -c /etc/supervisor/conf.d/supervisord.conf
