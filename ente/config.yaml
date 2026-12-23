@@ -95,6 +95,7 @@ ports:
   3007/tcp: 8307
   3008/tcp: 8308
   3009/tcp: 8309
+  3200/tcp: 3200
   8080/tcp: 8280
 ports_description:
   3000/tcp: Ente web UI
@@ -107,6 +108,7 @@ ports_description:
   3007/tcp: Ente Paste
   3008/tcp: Ente Locker
   3009/tcp: Ente Memories
+  3200/tcp: Photo storage (the apps upload and download here)
   8080/tcp: Ente API (museum)
 privileged:
   - SYS_ADMIN
@@ -121,6 +123,7 @@ schema:
   DB_PORT: int?
   DB_USERNAME: str?
   ENTE_ENDPOINT_URL: str
+  S3_ENDPOINT_URL: str?
   TZ: str?
   USE_EXTERNAL_DB: bool?
   cifsdomain: str?
@@ -131,6 +134,6 @@ schema:
 slug: ente
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "4.4.28.11"
+version: "4.4.28.12"
 video: true
 webui: http://[HOST]:[PORT:3000]
