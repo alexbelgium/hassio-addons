@@ -1,0 +1,151 @@
+#!/lsiopy/bin/python3
+"""Minimal stdio bridge to a Streamable HTTP MCP server, for Claude Desktop.
+
+claude_desktop_config.json only accepts servers with a command, not a URL, and Desktop starts
+several sets of them. This lets every set share the HTTP server that already runs (Headroom's
+svc-headroom-mcp, Home Assistant's /api/mcp) for about 10 MB each, instead of a full `headroom
+mcp serve` (~80 MB) or `mcp-proxy` (~45 MB) per set.
+
+Usage: mcp-http-bridge <url>. API_ACCESS_TOKEN, when set, is sent as a bearer token.
+Standard library only: MCP over stdio is newline-delimited JSON-RPC. Messages that a server sends
+outside an answer (the optional GET stream) are not relayed; neither server uses them.
+"""
+
+import json
+import os
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+
+CONNECT_RETRY_SECONDS = 60  # Desktop can start before svc-headroom-mcp listens
+SILENCE_SECONDS = 600  # longest wait for a server that accepted the message, as tools can be slow
+
+URL = sys.argv[1]
+TOKEN = os.environ.get("API_ACCESS_TOKEN")
+output_lock = threading.Lock()
+session_lock = threading.Lock()
+session = {}  # headers of the open session: replaced as a whole, never modified
+initialize = None  # the client's initialize request, sent again when the server lost the session
+
+
+def emit(message):
+    with output_lock:
+        sys.stdout.write(json.dumps(message) + "\n")
+        sys.stdout.flush()
+
+
+def request(method, headers, message=None):
+    headers = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream", **headers}
+    if TOKEN:
+        headers["Authorization"] = "Bearer " + TOKEN
+    data = None if message is None else json.dumps(message).encode()
+    return urllib.request.Request(URL, data, headers, method=method)
+
+
+def connect(headers, message):
+    deadline = time.monotonic() + CONNECT_RETRY_SECONDS
+    while True:
+        try:
+            return urllib.request.urlopen(request("POST", headers, message), timeout=SILENCE_SECONDS)
+        except urllib.error.URLError as error:
+            # Refused means that nothing was sent, so a retry cannot run a tool twice
+            if not isinstance(error.reason, ConnectionRefusedError) or time.monotonic() > deadline:
+                raise
+            time.sleep(1)
+
+
+def messages(response):
+    """The JSON-RPC messages of an answer: one JSON body, or a stream of events."""
+    with response:
+        if response.headers.get_content_type() != "text/event-stream":
+            body = response.read()
+            if body.strip():
+                yield json.loads(body)
+            return
+        data = []
+        for raw in response:
+            line = raw.decode().rstrip("\r\n")
+            if line.startswith("data:"):
+                data.append(line[5:])
+            elif not line:
+                if "".join(data).strip():
+                    yield json.loads("\n".join(data))
+                data = []
+
+
+def open_session():
+    """Initialize; return the session's headers and the server's answer."""
+    response = connect({}, initialize)
+    headers = {}
+    if response.headers.get("Mcp-Session-Id"):
+        headers["Mcp-Session-Id"] = response.headers["Mcp-Session-Id"]
+    for answer in messages(response):
+        if answer.get("id") == initialize["id"]:
+            if "result" in answer:
+                headers["MCP-Protocol-Version"] = answer["result"]["protocolVersion"]
+            return headers, answer
+    raise RuntimeError("no answer to initialize")
+
+
+def send(message):
+    """POST a message in the open session; reopen the session if the server forgot it."""
+    global session
+    used = session
+    try:
+        return connect(used, message)
+    except urllib.error.HTTPError as error:
+        # 404: the server restarted and did not process the message, so it is safe to send again
+        if error.code != 404 or "Mcp-Session-Id" not in used:
+            raise
+    with session_lock:
+        if session is used:
+            headers, answer = open_session()
+            if "result" not in answer:
+                raise RuntimeError(f"cannot reopen the session: {answer.get('error')}")
+            connect(headers, {"jsonrpc": "2.0", "method": "notifications/initialized"}).close()
+            session = headers
+    return connect(session, message)
+
+
+def forward(message):
+    global session, initialize
+    answered = False
+    try:
+        if message.get("method") == "initialize":
+            initialize = message
+            session, answer = open_session()
+            emit(answer)
+            return
+        for answer in messages(send(message)):
+            emit(answer)
+            answered = answered or ("method" not in answer and answer.get("id") == message.get("id"))
+        if answered or "id" not in message or "method" not in message:
+            return
+        error = "the server closed the connection without an answer"
+    except Exception as exception:
+        error = exception
+    print(f"mcp-http-bridge: {URL}: {error}", file=sys.stderr, flush=True)
+    # The client waits for an answer to every request
+    if "id" in message and "method" in message and not answered:
+        emit({"jsonrpc": "2.0", "id": message["id"], "error": {"code": -32000, "message": f"{URL}: {error}"}})
+
+
+for text in sys.stdin:
+    if not text.strip():
+        continue
+    incoming = json.loads(text)
+    if "id" in incoming and incoming.get("method") != "initialize":
+        # A long tool call must not block pings, cancellations or other calls
+        threading.Thread(target=forward, args=(incoming,), daemon=True).start()
+    else:
+        # In order: `initialized` has to reach the server before the first request
+        forward(incoming)
+
+# The client is gone: let the server free the session, it has no idle timeout
+if "Mcp-Session-Id" in session:
+    try:
+        urllib.request.urlopen(request("DELETE", session), timeout=2).close()
+    except OSError:
+        pass

@@ -1,0 +1,4 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+# Home Assistant ingress: the only way in on port 3000 (see 90-ingress.sh)
+exec nginx -c /etc/nginx/ingress.conf

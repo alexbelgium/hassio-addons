@@ -1,18 +1,18 @@
 #!/usr/bin/with-contenv bashio
 # shellcheck shell=bash
-# One shared Headroom MCP server for every Claude Code session. A stdio `headroom mcp serve`
-# is a separate ~75 MiB process per session; Claude Code speaks Streamable HTTP natively, so
-# 82-claude_tools.sh registers this single instance for it instead. Claude Desktop keeps its
-# stdio entry (its remote-server schema is unverified). Loopback only, whatever
-# expose_headroom_dashboard says: the MCP endpoint has no authentication of its own.
+# One shared Headroom MCP server for every Claude Code session and for Claude Desktop, instead of
+# a separate ~75 MiB stdio `headroom mcp serve` each. Claude Code connects over HTTP, Desktop
+# through mcp-http-bridge. Loopback only, whatever expose_headroom_dashboard says: the MCP
+# endpoint has no authentication of its own.
 declare port=8788
 
-# 82-claude_tools.sh (cont-init) has already decided whether Claude Code uses this server;
-# reading its result avoids evaluating install_headroom and mcp_servers_code a second time.
-declare entry
-entry="$(jq -r '.mcpServers.headroom.url // empty' "${HOME}/.claude.json" 2> /dev/null || true)"
+# 82-claude_tools.sh (cont-init) has already decided which clients use this server; reading its
+# result avoids evaluating install_headroom and mcp_servers_* a second time.
+declare entries
+entries="$(jq -r '.mcpServers.headroom | .url, .args[0]?' \
+    "${HOME}/.claude.json" "${HOME}/.config/Claude/claude_desktop_config.json" 2> /dev/null || true)"
 
-if [ "$entry" = "http://127.0.0.1:${port}/mcp" ] && command -v headroom > /dev/null 2>&1; then
+if grep -qxF "http://127.0.0.1:${port}/mcp" <<< "$entries" && command -v headroom > /dev/null 2>&1; then
     # The MCP server does not inherit the proxy's environment; without the same persistent
     # cache Kompress never finds its model (see svc-headroom).
     export HF_HOME="${HOME}/.headroom/hf"
@@ -23,5 +23,5 @@ if [ "$entry" = "http://127.0.0.1:${port}/mcp" ] && command -v headroom > /dev/n
         --path /mcp --proxy-url http://127.0.0.1:8787
 fi
 
-bashio::log.info "svc-headroom-mcp: not registered in Claude Code; idling"
+bashio::log.info "svc-headroom-mcp: not registered in Claude Code or Claude Desktop; idling"
 exec sleep infinity
