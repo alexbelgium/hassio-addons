@@ -1,4 +1,7 @@
- 
+## 8.19.26.3 (2026-12-23)
+
+- Lower memory use at rest: the Java heap starts at 256 MB and grows up to 1 GB when needed, instead of reserving 1 GB at startup (about 470 MB less on an idle instance). The limit is unchanged, and `ES_JAVA_OPTS` in `env_vars` still overrides it
+
 ## 8.19.26.2 (2026-12-13)
 - The Home Assistant config folder (`/config/addons_config`) is no longer mapped. This app never used it: its data stays in `/data`, unchanged (#3328)
 

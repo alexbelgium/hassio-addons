@@ -14,8 +14,10 @@
 # 1 Build Image #
 #################
 
+ARG BUILD_FROM
 ARG BUILD_UPSTREAM="1.0.116"
-FROM jjdenhertog/spotify-to-plex:${BUILD_UPSTREAM}
+
+FROM ${BUILD_FROM}:${BUILD_UPSTREAM}
 
 ##################
 # 2 Modify Image #

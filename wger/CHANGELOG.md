@@ -1,4 +1,7 @@
- 
+## 2.8.0.4 (2026-12-23)
+
+- Lower CPU use at idle (from about 4% of a core to 0.3%): wger now runs on its production server, gunicorn, instead of Django's development server. To go back, set `WGER_USE_GUNICORN` to `False` in `env_vars`
+
 ## 2.8.0.3 (2026-11-28)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from wger/server

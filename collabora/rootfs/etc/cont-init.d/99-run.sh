@@ -114,6 +114,7 @@ if bashio::config.true 'ssl'; then
          --o:ssl.cert_file_path=/etc/coolwsd/cert.pem \
          --o:ssl.key_file_path=/etc/coolwsd/key.pem \
          --o:ssl.ca_file_path=/etc/coolwsd/ca-chain.cert.pem"
+    echo -n https > /run/health_protocol
 else
     extra_params="${extra_params} --o:ssl.enable=false"
     if [[ "$extra_params" != *ssl.termination* ]]; then

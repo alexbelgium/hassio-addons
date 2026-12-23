@@ -1,4 +1,7 @@
- 
+## 6.3.3.1 (2026-12-22)
+
+- Fix: the health check tested a port that is not used inside the container, so the add-on was always shown as unhealthy, and could be restarted again and again if its watchdog was on
+
 ## 6.3.3 (2026-12-19)
 - Update to latest version from linuxserver/docker-librespeed (changelog : https://github.com/linuxserver/docker-librespeed/releases)
  

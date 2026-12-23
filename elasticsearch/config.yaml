@@ -65,7 +65,7 @@ devices:
   - /dev/nvme1
   - /dev/nvme2
 environment:
-  ES_JAVA_OPTS: -Xms1024M -Xmx1024M
+  ES_JAVA_OPTS: -Xms256M -Xmx1024M
   TINI_SUBREAPER: "true"
   bootstrap.memory_lock: "true"
   discovery.type: single-node
@@ -88,4 +88,4 @@ slug: elasticsearch
 startup: services
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/tree/master/elasticsearch
-version: "8.19.26.2"
+version: "8.19.26.3"

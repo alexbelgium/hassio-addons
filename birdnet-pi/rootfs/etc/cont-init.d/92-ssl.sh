@@ -46,4 +46,7 @@ if bashio::config.true 'ssl'; then
         bashio::log.error "Update script not found: $update_script, skipping SSL setup for update."
         exit 1
     fi
+
+    # Read by the health check, which does not see the add-on options
+    echo -n https > /run/health_protocol
 fi

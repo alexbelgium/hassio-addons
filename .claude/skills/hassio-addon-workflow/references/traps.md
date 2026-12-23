@@ -112,6 +112,9 @@ Established while moving 27 add-ons to `app_config` (#3359 to #3376):
 - `updater.json` belongs to the updater, and an add-on is not `paused` without asking.
 - CHANGELOG heading: `## <version> (YYYY-MM-DD)`. The builder inserts a `DD-MM-YYYY` one only when
   it is missing.
+- The updater replaces the upstream tag only where it stands in double quotes, such as
+  `ARG BUILD_UPSTREAM="3.5.4"`. A base pinned any other way keeps the old app under a new version
+  number: ask the running app for its version (obsidian_syncserver, after #3413).
 
 ## Chromium and Electron under Xvfb
 
@@ -126,8 +129,8 @@ Established while moving 27 add-ons to `app_config` (#3359 to #3376):
 ## CI and the builder
 
 - **"Merged" is not "on master".** The builder tries to revert a push when its build fails twice, also
-  for causes outside the diff (#2993, #3346). It reverts commit by commit, which fails on a merge
-  commit and leaves master broken: squash. `post_merge_check.sh` checks the result by content, since a squashed or reverted
+  for causes outside the diff (#2993, #3346). The revert fails when a later push changed the same
+  lines, and master then keeps the broken version. `post_merge_check.sh` checks the result by content, since a squashed or reverted
   commit makes ancestry meaningless.
 - A failure before the build jobs can revert the push without opening an `Image build failed` issue.
 - `[nobuild]` counts only in the pushed head commit's message.

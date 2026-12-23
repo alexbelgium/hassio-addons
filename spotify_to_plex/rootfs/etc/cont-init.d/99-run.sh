@@ -9,7 +9,8 @@ mkdir -p "$CONFIG_TARGET"
 
 if [ -d /app/config ] && [ ! -L /app/config ]; then
     if cp -rn /app/config/. "$CONFIG_TARGET/"; then
-        rm -rf /app/config
+        # Fails when Docker mounts a volume there. Harmless: STORAGE_DIR points to /config
+        rm -rf /app/config 2> /dev/null || true
     else
         bashio::exit.nok "Failed to migrate /app/config to $CONFIG_TARGET; refusing to start with a non-persistent config"
     fi

@@ -1,5 +1,7 @@
-ARG BUILD_FROM=couchdb:3.5.2
-FROM ${BUILD_FROM}
+ARG BUILD_FROM=couchdb
+# The updater replaces this quoted tag
+ARG BUILD_UPSTREAM="3.5.4"
+FROM ${BUILD_FROM}:${BUILD_UPSTREAM}
 
 # The official couchdb image is Debian-based and carries no s6-overlay, so
 # this add-on runs run.sh directly rather than through the s6 service tree

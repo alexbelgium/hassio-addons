@@ -122,9 +122,19 @@ log "Starting CouchDB (user=${USERNAME}, database=${DATABASE}, log_level=${LOG_L
 /docker-entrypoint.sh /opt/couchdb/bin/couchdb &
 COUCH_PID=$!
 
-# Without this, a CouchDB that dies during provisioning leaves the script
-# retrying against a socket that will never come up.
-trap 'kill -TERM "$COUCH_PID" 2>/dev/null || true' EXIT INT TERM
+# This script is PID 1: when it exits, everything left is killed. Stop CouchDB
+# first and wait for it. The AppArmor profile does not let root signal another
+# user's process, so signal as root only until the entrypoint has switched to
+# the couchdb user.
+stop_couchdb() {
+    trap '' INT TERM
+    kill -TERM "$COUCH_PID" 2> /dev/null \
+        || setpriv --reuid=couchdb --regid=couchdb --clear-groups kill -TERM "$COUCH_PID" 2> /dev/null \
+        || true
+    wait "$COUCH_PID" || true
+}
+trap stop_couchdb EXIT
+trap 'log "Stopping CouchDB"; exit 0' INT TERM
 
 # ---------------------------------------------------------------------------
 # Step 5: Wait for CouchDB to accept requests
@@ -221,5 +231,4 @@ log "  database: ${DATABASE}   username: ${USERNAME}"
 # ---------------------------------------------------------------------------
 # Step 7: Hand the container's lifetime back to CouchDB
 # ---------------------------------------------------------------------------
-trap - EXIT
 wait "$COUCH_PID"

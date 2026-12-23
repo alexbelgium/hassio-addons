@@ -1,4 +1,8 @@
  
+## 3.5.4.2 (2026-12-22)
+- Updated: CouchDB 3.5.4. Versions 3.5.3 to 3.5.4.1 of this add-on still contained CouchDB 3.5.2, only the version number had changed
+- Fixed: CouchDB is shut down cleanly when the add-on stops, instead of being killed
+ 
 ## 3.5.4.1 (2026-12-22)
 - Fixed: the add-on stopped with "CouchDB exited during startup" when CouchDB needed more than about 5 seconds to start
  

@@ -12,4 +12,6 @@ if [[ "${NODE_OPTIONS:-}" != *"max-old-space-size"* ]] && [[ "${NODE_OPTIONS:-}"
 fi
 
 bashio::log.info "Starting Seerr..."
-exec npm start
+# What "npm start" runs, without keeping npm in memory
+export NODE_ENV=production
+exec node dist/index.js
