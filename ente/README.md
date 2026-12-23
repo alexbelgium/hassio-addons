@@ -54,6 +54,7 @@ Webui can be found at <http://homeassistant:PORT>.
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `ENTE_ENDPOINT_URL` | str | `http://homeassistant.local:8280` | The URL where Ente API will be accessible (used by web UI) |
+| `S3_ENDPOINT_URL` | str | | Address of the photo storage, as seen by your phones and browsers. If empty: `http://`, the host of `ENTE_ENDPOINT_URL`, port 3200. Set it if you changed that port or use a reverse proxy, for example `https://s3.example.com` |
 | `DB_PASSWORD` | str | `ente` | Database password for internal PostgreSQL |
 | `USE_EXTERNAL_DB` | bool | `false` | Use external PostgreSQL database |
 | `TZ` | str | `Europe/Paris` | Timezone setting |
@@ -140,11 +141,13 @@ The addon exposes the following ports:
 - **8309** (3009/tcp): Ente Memories
 - **8280** (8080/tcp): Ente API server (museum) - Main endpoint for apps
 
-MinIO S3 is internal-only (127.0.0.1:3200) and not exposed externally since museum proxies all S3 operations.
+- **3200** (3200/tcp): Photo storage (MinIO). The apps and the web UI send and get the photos directly here, so this port must be reachable from them, not only port 8280
+
+If you use Ente through a reverse proxy with https, forward a second address to port 3200 and set it as `S3_ENDPOINT_URL`. The proxy must keep the original `Host` header and accept large uploads.
 
 ## Data Storage
 
-By default, photos and videos are stored in `/config/minio-data`. You can change this location using the `MINIO_DATA_LOCATION` option or mount external storage for larger capacity.
+By default, photos and videos are stored in `/config/minio-data`.
 
 The addon includes:
 - PostgreSQL database for metadata

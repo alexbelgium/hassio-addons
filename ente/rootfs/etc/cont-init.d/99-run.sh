@@ -1,7 +1,7 @@
 #!/usr/bin/env bashio
 # shellcheck shell=bash
 
-# Internal MinIO credentials (not user-configurable; MinIO is 127.0.0.1 only)
+# Internal MinIO credentials (not user-configurable)
 MINIO_CRED_FILE="/config/minio-creds"
 if [ -f "$MINIO_CRED_FILE" ]; then
     # Reuse persisted credentials across restarts
@@ -26,7 +26,20 @@ S3_BUCKET="b2-eu-cen"
 export ENTE_S3_ARE_LOCAL_BUCKETS=true
 export ENTE_S3_B2_EU_CEN_KEY="$MINIO_USER"
 export ENTE_S3_B2_EU_CEN_SECRET="$MINIO_PASS"
-export ENTE_S3_B2_EU_CEN_ENDPOINT="http://127.0.0.1:3200"
+# Phones and browsers upload to and download from MinIO directly, at the address that museum
+# gives them: it must be reachable from them, and from museum too
+if bashio::config.has_value 'S3_ENDPOINT_URL'; then
+    ENTE_S3_B2_EU_CEN_ENDPOINT="$(bashio::config 'S3_ENDPOINT_URL')"
+else
+    # Same host as the API, on the published MinIO port
+    API_URL="$(bashio::config 'ENTE_ENDPOINT_URL')"
+    ENTE_S3_B2_EU_CEN_ENDPOINT="$(echo "$API_URL" | sed -E 's#^https?://(\[[^]]*]|[^:/]+).*#http://\1:3200#')"
+    if [[ "$API_URL" == https://* ]]; then
+        bashio::log.warning "ENTE_ENDPOINT_URL uses https: set S3_ENDPOINT_URL to an https address that leads to port 3200 of this add-on, otherwise browsers refuse to upload photos"
+    fi
+fi
+export ENTE_S3_B2_EU_CEN_ENDPOINT
+bashio::log.info "Photo storage address given to the apps: $ENTE_S3_B2_EU_CEN_ENDPOINT"
 export ENTE_S3_B2_EU_CEN_REGION=eu-central-2
 export ENTE_S3_B2_EU_CEN_BUCKET="$S3_BUCKET"
 
@@ -200,11 +213,11 @@ bootstrap_internal_db() {
 # MinIO
 ############################################
 start_minio() {
-    bashio::log.info "Starting MinIO (127.0.0.1:3200)..."
+    bashio::log.info "Starting MinIO (port 3200)..."
     mkdir -p /config/minio-data
     export MINIO_ROOT_USER="$MINIO_USER"
     export MINIO_ROOT_PASSWORD="$MINIO_PASS"
-    "$MINIO_BIN" server /config/minio-data --address "127.0.0.1:3200" --console-address "127.0.0.1:9001" &
+    "$MINIO_BIN" server /config/minio-data --address ":3200" --console-address "127.0.0.1:9001" &
     MINIO_PID=$!
 }
 
