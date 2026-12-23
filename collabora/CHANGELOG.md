@@ -1,4 +1,7 @@
- 
+## 26.04.7.1.1.1 (2026-12-22)
+
+- Fix: with `ssl: true`, the health check still used http, so the add-on was always shown as unhealthy, and could be restarted again and again if its watchdog was on
+
 ## 26.04.7.1.1 (2026-12-19)
 - Update to latest version from collabora/code
  

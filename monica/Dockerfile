@@ -161,7 +161,7 @@ RUN \
         mv /etc/nginx/nginx.conf.new /etc/nginx/nginx.conf; \
     fi
 
-ENV HEALTH_PORT="8080" \
+ENV HEALTH_PORT="80" \
     HEALTH_URL=""
 HEALTHCHECK \
     --interval=30s \
