@@ -1,3 +1,7 @@
+## 2.1.37.7 (2026-12-23)
+
+- Fix: the add-on did not start when GitHub could not be reached, for example without internet or after too many requests. It now uses the files of the previous start
+
 ## 2.1.37.6 (2026-12-22)
 
 - Fix: with an empty `run_duration`, the add-on stopped right after it started instead of running continuously
