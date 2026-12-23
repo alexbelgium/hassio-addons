@@ -33,8 +33,8 @@ if bashio::config.has_value 'S3_ENDPOINT_URL'; then
 else
     # Same host as the API, on the published MinIO port
     API_URL="$(bashio::config 'ENTE_ENDPOINT_URL')"
-    ENTE_S3_B2_EU_CEN_ENDPOINT="$(echo "$API_URL" | sed -E 's#^https?://(\[[^]]*]|[^:/]+).*#http://\1:3200#')"
-    if [[ "$API_URL" == https://* ]]; then
+    ENTE_S3_B2_EU_CEN_ENDPOINT="$(echo "$API_URL" | sed -E 's#^https?://(\[[^]]*]|[^:/]+).*#http://\1:3200#I')"
+    if [[ "${API_URL,,}" == https://* ]]; then
         bashio::log.warning "ENTE_ENDPOINT_URL uses https: set S3_ENDPOINT_URL to an https address that leads to port 3200 of this add-on, otherwise browsers refuse to upload photos"
     fi
 fi
