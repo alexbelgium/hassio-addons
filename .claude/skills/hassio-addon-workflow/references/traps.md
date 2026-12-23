@@ -112,6 +112,9 @@ Established while moving 27 add-ons to `app_config` (#3359 to #3376):
 - `updater.json` belongs to the updater, and an add-on is not `paused` without asking.
 - CHANGELOG heading: `## <version> (YYYY-MM-DD)`. The builder inserts a `DD-MM-YYYY` one only when
   it is missing.
+- The updater replaces the upstream tag only where it stands in double quotes, such as
+  `ARG BUILD_UPSTREAM="3.5.4"`. A base pinned any other way keeps the old app under a new version
+  number: ask the running app for its version (obsidian_syncserver, after #3413).
 
 ## Chromium and Electron under Xvfb
 

@@ -1,7 +1,8 @@
 {
   "source": "dockerhub",
   "upstream_repo": "library/couchdb",
-  "upstream_version": "3.5.4-nouveau",
+  "upstream_version": "3.5.4",
+  "github_exclude": "nouveau",
   "last_update": "2026-12-19",
   "slug": "obsidian_syncserver_solo"
 }
