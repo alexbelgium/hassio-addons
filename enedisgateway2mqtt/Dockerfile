@@ -68,7 +68,7 @@ RUN conf=/etc/nginx/conf.d/default.conf && \
     grep -q "$listen" "$conf" && \
     sed -i \
         -e "/$listen/a\    sub_filter '<head>' '<head><base href=\"/\">';" \
-        -e "s/$listen/    listen 8100;\n    access_log off;/" "$conf"
+        -e "s/$listen/    listen 8100;\n    listen [::]:8100;\n    access_log off;/" "$conf"
 
 ################
 # 4 Entrypoint #

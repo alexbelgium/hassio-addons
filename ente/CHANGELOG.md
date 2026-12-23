@@ -1,3 +1,7 @@
+## 4.4.28.12 (2026-12-23)
+
+- The direct ports now also answer on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
+
 ## 4.4.28.11 (2026-12-22)
 - ⚠️ Home Assistant backups now include the internal PostgreSQL database, which was left out before: make a new backup after updating. Photos and videos (`/config/minio-data`) are still not included, copy them separately while the add-on is stopped (see the README)
 - The add-on is now stopped during its backup (`backup: cold`) so the database files are consistent

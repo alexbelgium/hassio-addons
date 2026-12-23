@@ -41,3 +41,6 @@ if bashio::config.has_value "BASE_URL"; then
 else
     sed -i "/BASE_URL/d" /etc/nginx/servers/ssl.conf
 fi
+
+# nginx does not start with an IPv6 address on a host without IPv6
+[ -f /proc/net/if_inet6 ] || sed -i '/listen \[::\]/d' /etc/nginx/servers/ssl.conf

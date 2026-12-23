@@ -1,3 +1,7 @@
+## 3.1.0.3 (2026-12-23)
+
+- The direct ports now also answer on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
+
 ## 3.1.0.2 (2026-12-22)
 
 - Fix the first start: the settings file is created before the scripts that read it, so the chosen theme is applied, and the default library folders in `/share/ubooquity` are created

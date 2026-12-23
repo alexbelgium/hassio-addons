@@ -239,6 +239,8 @@ start_web() {
     if [ -f /etc/nginx/http.d/web.bak ]; then
         mv /etc/nginx/http.d/web.bak /etc/nginx/http.d/web.conf
     fi
+    # nginx does not start with an IPv6 address on a host without IPv6
+    [ -f /proc/net/if_inet6 ] || sed -i 's/ listen \[::\]:[0-9]*;//' /etc/nginx/http.d/web.conf
 
     bashio::log.info "Starting Ente web (nginx, ports 3000‑3009)..."
     nginx -g 'daemon off;' &

@@ -32,6 +32,7 @@ fi
 # directives above its single column-0 "server {".
 sed -n '/^server {/,$p' /etc/nginx/servers/nginx.conf > /etc/nginx/servers/ingress.conf
 sed -i \
+    -e '/listen \[::\]/d' \
     -e "s|listen 80;|listen ${ingress_interface}:${ingress_port} default_server;|g" \
     -e "/index index.html;/a\\    include /etc/nginx/includes/ingress_params.conf;" \
     -e 's|^[[:space:]]*add_header X|#&|g' \
@@ -39,3 +40,9 @@ sed -i \
     /etc/nginx/servers/ingress.conf
 
 sed -i "s#%%ingress_entry%%#${ingress_entry}#g" /etc/nginx/includes/ingress_params.conf
+
+# Listen on IPv6 too on the direct port.
+# nginx does not start with an IPv6 address on a host without IPv6
+if [ -f /proc/net/if_inet6 ] && ! grep -q 'listen \[::\]' /etc/nginx/servers/nginx.conf; then
+    sed -i 's/^ *listen 80;/&\n    listen [::]:80;/' /etc/nginx/servers/nginx.conf
+fi
