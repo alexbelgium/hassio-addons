@@ -59,9 +59,9 @@ shell_quote() {
 # Secrets ($1 name, $2 value): masked in the log and kept out of a $HOME/.bashrc
 # that sits on a persistent, possibly shared volume (/config, /share). A value
 # holding URL credentials (postgres://user:pass@host, https://token@host) counts
-# whatever its name.
+# whatever its name, and so do command line options such as --password.
 is_secret() {
-    [[ "${1,,}" =~ pass|token|secret|private|pwd|key|gitapi|credential || "$2" =~ ://[^/?#@[:space:]]+@ ]]
+    [[ "${1,,}" =~ pass|token|secret|private|pwd|key|gitapi|credential || "$2" =~ ://[^/?#@[:space:]]+@ || "$2" =~ --[a-z-]*(pass|token|secret) ]]
 }
 
 append_export() {
@@ -168,9 +168,10 @@ if [[ "${1:-}" == "--self-test" ]]; then
     append_export "SELFTEST_GITAPI" "ghp_x"
     append_export "SELFTEST_DATABASE_URL" "postgres://u:p@db/x"
     append_export "SELFTEST_CREDENTIALS" "alice:pw"
+    append_export "SELFTEST_CUSTOM_OPTIONS" "--username me --password hunter2"
     append_export "SELFTEST_QUERY_URL" "https://host/?email=a@b"
     append_export "SELFTEST_TZ" "Europe/Brussels"
-    if grep -q 'PASSWORD\|GITAPI\|DATABASE_URL\|CREDENTIALS' "$EXPORT_BODY_PUBLIC" ||
+    if grep -q 'PASSWORD\|GITAPI\|DATABASE_URL\|CREDENTIALS\|CUSTOM_OPTIONS' "$EXPORT_BODY_PUBLIC" ||
         ! grep -q 'SELFTEST_TZ=' "$EXPORT_BODY_PUBLIC" || ! grep -q 'SELFTEST_QUERY_URL=' "$EXPORT_BODY_PUBLIC"; then
         echo "FAIL (public block): secrets must be dropped and other variables (incl. a URL with @ in its query) kept"
         self_test_rc=1
