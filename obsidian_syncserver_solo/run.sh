@@ -123,10 +123,14 @@ log "Starting CouchDB (user=${USERNAME}, database=${DATABASE}, log_level=${LOG_L
 COUCH_PID=$!
 
 # This script is PID 1: when it exits, everything left is killed. Stop CouchDB
-# first and wait for it, signalling as its own user because the AppArmor
-# profile does not let root signal another user's process.
+# first and wait for it. The AppArmor profile does not let root signal another
+# user's process, so signal as root only until the entrypoint has switched to
+# the couchdb user.
 stop_couchdb() {
-    setpriv --reuid=couchdb --regid=couchdb --clear-groups kill -TERM "$COUCH_PID" 2> /dev/null || true
+    trap '' INT TERM
+    kill -TERM "$COUCH_PID" 2> /dev/null \
+        || setpriv --reuid=couchdb --regid=couchdb --clear-groups kill -TERM "$COUCH_PID" 2> /dev/null \
+        || true
     wait "$COUCH_PID" || true
 }
 trap stop_couchdb EXIT
