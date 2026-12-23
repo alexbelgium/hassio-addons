@@ -28,6 +28,8 @@ COPY --from=builder /app /app
 ENV JAVA_HOME=/opt/java/openjdk
 ENV PATH="$JAVA_HOME/bin:${PATH}"
 ENV LANG=C.UTF-8
+# The default Java collector (G1) reserves memory for large servers
+ENV JAVA_TOOL_OPTIONS="-XX:+UseSerialGC"
 
 ##################
 # 2 Modify Image #

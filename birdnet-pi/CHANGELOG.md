@@ -1,3 +1,7 @@
+## 2026.12.23 (2026-12-23)
+
+- Lower CPU use: the daily charts are redrawn only when the detections database changed or the hour changed, instead of every 2 minutes day and night. Their "updated at" time is now the time of the last redraw with something new
+
 ## 2026.12.22.1 (2026-12-22)
 
 - Security: the build includes two BirdNET-Pi pull requests that live in other people's repositories (158 and 159, both fix injections). It now uses the reviewed commits only, so a later change by their owners is not included. The merged source code is the same as today

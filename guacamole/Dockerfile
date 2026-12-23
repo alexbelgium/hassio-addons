@@ -28,6 +28,9 @@ ENV S6_CMD_WAIT_FOR_SERVICES=1 \
     S6_CMD_WAIT_FOR_SERVICES_MAXTIME=0 \
     S6_SERVICES_GRACETIME=0
 
+# The default Java collector (G1) reserves memory for large servers
+ENV JAVA_TOOL_OPTIONS="-XX:+UseSerialGC"
+
 WORKDIR /config
 
 # hadolint ignore=SC2016

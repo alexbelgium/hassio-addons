@@ -1,3 +1,7 @@
+## 2026.12.22.2 (2026-12-23)
+
+- Lower memory use: Java uses its serial garbage collector (about 110 MB less at idle). To go back, set `JAVA_TOOL_OPTIONS` to `-XX:+UseG1GC` in `env_vars`
+
 ## 2026.12.22.1 (2026-12-22)
 
 - The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged

@@ -49,6 +49,12 @@ ENV SYNC_EXERCISES_ON_STARTUP=True \
     DJANGO_MEDIA_ROOT="/data/media" \
     DJANGO_STATIC_ROOT="/data/static"
 
+# Upstream's production server. Its default is Django's development server, which scans all
+# source files for changes every second. Threads, because one plain worker serves one request
+# at a time.
+ENV WGER_USE_GUNICORN=True \
+    GUNICORN_CMD_ARGS="--worker-class gthread --threads 8 --timeout 240"
+
 # PowerSync defaults. Inert unless 89-powersync-run.sh starts the service: PS_PORT and
 # PS_JWKS_URL are read only by PowerSync itself, and the wger settings already default
 # PS_STORAGE_PG_URI, which the user has to override to a reachable database anyway.
