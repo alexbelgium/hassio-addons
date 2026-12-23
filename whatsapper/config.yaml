@@ -3,6 +3,7 @@ arch:
   - aarch64
 description: Whatsapper for Home Assistant
 image: ghcr.io/alexbelgium/whatsapper-{arch}
+init: false
 map:
   - app_config:rw
   - share:rw
@@ -20,4 +21,4 @@ schema:
 slug: whatsapper
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/tree/master/whatsapper
-version: 1.2.1
+version: "1.2.1.1"
