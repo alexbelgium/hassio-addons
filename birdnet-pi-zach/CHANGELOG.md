@@ -1,3 +1,7 @@
+## 2026.12.22.1 (2026-12-22)
+
+- Fix: the health check tested the wrong port, so the add-on was always shown as unhealthy, and could be restarted again and again if its watchdog was on
+
 ## 2026.12.22 (2026-12-22)
 
 - Fix: the update script stopped at a syntax error at each start (`update_birdnet_snippets.sh: line 225`), so an existing installation did not get the database tables that newer versions need (reviews, species preferences, notes)
