@@ -1,4 +1,12 @@
  
+## 20261223 (2026-12-23)
+- Security: the ingress port 3000 now only answers Home Assistant. Before, any other add-on could open the desktop, without a login unless `PASSWORD` was set
+- **Check your setup if a reverse proxy add-on (Nginx Proxy Manager, Cloudflared...) opens Claude Desktop:** port 3000 no longer answers it, use the HTTPS port 3001. That port now opens only when you publish it in the Network section of the add-on, or set a `PASSWORD`
+- Lower memory use: Claude Desktop now shares the Headroom MCP server that already runs for Claude Code, and reaches Home Assistant through a small relay (about 10 MB) instead of starting `headroom mcp serve` (about 80 MB) and `mcp-proxy` (about 45 MB) for each set of MCP servers. The add-on's own `headroom` and `homeassistant` entries in `claude_desktop_config.json` are converted at startup. If you go back to an earlier version, delete these two entries from that file before starting it, so that they are written again
+- Lower memory use: the Headroom proxy loads its text compression model (about 350 MB) with the first request that needs it, instead of at every start. Claude Code sessions started by Claude Desktop connect to Anthropic directly and do not need it. Set `HEADROOM_KOMPRESS_WARMUP` to `1` in `env_vars` for the previous behaviour
+- The managed CLAUDE.md guidance no longer tells Claude to compress content it has already read, which would make it write the content out again. It now only explains the compression markers
+- The auto-compression hook leaves an output untouched when it would save less than 10% or 100 tokens
+
 ## 20261219 (2026-12-19)
 - Update to latest version from aaddrick/claude-desktop-debian (changelog : https://github.com/aaddrick/claude-desktop-debian/releases)
 - Upstream tag : v3.3.26+claude19.39161.1

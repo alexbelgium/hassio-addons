@@ -97,7 +97,7 @@ else
         touch /data/auth
         bashio::log.warning "Auth method change, database reset"
     fi
-    bashio::log.info "Default username/password : admin/admin"
+    bashio::log.info "Username : admin. On a new database, the password is random and shown once, below in this log"
 fi
 
 # Set base folder

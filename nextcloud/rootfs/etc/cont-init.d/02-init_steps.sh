@@ -140,7 +140,7 @@ if bashio::config.true "enable_thumbnails"; then
     echo "... enabling thumbnails"
     # Add variables
     sudo -u abc php /app/www/public/occ config:system:set preview_ffmpeg_path --value='/usr/bin/ffmpeg'
-    sudo -u abc php /app/www/public/occ config:system:set enable_previews --value=true
+    sudo -u abc php /app/www/public/occ config:system:set enable_previews --type=boolean --value=true
     i=0
     for element in AVI BMP Font GIF HEIC Image JPEG Krita MarkDown MKV Movie MP3 MP4 OpenDocument PDF PNG SVG TIFF TXT XBitmap; do # Comma separated values
         sudo -u abc php /app/www/public/occ config:system:set enabledPreviewProviders "$i" --value="OC\\Preview\\${element}" > /dev/null
@@ -149,7 +149,7 @@ if bashio::config.true "enable_thumbnails"; then
 else
     # Remove variables
     echo "... disabling thumbnails"
-    sudo -u abc php /app/www/public/occ config:system:set enable_previews --value=false
+    sudo -u abc php /app/www/public/occ config:system:set enable_previews --type=boolean --value=false
 fi
 
 ##########################

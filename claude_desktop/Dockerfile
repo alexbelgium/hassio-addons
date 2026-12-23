@@ -71,7 +71,7 @@ RUN curl -fsSL --retry 3 --retry-delay 2 \
 # cannot alter executables elsewhere in the image.
 COPY rootfs/ /
 RUN find /etc/cont-init.d /etc/s6-overlay /defaults /usr/local/bin -type f \
-        \( -name "*.sh" -o -name "run" -o -name "finish" -o -name "ha-cli" -o -name "codex-login" -o -name "codex-mcp" \) -print -exec chmod +x {} \; && \
+        \( -name "*.sh" -o -name "run" -o -name "finish" -o -name "ha-cli" -o -name "codex-login" -o -name "codex-mcp" -o -name "mcp-http-bridge" \) -print -exec chmod +x {} \; && \
     chmod +x /usr/local/bin/claude
 
 # Uses /bin for compatibility purposes
@@ -158,6 +158,20 @@ RUN if [ -f /etc/s6-overlay/s6-rc.d/svc-selkies/run ]; then \
         sed -i "1a\set +e" /etc/s6-overlay/s6-rc.d/svc-selkies/run; \
     fi
 
+# Selkies serves the whole desktop, without a login unless PASSWORD is set, and cannot restrict who
+# connects. So it listens on a Unix socket, and svc-ingress (nginx) publishes that on port 3000 for
+# Home Assistant's ingress proxy only. The HTTPS port is closed; 90-ingress.sh opens it. With a port in
+# its environment, Selkies would listen there too. The build stops if the base image changes these lines.
+# hadolint ignore=DL3059,SC2015,SC2016
+RUN run=/etc/s6-overlay/s6-rc.d/svc-selkies/run; \
+    sed -i -e 's|--port="${CUSTOM_PORT:-3000}"|--unix-socket=/run/selkies-web/web.sock|' \
+        -e 's|--https-port="${CUSTOM_HTTPS_PORT:-3001}"|--https-port=0|' \
+        -e '/^# Start Selkies$/a unset CUSTOM_WS_PORT SELKIES_PORT' "$run" && \
+    grep -q -- '--unix-socket=/run/selkies-web/web.sock' "$run" && \
+    grep -q -- '--https-port=0' "$run" && \
+    grep -q '^unset CUSTOM_WS_PORT SELKIES_PORT$' "$run" || \
+    { echo "svc-selkies/run changed in the base image: update these edits"; exit 1; }
+
 # Modules
 ARG MODULES="00-banner.sh 00-global_var.sh 01-custom_script.sh 00-local_mounts.sh 00-smb_mounts.sh 90-dns_set.sh"
 
@@ -221,7 +235,7 @@ RUN set -eux; \
     hadolint --version; actionlint -version; rtk --version; tokensave --version
 
 # Install only the Headroom proxy, code-compression, and MCP features used by this add-on,
-# plus mcp-proxy (stdio->HTTP bridge for the Home Assistant MCP server) and uv (fast
+# plus mcp-proxy (stdio->HTTP bridge, for MCP servers that users add themselves) and uv (fast
 # installer used for the additional_pip option). The `proxy` extra already ships the ONNX
 # runtime + transformers needed by the Kompress compressor — the `ml` extra (full PyTorch,
 # ~5 GB with CUDA wheels) is deliberately NOT installed; svc-headroom pre-warms the ONNX

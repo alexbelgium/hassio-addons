@@ -52,7 +52,7 @@ The web UI can be found at `<your-ip>:8071` or through the Home Assistant sideba
 
 **Default credentials:**
 - Username: `admin`
-- Password: `admin`
+- Password: random on a new database, shown once in the add-on log
 
 **Important:** Change the default credentials immediately after first login for security.
 
@@ -100,7 +100,7 @@ To secure it, disable the `NoAuth` option and change the admin password, or disa
 1. Access the web interface through the Home Assistant sidebar or at `<your-ip>:8071`.
 1. Log in using the default credentials:
    - Username: `admin`
-   - Password: `admin`
+   - Password: random on a new database, shown once in the add-on log
 1. **Important:** Immediately change the default password by clicking on "Settings" > "User Management".
 1. Configure your preferred settings through the web interface.
 1. If authentication is disabled (`NoAuth: true`), the login screen will be bypassed.

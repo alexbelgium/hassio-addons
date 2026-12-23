@@ -1,3 +1,9 @@
+## 18.0.2.3 (2026-12-23)
+
+- WARNING: make a backup before this update. The database is upgraded at the first start and can't go back to the previous version
+- Fix: the add-on showed 18.0.2 but still contained OpenProject 17.9.12. It now really contains 18.0.2, and the next updates also change the app
+- Fix: with a database from the first versions of the add-on (PostgreSQL 13), OpenProject 17.9 stopped with `syntax error at or near "NULLS"`. The database is converted to PostgreSQL 18 at the first start, and the old one is kept in `/data/pg-old`. This needs free space for a second copy of the database
+
 ## 18.0.2.2 (2026-12-22)
 
 - Fix: OpenProject refused to start with `INSECURE SECRET_KEY_BASE DETECTED`, even when the `OPENPROJECT_SECRET_KEY_BASE` option was set. The option is now used, and without a private value the add-on creates a random key and keeps it. Every user has to log in again once

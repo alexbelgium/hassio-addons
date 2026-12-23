@@ -113,5 +113,5 @@ services:
 slug: tandoor_recipes
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2.7.9.2"
+version: "2.7.9.3"
 webui: http://[HOST]:[PORT:80]

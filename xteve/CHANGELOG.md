@@ -1,3 +1,7 @@
+## 2.5.3.7 (2026-12-22)
+
+- Fix: the `env_vars` option and custom scripts had no effect. **If you had set some, they now apply**
+
 ## 2.5.3.6 (2026-12-19)
 - Removed the copy from `/homeassistant/addons_config/xteve` added in 2.5.3.5: this image starts xTeVe directly and never ran it. xTeVe's settings stay in the app's internal storage as before; the Home Assistant config folder stays mounted read-only (#3328)
 

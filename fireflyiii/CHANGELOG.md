@@ -1,3 +1,7 @@
+## 6.7.21.2 (2026-12-22)
+
+- Fix: the `Updates` option never worked (wrong command, and no access to the database settings), so recurring transactions and automatic budgets were not processed. **They now are, from the next scheduled run on**
+
 ## 6.7.21.1 (2026-12-22)
 
 - New installs with the built-in SQLite database start at the first try. The first start stopped with `Could not open input file: artisan`, and only a restart helped. Existing data is not touched

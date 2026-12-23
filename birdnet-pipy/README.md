@@ -38,13 +38,6 @@ Additional variables can be configured using the config.yaml file found in `/con
 - Config_env.yaml
 Additional environment variables can be configured there.
 
-### Mounting Drives
-
-This add-on supports mounting both local drives and remote SMB shares:
-
-- **Local drives**: See [Mounting Local Drives in Addons](https://github.com/alexbelgium/hassio-addons/wiki/Mounting-Local-Drives-in-Addons)
-- **Remote shares**: See [Mounting Remote Shares in Addons](https://github.com/alexbelgium/hassio-addons/wiki/Mounting-remote-shares-in-Addons)
-
 ### Custom Scripts and Environment Variables
 
 This add-on supports custom scripts and environment variables through the `app_config` mapping:

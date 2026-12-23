@@ -15,8 +15,12 @@
 #################
 
 ARG BUILD_FROM
+ARG BUILD_UPSTREAM="18.0.2"
 
-FROM ${BUILD_FROM}
+# PostgreSQL 13 and 15, dropped by OpenProject 18, for databases created by older versions
+FROM openproject/openproject:17 AS postgres_old
+
+FROM ${BUILD_FROM}:${BUILD_UPSTREAM}
 
 ##################
 # 2 Modify Image #
@@ -44,6 +48,10 @@ USER root
 
 # Copy local files
 COPY rootfs/ /
+COPY --from=postgres_old /usr/lib/postgresql/13 /usr/lib/postgresql/13
+COPY --from=postgres_old /usr/share/postgresql/13 /usr/share/postgresql/13
+COPY --from=postgres_old /usr/lib/postgresql/15 /usr/lib/postgresql/15
+COPY --from=postgres_old /usr/share/postgresql/15 /usr/share/postgresql/15
 RUN find . -type f \( -name "*.sh" -o -name "run" -o -name "finish" \) -print -exec chmod +x {} \;
 
 # Uses /bin for compatibility purposes

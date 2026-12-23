@@ -1,0 +1,7 @@
+#!/usr/bin/env bashio
+# shellcheck shell=bash
+set -e
+
+# Same command as the upstream image
+cd /workspace
+exec node app/server.js
