@@ -15,8 +15,9 @@
 #################
 
 ARG BUILD_FROM
+ARG BUILD_UPSTREAM="1.0.116"
 
-FROM ${BUILD_FROM}
+FROM ${BUILD_FROM}:${BUILD_UPSTREAM}
 
 ##################
 # 2 Modify Image #
