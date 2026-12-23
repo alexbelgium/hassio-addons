@@ -1,4 +1,9 @@
- 
+## 35.0.4.1 (2026-12-22)
+
+- Fix: the `Full_Text_Search` option never installed anything. If it is on, the three Nextcloud apps are now installed and set up for your Elasticsearch server
+- Fix: `enable_thumbnails: false` did not turn thumbnails off
+- Fix: a domain removed from `trusted_domains` stayed trusted if the list had more than four. If the option is set, it now replaces all the trusted domains except the first two (0 and 1), **including those added by hand**. Its example value is ignored
+
 ## 35.0.4 (2026-12-12)
 - Update to latest version from linuxserver/docker-nextcloud (changelog : https://github.com/linuxserver/docker-nextcloud/releases)
 ## 35.0.3.1 (2026-11-28)

@@ -1,3 +1,7 @@
+## 5.3.1.3 (2026-12-22)
+
+- Fix: the `qbit_manage` option never started qBit Manage. **If you had turned it on, it now runs**: check `qbit_manage/qbit_manage.yml` in the add-on config folder first. With the default file it only simulates its actions (`dry_run`)
+
 ## 5.3.1.2 (2026-12-22)
 
 - The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged

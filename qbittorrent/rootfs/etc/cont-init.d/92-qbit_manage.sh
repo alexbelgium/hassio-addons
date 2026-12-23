@@ -27,15 +27,17 @@ if bashio::config.true "qbit_manage"; then
     sed -i "/user:/c\  user: '$(bashio::config 'Username')'" /config/qbit_manage/qbit_manage.yml
     # If password is default, correct
     echo "... default password set to homeassistant, change manually in the file if not"
-    sed -i "/pass: password/c\  pass: homeassistant" /config/qbit_manage/qbit_manage.yml
+    if [ -z "${QBIT_PASS:-}" ]; then sed -i "/pass: \(password\|!ENV QBIT_PASS\)\$/c\  pass: homeassistant" /config/qbit_manage/qbit_manage.yml; fi
+    # Remove the example folders
+    sed -i -E '/^  (remote_dir|recycle_bin|torrents_dir|orphaned_dir): "?\/(host\/)?path\//d' /config/qbit_manage/qbit_manage.yml
     # Set root dir
     echo "... downloads directory set to $(bashio::config 'SavePath')"
     sed -i "/  root_dir/d" /config/qbit_manage/qbit_manage.yml
     sed -i "/directory:/a\  root_dir: \"$(bashio::config 'SavePath')\"" /config/qbit_manage/qbit_manage.yml
 
     # Startup delay 30s ; config file specific ; log file specific
-    /root/.local/bin/qbit_manage -sd 30 --config-file "/config/qbit_manage/qbit_manage.yml" --log-file "/config/qbit_manage/qbit_manage.log" &
+    qbit-manage -sd 30 --config-file "/config/qbit_manage/qbit_manage.yml" --log-file "/config/qbit_manage/qbit_manage.log" &
     true
-    bashio::log.info "qbit_manage started with config in /app_configs/$HOSTNAME/qbit_manage/qbit_manage.yaml accessible with the Filebrowser addon"
+    bashio::log.info "qbit_manage starting with config in /app_configs/$HOSTNAME/qbit_manage/qbit_manage.yml accessible with the Filebrowser addon"
 
 fi
