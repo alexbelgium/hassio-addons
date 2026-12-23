@@ -17,6 +17,11 @@ if [[ "${SECRET_KEY_BASE:-}" =~ $known_keys ]]; then
     export SECRET_KEY_BASE
 fi
 
+# Finish a database conversion (see below) that was stopped between its two moves
+if [ ! -e /data/pg ] && [ -d /data/pg-old ] && [ -d /data/pg-next ]; then
+    mv /data/pg-next /data/pg
+fi
+
 # Ensure persistence for PGDATA and asset folders
 for folder in pg assets; do
     mkdir -p /data/"$folder"
