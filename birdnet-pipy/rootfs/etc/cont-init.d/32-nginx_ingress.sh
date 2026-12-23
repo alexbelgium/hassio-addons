@@ -18,6 +18,12 @@ sed -i \
     -e "s|proxy_pass http://icecast|proxy_pass http://127.0.0.1|g" \
     /etc/nginx/servers/nginx.conf
 
+# Listen on IPv6 too on the direct port.
+# nginx does not start with an IPv6 address on a host without IPv6
+if [ -f /proc/net/if_inet6 ] && ! grep -q 'listen \[::\]' /etc/nginx/servers/nginx.conf; then
+    sed -i 's/^ *listen 80;/&\n    listen [::]:80;/' /etc/nginx/servers/nginx.conf
+fi
+
 if ! [[ "${ingress_port}" =~ ^[0-9]+$ ]] || [[ "${ingress_port}" -le 0 ]]; then
     bashio::log.info "Ingress not active, disabling nginx service"
     touch /run/nginx-disabled
@@ -40,9 +46,3 @@ sed -i \
     /etc/nginx/servers/ingress.conf
 
 sed -i "s#%%ingress_entry%%#${ingress_entry}#g" /etc/nginx/includes/ingress_params.conf
-
-# Listen on IPv6 too on the direct port.
-# nginx does not start with an IPv6 address on a host without IPv6
-if [ -f /proc/net/if_inet6 ] && ! grep -q 'listen \[::\]' /etc/nginx/servers/nginx.conf; then
-    sed -i 's/^ *listen 80;/&\n    listen [::]:80;/' /etc/nginx/servers/nginx.conf
-fi

@@ -1,6 +1,6 @@
 ## 3.1.0.3 (2026-12-23)
 
-- The direct ports now also answer on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
+- The library port (2205) now also answers on IPv6, when the host has it. The admin port stays on IPv4 only. Connections to the IPv6 address of Home Assistant were refused before
 
 ## 3.1.0.2 (2026-12-22)
 
