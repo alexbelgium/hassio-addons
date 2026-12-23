@@ -48,8 +48,8 @@ See https://www.navidrome.org/docs/usage/configuration-options/ for additional c
 | `data_folder` | str | `/data` | Folder to store application data (DB) |
 | `log_level` | str | `info` | Log level (error, warn, info, debug, trace) |
 | `ssl` | bool | `false` | Enable HTTPS for the web interface |
-| `certfile` | str | | Path for the TLS certificate |
-| `keyfile` | str | | Path for the TLS key file |
+| `certfile` | str | | TLS certificate: a file name in `/ssl`, or a full path |
+| `keyfile` | str | | TLS key: a file name in `/ssl`, or a full path |
 | `default_language` | str | | Default language for the interface |
 | `image_cache_size` | str | | Size of the image cache |
 | `transcoding_cache_size` | str | | Size of the transcoding cache |

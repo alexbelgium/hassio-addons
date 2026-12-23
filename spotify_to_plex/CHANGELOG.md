@@ -1,4 +1,8 @@
- 
+## 1.0.116.1 (2026-12-22)
+
+- Fix: the add-on still contained Spotify to Plex 1.0.104, although it was shown as 1.0.116. Later updates now also change the application
+- Fix: the health check always passed, even with the application down
+
 ## 1.0.116 (2026-12-19)
 - Update to latest version from jjdenhertog/spotify-to-plex
  

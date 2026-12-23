@@ -14,9 +14,8 @@
 # 1 Build Image #
 #################
 
-ARG BUILD_FROM
-
-FROM ${BUILD_FROM}
+ARG BUILD_UPSTREAM="1.0.116"
+FROM jjdenhertog/spotify-to-plex:${BUILD_UPSTREAM}
 
 ##################
 # 2 Modify Image #
@@ -132,4 +131,4 @@ HEALTHCHECK \
     --retries=5 \
     --start-period=30s \
     --timeout=25s \
-    CMD curl -A "HealthCheck: Docker/1.0" -s -f "http://127.0.0.1:${HEALTH_PORT}${HEALTH_URL}" &>/dev/null || exit 1
+    CMD curl -A "HealthCheck: Docker/1.0" -s -f "http://127.0.0.1:${HEALTH_PORT}${HEALTH_URL}" >/dev/null 2>&1 || exit 1

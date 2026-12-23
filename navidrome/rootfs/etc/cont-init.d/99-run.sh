@@ -20,9 +20,12 @@ export ND_BASEURL
 
 if bashio::config.true 'ssl'; then
     bashio::log.info "ssl is enabled"
+    # A plain file name is looked up in /ssl
     ND_TLSCERT=$(bashio::config 'certfile')
+    [[ "$ND_TLSCERT" == /* ]] || ND_TLSCERT="/ssl/$ND_TLSCERT"
     export ND_TLSCERT
     ND_TLSKEY=$(bashio::config 'keyfile')
+    [[ "$ND_TLSKEY" == /* ]] || ND_TLSKEY="/ssl/$ND_TLSKEY"
     export ND_TLSKEY
 fi
 if bashio::config.has_value 'default_language'; then
@@ -46,8 +49,8 @@ if bashio::config.has_value 'password_encryption_key'; then
     export ND_PASSWORDENCRYPTIONKEY
 fi
 if bashio::config.has_value 'scan_schedule'; then
-    ND_SCANSCHEDULE=$(bashio::config 'scan_schedule')
-    export ND_SCANSCHEDULE
+    ND_SCANNER_SCHEDULE=$(bashio::config 'scan_schedule')
+    export ND_SCANNER_SCHEDULE
 fi
 if bashio::config.has_value 'spotify_id'; then
     ND_SPOTIFY_ID=$(bashio::config 'spotify_id')

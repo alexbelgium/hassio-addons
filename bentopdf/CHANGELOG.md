@@ -1,4 +1,7 @@
- 
+## 2.8.12.1 (2026-12-22)
+
+- Fix: the add-on still contained BentoPDF 2.8.8, although it was shown as 2.8.12. Later updates now also change the application
+
 ## 2.8.12 (2026-11-21)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from alam00000/bentopdf (changelog : https://github.com/alam00000/bentopdf/releases)
