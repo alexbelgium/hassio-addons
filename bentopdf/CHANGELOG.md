@@ -1,4 +1,8 @@
- 
+## 2.8.12.1 (2026-12-23)
+
+- Fix: the add-on now really contains BentoPDF 2.8.12. Since 2.8.10 only the version number changed, and the app stayed at 2.8.8
+- Fix: opening `http://<your-ip>:8080` in a browser downloaded a 2-byte file. It now opens the app on port 8443
+
 ## 2.8.12 (2026-11-21)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from alam00000/bentopdf (changelog : https://github.com/alam00000/bentopdf/releases)
