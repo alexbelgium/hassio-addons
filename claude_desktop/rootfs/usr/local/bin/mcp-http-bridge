@@ -20,6 +20,7 @@ import urllib.error
 import urllib.request
 
 CONNECT_RETRY_SECONDS = 60  # Desktop can start before svc-headroom-mcp listens
+SILENCE_SECONDS = 600  # longest wait for a server that accepted the message, as tools can be slow
 
 URL = sys.argv[1]
 TOKEN = os.environ.get("API_ACCESS_TOKEN")
@@ -47,7 +48,7 @@ def connect(headers, message):
     deadline = time.monotonic() + CONNECT_RETRY_SECONDS
     while True:
         try:
-            return urllib.request.urlopen(request("POST", headers, message))
+            return urllib.request.urlopen(request("POST", headers, message), timeout=SILENCE_SECONDS)
         except urllib.error.URLError as error:
             # Refused means that nothing was sent, so a retry cannot run a tool twice
             if not isinstance(error.reason, ConnectionRefusedError) or time.monotonic() > deadline:

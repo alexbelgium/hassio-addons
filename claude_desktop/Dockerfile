@@ -158,14 +158,19 @@ RUN if [ -f /etc/s6-overlay/s6-rc.d/svc-selkies/run ]; then \
         sed -i "1a\set +e" /etc/s6-overlay/s6-rc.d/svc-selkies/run; \
     fi
 
-# 90-ingress.sh edits these lines to keep the desktop closed to other add-ons. If the base image
-# changes them the edit would miss silently, so stop the build instead.
-# hadolint ignore=DL3059,SC2016
+# Selkies serves the whole desktop, without a login unless PASSWORD is set, and cannot restrict who
+# connects. So it listens on a Unix socket, and svc-ingress (nginx) publishes that on port 3000 for
+# Home Assistant's ingress proxy only. The HTTPS port is closed; 90-ingress.sh opens it. With a port in
+# its environment, Selkies would listen there too. The build stops if the base image changes these lines.
+# hadolint ignore=DL3059,SC2015,SC2016
 RUN run=/etc/s6-overlay/s6-rc.d/svc-selkies/run; \
-    grep -qx '# Start Selkies' "$run" && \
-    grep -qF -- '--port="${CUSTOM_PORT:-3000}"' "$run" && \
-    grep -qF -- '--https-port="${CUSTOM_HTTPS_PORT:-3001}"' "$run" || \
-    { echo "svc-selkies/run changed: update 90-ingress.sh"; exit 1; }
+    sed -i -e 's|--port="${CUSTOM_PORT:-3000}"|--unix-socket=/run/selkies-web/web.sock|' \
+        -e 's|--https-port="${CUSTOM_HTTPS_PORT:-3001}"|--https-port=0|' \
+        -e '/^# Start Selkies$/a unset CUSTOM_WS_PORT SELKIES_PORT' "$run" && \
+    grep -q -- '--unix-socket=/run/selkies-web/web.sock' "$run" && \
+    grep -q -- '--https-port=0' "$run" && \
+    grep -q '^unset CUSTOM_WS_PORT SELKIES_PORT$' "$run" || \
+    { echo "svc-selkies/run changed in the base image: update these edits"; exit 1; }
 
 # Modules
 ARG MODULES="00-banner.sh 00-global_var.sh 01-custom_script.sh 00-local_mounts.sh 00-smb_mounts.sh 90-dns_set.sh"
