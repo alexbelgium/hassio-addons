@@ -4,7 +4,7 @@ ARG BUILD_VERSION=2.8.8.1
 # Upstream BentoPDF release to fetch. Tracked separately from BUILD_VERSION so
 # the add-on can carry a local patch counter (e.g. 2.8.8.1) without breaking the
 # release URLs, which only exist for real upstream tags.
-ARG BUILD_UPSTREAM=2.8.8
+ARG BUILD_UPSTREAM="2.8.12"
 
 # Stage 1: Download and extract the BentoPDF Simple Mode dist release (includes
 # bundled WASM). Simple Mode drops the bentopdf.com marketing UI and keeps every
