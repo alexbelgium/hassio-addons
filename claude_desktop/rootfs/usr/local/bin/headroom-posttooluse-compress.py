@@ -53,6 +53,11 @@ TTL_SECONDS = 3600  # matches the headroom MCP server's session TTL
 SKIP_KEYS = {"stderr"}
 
 
+def worth_it(tokens_before: int, saved: int) -> bool:
+    """A few percent are not worth the lost detail, or a retrieve call to get it back."""
+    return saved >= MIN_SAVED_TOKENS and saved * 10 >= tokens_before
+
+
 def self_test() -> int:
     """Exit 0 when the interpreter can import headroom (used at registration time)."""
     try:
@@ -116,8 +121,7 @@ def main() -> int:
         if not isinstance(compressed, str):
             compressed = json.dumps(compressed)
         saved = result.tokens_before - result.tokens_after
-        # Not worth losing detail, or a retrieve call, for a few percent
-        if saved < max(MIN_SAVED_TOKENS, result.tokens_before // 10):
+        if not worth_it(result.tokens_before, saved):
             return None
         if store is None:
             store = get_compression_store()
@@ -149,7 +153,7 @@ def main() -> int:
         # only used here to decide eligibility and annotate the marker.
         tokens_before = max(1, len(original_json) // 4)
         tokens_after = max(1, len(truncated_json) // 4)
-        if tokens_before - tokens_after < MIN_SAVED_TOKENS:
+        if not worth_it(tokens_before, tokens_before - tokens_after):
             return None
         if store is None:
             store = get_compression_store()

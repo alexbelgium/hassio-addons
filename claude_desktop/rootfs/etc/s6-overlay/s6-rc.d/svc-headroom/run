@@ -34,7 +34,7 @@ if bashio::config.true 'install_headroom' && command -v headroom > /dev/null 2>&
     mkdir -p "$HF_HOME"
     chown abc:abc "$HF_HOME" 2> /dev/null || true
     # Load the model with the first request that needs it, not at start: it holds ~350 MB, and
-    # sessions started by Claude Desktop never use this proxy. An env_vars value wins.
+    # sessions started by Claude Desktop connect to Anthropic directly. An env_vars value wins.
     export HEADROOM_KOMPRESS_WARMUP="${HEADROOM_KOMPRESS_WARMUP:-0}"
     bashio::log.info "svc-headroom: starting local Headroom proxy on ${host}:${port}"
     exec s6-setuidgid abc headroom proxy --host "${host}" --port "${port}" --code-aware

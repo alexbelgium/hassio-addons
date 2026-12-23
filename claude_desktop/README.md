@@ -187,27 +187,28 @@ runtime user before TokenSave performs repository discovery.
 ## Headroom behavior
 
 When `install_headroom` is enabled, the add-on registers `headroom mcp serve`
-in Claude Desktop and Claude Code, and starts a supervised Headroom backend on
-`127.0.0.1:8787`. Both clients share one `headroom mcp serve` HTTP server on
-`127.0.0.1:8788` (loopback only, never published); Desktop reaches it through the
-small `mcp-http-bridge` helper, because it only accepts MCP servers with a command.
-
-The backend loads its text compression model (about 350 MB of memory) with the
-first request that needs it. To load it at start, set `HEADROOM_KOMPRESS_WARMUP`
-to `1` in `env_vars`.
+with the explicit local proxy URL in Claude Desktop, then starts a supervised
+Headroom backend on `127.0.0.1:8787`. Claude Code instead connects to one shared
+`headroom mcp serve` HTTP server on `127.0.0.1:8788` (loopback only, never
+published), so sessions no longer start a Headroom MCP process each.
 
 Claude Desktop overrides `ANTHROPIC_BASE_URL`, so Desktop chat deliberately uses
 the MCP integration. The `/usr/local/bin/claude` wrapper routes PATH-based Claude
 Code sessions through `headroom wrap claude --no-proxy`, reusing the supervised
 backend without starting a second proxy.
 
+The backend loads its text compression model (about 350 MB of memory) with the
+first request that needs it. To load it at start, set `HEADROOM_KOMPRESS_WARMUP`
+to `1` in `env_vars`.
+
 With `headroom_auto_compress` enabled (the default), a managed Claude Code
 `PostToolUse` hook additionally compresses large `Bash`/`Grep`/`Glob`/`WebFetch`
 outputs (over ~4000 characters) in **every** session type — terminal, Desktop
 cowork, dispatch, and cron — without the model having to remember to call the
-MCP tools. The original output is kept in Headroom's local store for one hour
-and can always be recovered with `mcp__headroom__headroom_retrieve` using the
-hash printed in the compression marker. Error text (`stderr`) is never
+MCP tools. An output is left untouched when compression would save less than 10%
+or 100 tokens. The original output is kept in Headroom's local store for one hour
+and can be recovered during that time with `mcp__headroom__headroom_retrieve`
+using the hash printed in the compression marker. Error text (`stderr`) is never
 compressed, and plain prose passes through unchanged; the savings come from
 structured output such as JSON dumps, search results, and logs.
 
@@ -344,8 +345,7 @@ To let Claude query and control Home Assistant:
    add-on configuration, then restart the add-on.
 
 The add-on bridges Claude to the integration's stateless Streamable HTTP
-endpoint (`/api/mcp`): Claude Code connects directly, Claude Desktop through
-`mcp-http-bridge`. Override `ha_mcp_url` only if your Home
+endpoint (`/api/mcp`) with `mcp-proxy`. Override `ha_mcp_url` only if your Home
 Assistant instance is not reachable as `homeassistant:8123` from add-ons.
 
 ## Configuring Home Assistant (API helper)
