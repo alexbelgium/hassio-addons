@@ -27,7 +27,7 @@ if bashio::config.true "qbit_manage"; then
     sed -i "/user:/c\  user: '$(bashio::config 'Username')'" /config/qbit_manage/qbit_manage.yml
     # If password is default, correct
     echo "... default password set to homeassistant, change manually in the file if not"
-    sed -i "/pass: \(password\|!ENV QBIT_PASS\)\$/c\  pass: homeassistant" /config/qbit_manage/qbit_manage.yml
+    if [ -z "${QBIT_PASS:-}" ]; then sed -i "/pass: \(password\|!ENV QBIT_PASS\)\$/c\  pass: homeassistant" /config/qbit_manage/qbit_manage.yml; fi
     # Remove the example folders
     sed -i -E '/^  (remote_dir|recycle_bin|torrents_dir|orphaned_dir): "?\/(host\/)?path\//d' /config/qbit_manage/qbit_manage.yml
     # Set root dir

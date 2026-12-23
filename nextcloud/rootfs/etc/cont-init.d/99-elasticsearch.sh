@@ -49,9 +49,10 @@ $LAUNCHER fulltextsearch_elasticsearch:configure "{\"elastic_host\":\"$HOST\"}" 
 
 # Other settings, at first setup only
 if [ -z "$($LAUNCHER config:app:get fulltextsearch_elasticsearch elastic_index)" ]; then
-    $LAUNCHER fulltextsearch_elasticsearch:configure '{"elastic_index":"my_index","analyzer_tokenizer":"standard"}' > /dev/null
     $LAUNCHER fulltextsearch:configure '{"search_platform":"OCA\\FullTextSearch_Elasticsearch\\Platform\\ElasticSearchPlatform"}' > /dev/null
     $LAUNCHER files_fulltextsearch:configure '{"files_pdf":"1","files_office":"1"}' > /dev/null
+    # Last, as it marks the setup as complete
+    $LAUNCHER fulltextsearch_elasticsearch:configure '{"elastic_index":"my_index","analyzer_tokenizer":"standard"}' > /dev/null
 fi
 
 if $LAUNCHER fulltextsearch:test &> /dev/null; then
