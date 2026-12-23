@@ -134,8 +134,8 @@ you.
 
 ## 9. Merge and after
 
-Merge only when the maintainer asked for it, and **squash**: the builder cannot revert a merge
-commit. Then run `post_merge_check.sh <PR>`. It waits for the Builder and checks that the change is
+Merge only when the maintainer asked for it, and **squash**: one commit per PR is
+easier to revert or reland. Then run `post_merge_check.sh <PR>`. It waits for the Builder and checks that the change is
 still on master, because the builder reverts a push whose build fails, even for a registry outage. On a failure, read the `Image build failed` issue it prints and fix on a new branch.
 
 A passing build shows that the image builds, not that the change works. Where the add-on is

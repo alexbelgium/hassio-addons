@@ -1,3 +1,7 @@
+## 2.17.0.2 (2026-12-22)
+
+- Fix: the health check tested the wrong port, so the add-on was always shown as unhealthy, and could be restarted again and again if its watchdog was on
+
 ## 2.17.0.1 (2026-12-22)
 - The add-on is now stopped during its Home Assistant backup (`backup: cold`), so the files of its PostgreSQL database are consistent
 

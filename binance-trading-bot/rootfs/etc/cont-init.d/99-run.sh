@@ -23,7 +23,8 @@ bashio::log.info "Starting mongod"
 # Starting app #
 ################
 cd /srv || true
-npm start docker-entrypoint.sh &
+# What "npm start" runs, without keeping npm in memory
+node dist/server.js &
 bashio::log.info "Starting binance bot"
 
 #########################

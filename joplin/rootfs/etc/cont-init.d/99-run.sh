@@ -157,5 +157,6 @@ fi
 
 bashio::log.info 'Starting Joplin. Initial user is "admin@localhost" with password "admin"'
 
-cd /home/joplin || exit 1
-exec npm --prefix packages/server start
+# What "npm start" runs, without keeping npm in memory
+cd /home/joplin/packages/server || exit 1
+exec node dist/index.js
