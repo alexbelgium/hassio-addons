@@ -338,8 +338,6 @@ if bashio::config.true 'enable_ha_mcp'; then
     fi
     if [ -z "$HA_MCP_TOKEN" ]; then
         bashio::log.warning "enable_ha_mcp is on but ha_mcp_token is empty; set a Home Assistant long-lived access token (Profile -> Security) and enable the 'Model Context Protocol Server' integration"
-    elif ! command -v mcp-proxy &> /dev/null; then
-        bashio::log.warning "mcp-proxy is not available; cannot register the Home Assistant MCP server"
     else
         HA_MCP_ENABLED=true
         bashio::log.info "Registering the Home Assistant MCP server (${HA_MCP_URL})"
@@ -350,11 +348,9 @@ fi
 #
 # Every stdio MCP server is a separate process *per client*, and Claude Desktop starts another
 # full set for each Claude Code session it hosts — so a server registered in both clients is
-# paid for several times over. Measured on a live add-on with three sets running, the private
-# (non-shared) resident cost was roughly 54 MB per extra `headroom mcp serve`, 45 MB per extra
-# `mcp-proxy`, and only ~11 MB and ~2 MB for `codex` and `tokensave`, which share most of their
-# pages. Registering a server only where it is actually used is therefore the cheapest lever
-# available; these two options expose that choice.
+# paid for several times over. The managed entries are small (see the bridge below), but
+# registering a server only where it is actually used still saves processes and tool listings;
+# these two options expose that choice.
 #
 # Defaults keep every enabled server in both clients, i.e. the pre-existing behaviour.
 MCP_ALL_SERVERS="headroom tokensave homeassistant codex"
@@ -406,12 +402,10 @@ MCP_SERVERS_CODE="$(mcp_client_list 'mcp_servers_code')"
 bashio::log.info "MCP servers for Claude Desktop: ${MCP_SERVERS_DESKTOP}"
 bashio::log.info "MCP servers for Claude Code: ${MCP_SERVERS_CODE}"
 
-HEADROOM_ENABLED="$HEADROOM_ENABLED" HEADROOM_BIN="$(command -v headroom || echo headroom)" \
-    HEADROOM_HF_HOME="${HOME}/.headroom/hf" \
+HEADROOM_ENABLED="$HEADROOM_ENABLED" \
     TOKENSAVE_ENABLED="$TOKENSAVE_ENABLED" TOKENSAVE_BIN="$(command -v tokensave || echo tokensave)" \
     CODEX_ENABLED="$CODEX_ENABLED" CODEX_BIN="$CODEX_BIN" CODEX_SANDBOX_MODE="$CODEX_SANDBOX_MODE" \
     HA_MCP_ENABLED="$HA_MCP_ENABLED" HA_MCP_URL="$HA_MCP_URL" HA_MCP_TOKEN="$HA_MCP_TOKEN" \
-    MCP_PROXY_BIN="$(command -v mcp-proxy || echo mcp-proxy)" \
     MCP_SERVERS_DESKTOP="$MCP_SERVERS_DESKTOP" MCP_SERVERS_CODE="$MCP_SERVERS_CODE" \
     CLAUDE_DESKTOP_CONFIG="$CLAUDE_DESKTOP_CONFIG" CLAUDE_CODE_CONFIG="$CLAUDE_CODE_CONFIG" \
     python3 - <<'PY' || bashio::log.warning "Unable to update the MCP server registrations automatically"
@@ -419,26 +413,25 @@ import json
 import os
 from pathlib import Path
 
-# Command basenames that mark an entry as ours. Codex lists both its old registration
-# (`codex mcp-server`) and the current one (`codex-mcp`) so existing installs are migrated.
+# Command basenames that mark an entry as ours. Older registrations stay listed (`headroom mcp
+# serve`, `mcp-proxy`, `codex mcp-server`) so existing installs are migrated.
 MANAGED_BASENAMES = {
-    "headroom": ("headroom",),
+    "headroom": ("headroom", "mcp-http-bridge"),
     "tokensave": ("tokensave",),
-    "homeassistant": ("mcp-proxy",),
+    "homeassistant": ("mcp-proxy", "mcp-http-bridge"),
     "codex": ("codex", "codex-mcp"),
 }
 
+# Claude Desktop only accepts servers with a command ("MCP servers in claude_desktop_config.json
+# need a command, not a URL"), and runs several sets of them. mcp-http-bridge connects each set
+# to the HTTP server that runs anyway, for a few MB instead of ~80 MB per `headroom mcp serve`
+# and ~45 MB per `mcp-proxy`.
+BRIDGE = "/usr/local/bin/mcp-http-bridge"
+HEADROOM_MCP_URL = "http://127.0.0.1:8788/mcp"
+
 desired = {}
 if os.environ["HEADROOM_ENABLED"] == "true":
-    desired["headroom"] = {
-        "command": os.environ["HEADROOM_BIN"],
-        "args": ["mcp", "serve", "--proxy-url", "http://127.0.0.1:8787"],
-        # The MCP server is a separate process from the svc-headroom proxy longrun and does
-        # not inherit its HF_HOME export, so Kompress falls back to the default (tmpfs, wiped
-        # every restart) cache dir, never finds the model, and silently no-ops every
-        # compression request. Point it at the same persistent cache the proxy warms.
-        "env": {"HF_HOME": os.environ["HEADROOM_HF_HOME"]},
-    }
+    desired["headroom"] = {"command": BRIDGE, "args": [HEADROOM_MCP_URL]}
 if os.environ["TOKENSAVE_ENABLED"] == "true":
     desired["tokensave"] = {"command": os.environ["TOKENSAVE_BIN"], "args": ["serve"]}
 if os.environ["CODEX_ENABLED"] == "true":
@@ -455,23 +448,14 @@ if os.environ["CODEX_ENABLED"] == "true":
         "args": ["--sandbox", os.environ["CODEX_SANDBOX_MODE"]],
     }
 if os.environ["HA_MCP_ENABLED"] == "true":
-    # Home Assistant's MCP Server integration speaks stateless Streamable HTTP on /api/mcp;
-    # mcp-proxy defaults to SSE, so the transport flags are required.
+    # Home Assistant's MCP Server integration speaks stateless Streamable HTTP on /api/mcp.
     desired["homeassistant"] = {
-        "command": os.environ["MCP_PROXY_BIN"],
-        "args": ["--transport=streamablehttp", "--stateless", os.environ["HA_MCP_URL"]],
+        "command": BRIDGE,
+        "args": [os.environ["HA_MCP_URL"]],
         "env": {"API_ACCESS_TOKEN": os.environ["HA_MCP_TOKEN"]},
     }
 
-# Claude Code speaks Streamable HTTP MCP natively, so pointing it straight at Home Assistant
-# removes the mcp-proxy bridge process entirely — it exists only to translate stdio to the HTTP
-# transport Home Assistant already serves. That bridge was the most expensive duplicate
-# measured (~45 MB of private RSS per copy, one per Claude Code session).
-#
-# Claude Desktop keeps the stdio bridge. Its bundled MCP SDK does contain a remote transport,
-# but the shape `claude_desktop_config.json` accepts for a remote entry — and whether it
-# persists a static bearer header — could not be confirmed, and a wrong guess would silently
-# break Home Assistant access in Desktop. Revisit once that schema is verified upstream.
+# Claude Code speaks Streamable HTTP MCP natively, so it needs no bridge process at all.
 HTTP_CODE_ENTRIES = {}
 if os.environ["HA_MCP_ENABLED"] == "true":
     HTTP_CODE_ENTRIES["homeassistant"] = {
@@ -479,11 +463,9 @@ if os.environ["HA_MCP_ENABLED"] == "true":
         "url": os.environ["HA_MCP_URL"],
         "headers": {"Authorization": "Bearer " + os.environ["HA_MCP_TOKEN"]},
     }
-# Headroom is the same story: one `headroom mcp serve` per Claude Code session cost ~75 MiB each,
-# so Claude Code gets the single shared instance run by the svc-headroom-mcp service (loopback
-# only). Desktop keeps stdio.
+# Headroom: the single shared instance run by the svc-headroom-mcp service (loopback only).
 if os.environ["HEADROOM_ENABLED"] == "true":
-    HTTP_CODE_ENTRIES["headroom"] = {"type": "http", "url": "http://127.0.0.1:8788/mcp"}
+    HTTP_CODE_ENTRIES["headroom"] = {"type": "http", "url": HEADROOM_MCP_URL}
 
 # An entry is add-on-managed when its command is one of our binaries living outside the
 # persistent home. Matching on the basename (rather than the exact path recorded at write

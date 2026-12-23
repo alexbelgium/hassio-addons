@@ -1,4 +1,7 @@
  
+## 20261223.2 (2026-12-23)
+- Lower memory use: Claude Desktop now shares the Headroom MCP server that already runs for Claude Code, and reaches Home Assistant through a small relay (about 10 MB) instead of starting `headroom mcp serve` (about 80 MB) and `mcp-proxy` (about 45 MB) for each set of MCP servers. The add-on's own `headroom` and `homeassistant` entries in `claude_desktop_config.json` are converted at startup. If you go back to an earlier version, delete these two entries from that file before starting it, so that they are written again
+
 ## 20261223 (2026-12-23)
 - Lower memory use: the Headroom proxy loads its text compression model (about 350 MB) with the first request that needs it, instead of at every start. Claude Code sessions started by Claude Desktop connect to Anthropic directly and do not need it. Set `HEADROOM_KOMPRESS_WARMUP` to `1` in `env_vars` for the previous behaviour
 - The managed CLAUDE.md guidance no longer tells Claude to compress content it has already read, which would make it write the content out again. It now only explains the compression markers

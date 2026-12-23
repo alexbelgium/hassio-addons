@@ -186,11 +186,11 @@ runtime user before TokenSave performs repository discovery.
 
 ## Headroom behavior
 
-When `install_headroom` is enabled, the add-on registers `headroom mcp serve`
-with the explicit local proxy URL in Claude Desktop, then starts a supervised
-Headroom backend on `127.0.0.1:8787`. Claude Code instead connects to one shared
-`headroom mcp serve` HTTP server on `127.0.0.1:8788` (loopback only, never
-published), so sessions no longer start a Headroom MCP process each.
+When `install_headroom` is enabled, the add-on starts a supervised
+Headroom backend on `127.0.0.1:8787` and one shared `headroom mcp serve` HTTP
+server on `127.0.0.1:8788` (loopback only, never published). Claude Code connects
+to that server directly. Claude Desktop only accepts MCP servers with a command, so
+it connects through `mcp-http-bridge`, a small relay (about 10 MB) shipped with the add-on.
 
 Claude Desktop overrides `ANTHROPIC_BASE_URL`, so Desktop chat deliberately uses
 the MCP integration. The `/usr/local/bin/claude` wrapper routes PATH-based Claude
@@ -345,7 +345,7 @@ To let Claude query and control Home Assistant:
    add-on configuration, then restart the add-on.
 
 The add-on bridges Claude to the integration's stateless Streamable HTTP
-endpoint (`/api/mcp`) with `mcp-proxy`. Override `ha_mcp_url` only if your Home
+endpoint (`/api/mcp`): Claude Code directly, Claude Desktop through `mcp-http-bridge`. Override `ha_mcp_url` only if your Home
 Assistant instance is not reachable as `homeassistant:8123` from add-ons.
 
 ## Configuring Home Assistant (API helper)

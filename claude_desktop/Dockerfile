@@ -71,7 +71,7 @@ RUN curl -fsSL --retry 3 --retry-delay 2 \
 # cannot alter executables elsewhere in the image.
 COPY rootfs/ /
 RUN find /etc/cont-init.d /etc/s6-overlay /defaults /usr/local/bin -type f \
-        \( -name "*.sh" -o -name "run" -o -name "finish" -o -name "ha-cli" -o -name "codex-login" -o -name "codex-mcp" \) -print -exec chmod +x {} \; && \
+        \( -name "*.sh" -o -name "run" -o -name "finish" -o -name "ha-cli" -o -name "codex-login" -o -name "codex-mcp" -o -name "mcp-http-bridge" \) -print -exec chmod +x {} \; && \
     chmod +x /usr/local/bin/claude
 
 # Uses /bin for compatibility purposes
@@ -221,7 +221,7 @@ RUN set -eux; \
     hadolint --version; actionlint -version; rtk --version; tokensave --version
 
 # Install only the Headroom proxy, code-compression, and MCP features used by this add-on,
-# plus mcp-proxy (stdio->HTTP bridge for the Home Assistant MCP server) and uv (fast
+# plus mcp-proxy (stdio->HTTP bridge, for MCP servers that users add themselves) and uv (fast
 # installer used for the additional_pip option). The `proxy` extra already ships the ONNX
 # runtime + transformers needed by the Kompress compressor — the `ml` extra (full PyTorch,
 # ~5 GB with CUDA wheels) is deliberately NOT installed; svc-headroom pre-warms the ONNX
