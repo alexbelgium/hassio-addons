@@ -126,21 +126,6 @@ if ! grep -qF '[d]aily_plot' "$RESTART_SCRIPT"; then
     sed -i '/systemctl stop birdnet_recording.service/a sudo pkill -f "[d]aily_plot.py --daemon|/usr/local/bin/[b]irdnet_recording.sh|[f]fmpeg .*StreamData/.*wav|[a]record .*StreamData/.*wav" || true' "$RESTART_SCRIPT"
 fi
 
-# Redraw the daily charts only when there is something new
-# daily_plot.py redraws every 2 minutes, day and night. Skip the round when the
-# database file did not change; the hour is part of the check because the charts
-# highlight the current one.
-DAILY_PLOT="$HOME/BirdNET-Pi/scripts/daily_plot.py"
-if ! grep -q "st_mtime" "$DAILY_PLOT"; then
-    echo "... redrawing the daily charts only when the database changed"
-    sed -i '/^def main(daemon, sleep_m):/,/^    while True:/{
-/^    while True:/{
-i\    drawn = None
-a\        state = (os.stat(DB_PATH).st_mtime, datetime.now().hour)\n        if daemon and state == drawn:\n            sleep(60 * sleep_m)\n            continue\n        drawn = state
-}
-}' "$DAILY_PLOT"
-fi
-
 # Send services log to container logs
 echo "... redirecting services logs to container logs"
 while IFS= read -r file; do

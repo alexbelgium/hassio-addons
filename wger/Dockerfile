@@ -53,7 +53,7 @@ ENV SYNC_EXERCISES_ON_STARTUP=True \
 # source files for changes every second. Threads, because one plain worker serves one request
 # at a time.
 ENV WGER_USE_GUNICORN=True \
-    GUNICORN_CMD_ARGS="--worker-class gthread --threads 8 --timeout 240"
+    GUNICORN_CMD_ARGS="--threads 8"
 
 # PowerSync defaults. Inert unless 89-powersync-run.sh starts the service: PS_PORT and
 # PS_JWKS_URL are read only by PowerSync itself, and the wger settings already default
