@@ -14,7 +14,7 @@
 # 1 Build Image #
 #################
 
-ARG BUILD_UPSTREAM="2.63.4"
+ARG BUILD_UPSTREAM="2.64.0"
 # Static files, identical on every arch: build them natively instead of under QEMU
 FROM --platform=$BUILDPLATFORM node:20-alpine AS web
 ARG BUILD_UPSTREAM
@@ -68,7 +68,7 @@ RUN conf=/etc/nginx/conf.d/default.conf && \
     grep -q "$listen" "$conf" && \
     sed -i \
         -e "/$listen/a\    sub_filter '<head>' '<head><base href=\"/\">';" \
-        -e "s/$listen/    listen 8100;\n    listen [::]:8100;\n    access_log off;/" "$conf"
+        -e "s/$listen/    listen 8100;\n    access_log off;/" "$conf"
 
 ################
 # 4 Entrypoint #
