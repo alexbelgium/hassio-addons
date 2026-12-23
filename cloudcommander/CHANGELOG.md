@@ -1,3 +1,7 @@
+## 20.0.2.2 (2026-12-22)
+
+- Security: a `--password` written in `CUSTOM_OPTIONS`, as the add-on advises, is no longer shown in the log
+
 ## 20.0.2.1 (2026-12-22)
 
 - The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged

@@ -8,11 +8,25 @@ set -e
 #####################
 
 export ALLOWED_HOSTS=$(bashio::config 'ALLOWED_HOSTS') && bashio::log.blue "ALLOWED_HOSTS=$ALLOWED_HOSTS"
-export SECRET_KEY=$(bashio::config 'SECRET_KEY') && bashio::log.blue "SECRET_KEY=******"
+export SECRET_KEY=$(bashio::config 'SECRET_KEY')
+# The default value is public: use a random key instead, kept across restarts
+if [ "$SECRET_KEY" = "YOUR_SECRET_KEY" ]; then
+    KEY_FILE=/data/secret_key
+    if [ ! -s "$KEY_FILE" ]; then
+        (umask 077 && head -c 48 /dev/urandom | base64 -w 0 > "$KEY_FILE")
+    fi
+    SECRET_KEY=$(cat "$KEY_FILE")
+fi
+bashio::log.blue "SECRET_KEY=******"
 export DEBUG=$(bashio::config 'DEBUG') && bashio::log.blue "DEBUG=$DEBUG"
 export AI_MODEL_NAME=$(bashio::config 'AI_MODEL_NAME') && bashio::log.blue "AI_MODEL_NAME=$AI_MODEL_NAME"
 export AI_API_KEY=$(bashio::config 'AI_API_KEY') && bashio::log.blue "AI_API_KEY=******"
-export AI_RATELIMIT=$(bashio::config 'AI_RATELIMIT') && bashio::log.blue "AI_RATELIMIT=$AI_RATELIMIT"
+if bashio::config.has_value 'AI_RATELIMIT'; then
+    export AI_RATELIMIT=$(bashio::config 'AI_RATELIMIT') && bashio::log.blue "AI_RATELIMIT=$AI_RATELIMIT"
+else
+    # Upstream default: Tandoor fails on an empty value
+    export AI_RATELIMIT="60/hour"
+fi
 
 CSRF_TRUSTED_ORIGINS="http://localhost"
 for element in ${ALLOWED_HOSTS//,/ }; do # Separate comma separated values
