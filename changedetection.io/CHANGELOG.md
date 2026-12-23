@@ -1,3 +1,7 @@
+## 0.71.4.2 (2026-12-23)
+
+- The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
+
 ## 0.71.4.1 (2026-12-22)
 
 - The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged

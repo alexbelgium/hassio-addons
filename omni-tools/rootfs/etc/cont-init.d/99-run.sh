@@ -5,6 +5,12 @@
 # Starts omni-tools
 # ==============================================================================
 
+# Listen on IPv6 too. The nginx image does it only for its own default.conf.
+# nginx does not start with an IPv6 address on a host without IPv6
+if [ -f /proc/net/if_inet6 ] && ! grep -q 'listen \[::\]' /etc/nginx/conf.d/default.conf; then
+    sed -i 's/^ *listen  *80;/&\n    listen [::]:80;/' /etc/nginx/conf.d/default.conf
+fi
+
 # Start omni-tools container content
 bashio::log.info "Starting application"
 # Backgrounded on purpose. ha_entrypoint.sh runs every cont-init.d script in the

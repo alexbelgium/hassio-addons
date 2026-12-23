@@ -134,6 +134,6 @@ schema:
 slug: ente
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "4.4.28.12"
+version: "4.4.28.13"
 video: true
 webui: http://[HOST]:[PORT:3000]

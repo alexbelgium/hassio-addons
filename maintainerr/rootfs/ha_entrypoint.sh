@@ -43,6 +43,11 @@ export DATA_DIR
 # ─── Start nginx for ingress ─────────────────────────────────────────────────
 nginx &
 
+# ─── Listen on IPv6 too when the host has it (the image sets IPv4 only) ─────
+if [ "${UI_HOSTNAME:-0.0.0.0}" = "0.0.0.0" ] && [ -f /proc/net/if_inet6 ]; then
+    export UI_HOSTNAME="::"
+fi
+
 # ─── Start Maintainerr as unprivileged node user ─────────────────────────────
 echo "[Maintainerr] Starting application on port ${UI_PORT:-6246}..."
 exec gosu node /opt/app/start.sh

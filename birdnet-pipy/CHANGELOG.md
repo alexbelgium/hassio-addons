@@ -1,3 +1,7 @@
+## 0.8.13.3 (2026-12-23)
+
+- The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
+
 ## 0.8.13.2 (2026-12-22)
 
 - Removed the options `localdisks`, `networkdisks`, `cifs*`, `ssl`, `certfile` and `keyfile`: nothing in this add-on uses them

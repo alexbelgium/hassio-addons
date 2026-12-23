@@ -88,4 +88,4 @@ schema:
   data_location: str
 slug: birdnet-pipy
 url: https://github.com/alexbelgium/hassio-addons/tree/master/birdnet-pipy
-version: "0.8.13.2"
+version: "0.8.13.3"

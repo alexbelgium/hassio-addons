@@ -1,3 +1,7 @@
+## 4.4.28.13 (2026-12-23)
+
+- The direct ports now also answer on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
+
 ## 4.4.28.12 (2026-12-22)
 
 - Fix: photos could not be uploaded or opened from a phone or another computer, because the add-on told them to use `127.0.0.1`, their own address. The photo storage is now published on port 3200, at the host of `ENTE_ENDPOINT_URL`
