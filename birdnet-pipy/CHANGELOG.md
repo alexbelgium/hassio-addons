@@ -1,3 +1,7 @@
+## 0.8.13.2 (2026-12-22)
+
+- Removed the options `localdisks`, `networkdisks`, `cifs*`, `ssl`, `certfile` and `keyfile`: nothing in this add-on uses them
+
 ## 0.8.13.1 (2026-12-22)
 
 - The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged

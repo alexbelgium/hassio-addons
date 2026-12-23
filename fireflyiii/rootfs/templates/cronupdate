@@ -2,14 +2,17 @@
 # shellcheck shell=bash
 set -e
 
+# shellcheck disable=SC1091
+. /run/fireflyiii.env
+
 (
 bashio::log.info "Running update according to defined schedule"
 chown -R www-data:www-data /var/www/html/storage
 
 if bashio::config.true 'silent'; then
     bashio::log.warning "Silent mode activated. Only errors will be shown. Please disable in addon options if you need to debug"
-    su -l www-data -s /bin/bash -c "/usr/local/bin/php /var/www/html/artisan firefly:cron" >/dev/null
+    sudo -Eu www-data /usr/local/bin/php /var/www/html/artisan firefly-iii:cron >/dev/null
 else
-    su -l www-data -s /bin/bash -c "/usr/local/bin/php /var/www/html/artisan firefly:cron"
+    sudo -Eu www-data /usr/local/bin/php /var/www/html/artisan firefly-iii:cron
 fi
 ) &>/proc/1/fd/1

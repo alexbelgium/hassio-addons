@@ -1,3 +1,7 @@
+## 2.63.23.3 (2026-12-22)
+
+- Documentation: with `NoAuth: false`, the first password is not `admin` but a random one, shown once in the add-on log
+
 ## 2.63.23.2 (2026-12-22)
 
 - The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged

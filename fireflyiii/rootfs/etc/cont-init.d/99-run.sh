@@ -207,6 +207,10 @@ if bashio::config.has_value 'Updates'; then
     # Sets cron to run with www-data user
     # sed -i 's|root|www-data|g' /etc/crontab
 
+    # Settings for cronupdate, as cron does not pass them (contains passwords: root only)
+    # Without the read-only variables of bashio, which cronupdate cannot set again
+    (umask 077 && export -p | grep -v '^declare -[a-z]*r' > /run/fireflyiii.env)
+
     # Starts cron
     service cron start
 fi

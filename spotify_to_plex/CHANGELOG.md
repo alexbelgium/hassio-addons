@@ -1,3 +1,7 @@
+## 1.0.116.2 (2026-12-23)
+
+- Fix: the health check always passed, even with the application down
+
 ## 1.0.116.1 (2026-12-23)
 
 - Fix: the add-on now really contains Spotify to Plex 1.0.116. Until now only the version number changed, and the app stayed at 1.0.104
