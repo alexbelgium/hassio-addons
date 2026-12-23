@@ -107,7 +107,7 @@ env_vars:
     value: "-Xms256M -Xmx512M"
 ```
 
-The second value is the limit. A lower limit can make large queries or heavy indexing fail with `circuit_breaking_exception` or out-of-memory errors; remove the entry to go back to 1 GB. For heavy indexing, `-Xms1024M -Xmx1024M` reserves the whole heap at startup, as versions before 8.19.26.3 did. Do not set it to an empty value: Elasticsearch would then size its heap automatically from the memory available to the container.
+The second value is the limit. A lower limit can make large queries or heavy indexing fail with `circuit_breaking_exception` or out-of-memory errors; remove the entry to go back to 1 GB. For heavy indexing, `-Xms1024M -Xmx1024M` reserves the whole heap at startup, as versions before 8.19.26.3 did. Equal values are required if you enforce the Elasticsearch bootstrap checks or run a cluster. Do not set it to an empty value: Elasticsearch would then size its heap automatically from the memory available to the container.
 
 ### Security
 
