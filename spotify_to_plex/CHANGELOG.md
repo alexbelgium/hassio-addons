@@ -1,4 +1,7 @@
- 
+## 1.0.116.1 (2026-12-23)
+
+- Fix: the add-on now really contains Spotify to Plex 1.0.116. Until now only the version number changed, and the app stayed at 1.0.104
+
 ## 1.0.116 (2026-12-19)
 - Update to latest version from jjdenhertog/spotify-to-plex
  
