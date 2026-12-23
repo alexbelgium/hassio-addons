@@ -85,7 +85,7 @@ if [[ "$STATIC_ENABLED" == "true" ]]; then
     STATIC_LOCATION="${STATIC_PREFIX%/}/"
     STATIC_REDIRECT=""
     if [[ "$STATIC_LOCATION" != "/" ]]; then
-        STATIC_REDIRECT="location = ${STATIC_LOCATION%/} { absolute_redirect off; return 301 ${STATIC_LOCATION}\$is_args\$args; }"
+        STATIC_REDIRECT="location = ${STATIC_LOCATION%/} { absolute_redirect off; return 301 \$uri/\$is_args\$args; }"
     fi
 
     cat > "$STATIC_CONF" << NGINX_EOF
