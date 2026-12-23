@@ -48,7 +48,9 @@ This addon is based on the official Gramps Web project: https://github.com/gramp
 
 ---
 
-Webui can be found at <http://homeassistant:5000>.
+Webui can be found through Home Assistant ingress, or directly at <http://homeassistant:5000>.
+
+Gramps Web keeps its own login on both. Use the direct port for single sign-on (OIDC), for the mobile apps and desktop sync, and to share links with people outside Home Assistant. `GRAMPSWEB_BASE_URL` is the address of the direct port (it is used in e-mails), not the ingress one.
 
 ### Options
 
