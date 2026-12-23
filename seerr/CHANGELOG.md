@@ -1,3 +1,7 @@
+## 3.5.2.2 (2026-12-23)
+
+- Lower memory use (about 30 MB): the server is started directly, npm no longer stays in memory
+
 ## 3.5.2.1 (2026-12-22)
 
 - The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged

@@ -1,3 +1,7 @@
+## 0.0.101.4 (2026-12-23)
+
+- Lower memory use (about 20 MB): the bot is started directly, npm no longer stays in memory
+
 ## 0.0.101.3 (2026-12-22)
 
 - The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged

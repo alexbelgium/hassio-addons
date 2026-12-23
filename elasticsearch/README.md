@@ -75,7 +75,7 @@ This addon has no web interface - it provides API endpoints for other applicatio
 ### Options
 
 No configuration options are available through the addon interface. Elasticsearch is pre-configured for single-node operation with:
-- Memory allocation: 1GB heap (ES_JAVA_OPTS, see [Reducing memory use](#reducing-memory-use))
+- Memory allocation: 256MB heap at startup, growing up to 1GB (ES_JAVA_OPTS, see [Reducing memory use](#reducing-memory-use))
 - Discovery type: single-node
 - Memory lock: enabled
 - Tini subreaper: enabled
@@ -99,15 +99,15 @@ Elasticsearch settings can be set through variables named `ES_SETTING_<SETTING_W
 
 ### Reducing memory use
 
-Elasticsearch reserves its whole heap (1 GB by default) at startup. On a small host with a light workload, halve it through `env_vars`:
+Elasticsearch starts with a 256 MB heap and grows it up to 1 GB when the workload needs it. On a small host with a light workload, lower the limit through `env_vars`:
 
 ```yaml
 env_vars:
   - name: ES_JAVA_OPTS
-    value: "-Xms512M -Xmx512M"
+    value: "-Xms256M -Xmx512M"
 ```
 
-Keep both values equal. A smaller heap can make large queries or heavy indexing fail with `circuit_breaking_exception` or out-of-memory errors; remove the entry to go back to 1 GB. Do not set it to an empty value: Elasticsearch would then size its heap automatically from the memory available to the container.
+The second value is the limit. A lower limit can make large queries or heavy indexing fail with `circuit_breaking_exception` or out-of-memory errors; remove the entry to go back to 1 GB. For heavy indexing, `-Xms1024M -Xmx1024M` reserves the whole heap at startup, as versions before 8.19.26.3 did. Equal values are required if you enforce the Elasticsearch bootstrap checks or run a cluster. Do not set it to an empty value: Elasticsearch would then size its heap automatically from the memory available to the container.
 
 ### Security
 
