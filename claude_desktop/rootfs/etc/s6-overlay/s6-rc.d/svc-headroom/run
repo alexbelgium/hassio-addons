@@ -26,13 +26,16 @@ if bashio::config.true 'install_headroom' && command -v headroom > /dev/null 2>&
     # nothing else is needed here — the proxy's own request path already downloads a
     # missing model in the background on first use (ensure_background_load) and passes
     # requests through uncompressed until it lands, so this self-heals within a couple of
-    # requests on the first boot and loads instantly (eager preload) on every boot after.
+    # requests on the first boot.
     # A synchronous pre-warm was tried here and removed: it blocked the port bind for up
     # to the download's duration, which left the settings-managed ANTHROPIC_BASE_URL
     # (see 82-claude_tools.sh) pointing at a proxy that wasn't listening yet.
     export HF_HOME="${HOME}/.headroom/hf"
     mkdir -p "$HF_HOME"
     chown abc:abc "$HF_HOME" 2> /dev/null || true
+    # Load the model with the first request that needs it, not at start: it holds ~350 MB, and
+    # sessions started by Claude Desktop never use this proxy. An env_vars value wins.
+    export HEADROOM_KOMPRESS_WARMUP="${HEADROOM_KOMPRESS_WARMUP:-0}"
     bashio::log.info "svc-headroom: starting local Headroom proxy on ${host}:${port}"
     exec s6-setuidgid abc headroom proxy --host "${host}" --port "${port}" --code-aware
 fi

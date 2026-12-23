@@ -1,4 +1,12 @@
  
+## 20261223 (2026-12-23)
+- Lower memory use, with the same features:
+  - The Headroom proxy loads its text compression model (about 350 MB) with the first request that needs it instead of at every start. Sessions started by Claude Desktop never use this proxy. Set `HEADROOM_KOMPRESS_WARMUP` to `1` in `env_vars` for the previous behaviour
+  - Claude Desktop now shares the Headroom MCP server that already runs for Claude Code, and connects to Home Assistant through the same small new `mcp-http-bridge` helper. This replaces a `headroom mcp serve` (about 80 MB) and an `mcp-proxy` (about 45 MB) in each set of MCP servers that Desktop starts. Existing managed entries are migrated; your own entries are left untouched
+- Fewer wasted tokens:
+  - The managed CLAUDE.md guidance no longer tells Claude to compress content it has already read: that made it write the content out again. It now only explains the compression markers
+  - The auto-compression hook leaves an output untouched when it would save less than 10% or 100 tokens
+
 ## 20261219 (2026-12-19)
 - Update to latest version from aaddrick/claude-desktop-debian (changelog : https://github.com/aaddrick/claude-desktop-debian/releases)
 - Upstream tag : v3.3.26+claude19.39161.1

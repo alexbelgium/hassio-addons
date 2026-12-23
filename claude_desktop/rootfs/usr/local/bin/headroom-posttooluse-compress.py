@@ -47,7 +47,7 @@ def _int_env(name: str, default: str) -> int:
 
 
 MIN_CHARS = _int_env("HEADROOM_HOOK_MIN_CHARS", "4000")
-MIN_SAVED_TOKENS = _int_env("HEADROOM_HOOK_MIN_SAVED_TOKENS", "50")
+MIN_SAVED_TOKENS = _int_env("HEADROOM_HOOK_MIN_SAVED_TOKENS", "100")  # the marker alone costs ~60
 ARRAY_KEEP = _int_env("HEADROOM_HOOK_ARRAY_KEEP", "40")
 TTL_SECONDS = 3600  # matches the headroom MCP server's session TTL
 SKIP_KEYS = {"stderr"}
@@ -116,7 +116,8 @@ def main() -> int:
         if not isinstance(compressed, str):
             compressed = json.dumps(compressed)
         saved = result.tokens_before - result.tokens_after
-        if saved < MIN_SAVED_TOKENS:
+        # Not worth losing detail, or a retrieve call, for a few percent
+        if saved < max(MIN_SAVED_TOKENS, result.tokens_before // 10):
             return None
         if store is None:
             store = get_compression_store()
