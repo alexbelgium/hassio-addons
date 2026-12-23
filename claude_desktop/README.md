@@ -61,7 +61,7 @@ Git synchronization hooks. A repository is indexed only when it is listed in
 
 ## Features
 
-- Claude Desktop in single-app Selkies mode with Home Assistant ingress (native HTTP port 3000; do not override `CUSTOM_PORT` or `SUBFOLDER` when using ingress).
+- Claude Desktop in single-app Selkies mode with Home Assistant ingress. Port 3000 only answers Home Assistant's ingress proxy. The direct HTTPS port 3001 opens when you publish it in the Network section, or set a `PASSWORD`; without either it stays closed, also to other add-ons. Do not override `SUBFOLDER` when using ingress.
 - Official Claude Code stable package powering Desktop cowork/dispatch
   sessions.
 - Persistent `$HOME` at the configured `data_location` (default `/data/data`),
