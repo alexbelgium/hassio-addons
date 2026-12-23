@@ -1,4 +1,7 @@
  
+## 3.5.4.3 (2026-12-23)
+- Fixed: the add-on did not start (3.5.4.2), or started without HTTPS (before), when the certificate or private key in `/ssl` was readable by root only
+ 
 ## 3.5.4.2 (2026-12-22)
 - Updated: CouchDB 3.5.4. Versions 3.5.3 to 3.5.4.1 of this add-on still contained CouchDB 3.5.2, only the version number had changed
 - Fixed: CouchDB is shut down cleanly when the add-on stops, instead of being killed

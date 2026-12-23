@@ -164,6 +164,17 @@ if [[ "$SSL_ENABLED" == "true" ]]; then
     expires="$(openssl x509 -in "$CERT_PATH" -noout -enddate 2> /dev/null | cut -d= -f2-)"
     log "TLS enabled on port 6984 (certificate valid until ${expires})"
 
+    # CouchDB does not start when its own user cannot read these files, and
+    # private keys are often readable by root only. /ssl is read-only here, so
+    # give CouchDB a copy; a renewed certificate is then used after a restart.
+    for var in CERT_PATH KEY_PATH; do
+        if ! setpriv --reuid=couchdb --regid=couchdb --clear-groups test -r "${!var}"; then
+            install -o couchdb -g couchdb -m 400 "${!var}" "/run/${var}.pem"
+            log "${!var} is readable by root only: using a copy. Restart the add-on after renewing it."
+            printf -v "$var" '%s' "/run/${var}.pem"
+        fi
+    done
+
     cat > "$SSL_INI" << EOF
 ; Managed by the Home Assistant add-on. Edits are overwritten on restart.
 [ssl]
