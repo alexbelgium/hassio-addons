@@ -1,0 +1,6 @@
+{
+  "guacamoleVersion": "*",
+  "name": "SSO Button",
+  "namespace": "sso-button",
+  "css": ["sso-button.css"]
+}

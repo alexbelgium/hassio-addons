@@ -1,0 +1,57 @@
+/*
+ * Shows the "Sign in with" links of the auth-sso-* extensions as buttons under
+ * the login form, instead of small links in the bottom left corner.
+ * The --sso-* variables let a theme (such as avocado-theme) restyle them.
+ */
+.login-ui .sso-providers.sso-providers {
+    position: absolute;
+    top: calc(50% + var(--sso-offset, 172px));
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    width: var(--sso-width, 288px);
+    max-width: 92vw;
+    padding: 0;
+    box-sizing: border-box;
+    font-size: 0;
+    text-align: center;
+}
+
+.login-ui .sso-providers.sso-providers ul,
+.login-ui .sso-providers.sso-providers li {
+    display: block;
+    margin: 0;
+    padding: 0;
+}
+
+.login-ui .sso-providers.sso-providers li::before,
+.login-ui .sso-providers.sso-providers li::after {
+    content: none;
+}
+
+.login-ui .sso-providers.sso-providers li + li {
+    margin-top: 8px;
+}
+
+.login-ui .sso-providers.sso-providers a {
+    display: block;
+    padding: 13px 0;
+    border: 1px solid var(--sso-border, #2f6fdb);
+    border-radius: var(--sso-radius, 4px);
+    box-sizing: border-box;
+    background: var(--sso-background, #2f6fdb);
+    color: var(--sso-color, #fff);
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+
+.login-ui .sso-providers.sso-providers a::before {
+    content: "Sign in with ";
+}
+
+.login-ui .sso-providers.sso-providers a:hover {
+    background: var(--sso-background-hover, #2559b3);
+}
