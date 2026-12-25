@@ -10,7 +10,7 @@
 - BREAKING CHANGE: if you use `IMMICH_CONFIG_FILE`, settings missing from that file now come from the ones saved in the Immich settings instead of the defaults
 - BREAKING CHANGE: several API fields changed, so check your own scripts. See the README for this, HTTPS (HSTS) and reverse proxies
 - Fix: the add-on now waits for a database that is still starting or being upgraded, instead of skipping its database setup, or of stopping when the database host does not answer a ping
-- As of 2026-12-25, the fixes for Immich v4 are merged upstream, but the [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) add-ons do not contain it yet: if you rely on them, wait for their next update before upgrading
+- As of 2026-12-25, the fixes for Immich v4 are merged upstream, but the [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) add-ons do not contain them yet: if you rely on them, wait for their next update before upgrading
 - Migration guide: https://immich.app/blog/v4-migration
  
 ## 3.4.3.2 (2026-12-22)
