@@ -50,10 +50,6 @@ ln -sf "$DATA_LOCATION" /photos
 mkdir -p "$MACHINE_LEARNING_CACHE_FOLDER"
 mkdir -p "$REVERSE_GEOCODING_DUMP_DIRECTORY"
 
-# Immich v4 asks for a persistent /cache, for data it can download again
-mkdir -p /data/.immich-cache
-ln -sfn /data/.immich-cache /cache
-
 if ! bashio::config.true "skip_permissions_check" && [ "${PUID:-0}" != "0" ] && [ "${PGID:-0}" != "0" ]; then
     echo "... setting permissions, this might take a long time. If it takes too long at each boot, you could instead activate skip_permissions_check in the addon options"
     echo "..... $DATA_LOCATION"

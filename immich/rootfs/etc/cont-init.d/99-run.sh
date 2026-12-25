@@ -37,7 +37,7 @@ check_db_hostname() {
 # updated. Immich cannot run without it, and starting anyway would skip the setup below, including
 # the machine learning setting saved in the database
 wait_for_database() {
-    until pg_isready -q -h "$DB_HOSTNAME" -p "$DB_PORT"; do
+    until pg_isready -q -d "$DB_URI"; do
         bashio::log.warning "Waiting for the database at $DB_HOSTNAME:$DB_PORT, which does not answer yet. If this lasts, check DB_HOSTNAME and DB_PORT"
         sleep 10
     done
@@ -144,26 +144,13 @@ EOF
     bashio::log.info "Database setup completed successfully."
 }
 
-# Function to check if the vectors (pgvecto.rs) extension is available on the server
-check_vector_extension() {
-    echo "Checking if 'vectors' extension is available for database '${DB_DATABASE_NAME}'..."
-    RESULT=$(psql "postgres://$DB_USERNAME_URI:$DB_PASSWORD_URI@$DB_HOSTNAME:$DB_PORT/${DB_DATABASE_NAME}" -tAc "SELECT 1 FROM pg_available_extensions WHERE name = 'vectors';")
-    if [[ "$RESULT" == "1" ]]; then
-        echo "✅ 'vectors' extension is available."
-        return 0
-    else
-        bashio::log.warning "❌ 'vectors' extension is NOT available."
-        return 1
-    fi
-}
-
 # Function to check if the VectorChord (vchord) extension, 0.4 or newer, is available on the server.
 # Uses pg_available_extensions (whether the extension CAN be created) rather than
 # pg_extension (whether it has already been created), since Immich creates the extension
 # itself on first startup; checking pg_extension would false-warn on every fresh install.
 check_vchord_extension() {
     echo "Checking if 'vchord' extension is available for database '${DB_DATABASE_NAME}'..."
-    RESULT=$(psql "postgres://$DB_USERNAME_URI:$DB_PASSWORD_URI@$DB_HOSTNAME:$DB_PORT/${DB_DATABASE_NAME}" -tAc "SELECT 1 FROM pg_available_extensions WHERE name = 'vchord' AND string_to_array(default_version, '.')::int[] >= '{0,4}';")
+    RESULT=$(psql "$DB_URI" -tAc "SELECT 1 FROM pg_available_extensions WHERE name = 'vchord' AND string_to_array(default_version, '.')::int[] >= '{0,4}';")
     if [[ "$RESULT" == "1" ]]; then
         echo "✅ 'vchord' extension is available."
         return 0
@@ -180,9 +167,7 @@ keep_ml_setting() {
     local key="urls" value=""
     [ -d /etc/s6-overlay/s6-rc.d/svc-machine-learning ] || key="enabled"
     local var="IMMICH_CONFIG_MACHINE_LEARNING_${key^^}"
-    local old_var="IMMICH_MACHINE_LEARNING_${key^^}"
-    old_var="${old_var%S}"
-    if [ -n "${!var:-}${!old_var:-}" ] || [ ! -d /var/run/s6/container_environment ]; then return 0; fi
+    if [ -n "${!var:-}" ] || [ ! -d /var/run/s6/container_environment ]; then return 0; fi
 
     # Same order as Immich: the config file (JSON or YAML) first, then the database
     if [ -n "${IMMICH_CONFIG_FILE:-}" ]; then
@@ -191,7 +176,7 @@ keep_ml_setting() {
     fi
     # The table does not exist yet on a new installation
     if [ -z "$value" ]; then
-        value=$(psql "postgres://$DB_USERNAME_URI:$DB_PASSWORD_URI@$DB_HOSTNAME:$DB_PORT/${DB_DATABASE_NAME}" -tAc \
+        value=$(psql "$DB_URI" -tAc \
             "SELECT value->'machineLearning'->'${key}' FROM system_metadata WHERE key = 'system-config';" 2> /dev/null) || true
     fi
     if [ -n "$value" ]; then
@@ -243,12 +228,14 @@ fi
 
 listen_on_ipv6
 check_db_hostname
+# Same choice as Immich: a DB_URL set in env_vars wins over the separate options
+DB_URI="${DB_URL:-postgres://$DB_USERNAME_URI:$DB_PASSWORD_URI@$DB_HOSTNAME:$DB_PORT/$DB_DATABASE_NAME}"
 wait_for_database
 migrate_database
 export_db_env
+keep_ml_setting
 setup_root_user
 setup_database
-keep_ml_setting
 
 # Immich v4 requires the VectorChord ('vchord') extension, version 0.4 or newer. Warn
 # (non-fatally) when the external database does not expose it, so users get a

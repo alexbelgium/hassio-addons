@@ -50,13 +50,13 @@ This add-on tracks **Immich v4** (built on the `ghcr.io/imagegenius/immich:4` im
 - **Back up first**: back up the PostgreSQL database before upgrading. Immich migrates it at the first start, and v3 refuses to start on a migrated database, so going back means restoring that backup too. A Home Assistant backup of this add-on does not contain the database: back up the PostgreSQL add-on as well.
 - **Database**: Immich v4 requires PostgreSQL 14 or newer with **VectorChord (`vchord`) 0.4 or newer**. The `Postgres 15` and `Postgres latest` add-ons in this repository meet this when up to date. Moving to PostgreSQL 19 is optional.
 - **Mobile app**: version 3 or newer is required.
-- **Machine learning**: The image now sets the machine learning URL through an environment variable, which locks that field in the Immich settings. A URL you had already saved there is kept. To change it, set `IMMICH_CONFIG_MACHINE_LEARNING_URLS` in `env_vars` (comma-separated list; `http://127.0.0.1:3003` is the built-in server). `DISABLE_MACHINE_LEARNING: true` now also turns off a remote server enabled in the Immich settings: with a remote URL, leave it at `false`, the built-in server then stays off by itself. An old `IMMICH_MACHINE_LEARNING_URL` in `env_vars` still works, but now wins over the URL saved in the Immich settings.
+- **Machine learning**: The image now sets the machine learning URL through an environment variable, which locks that field in the Immich settings. A URL you had already saved there is kept. To change it, set `IMMICH_CONFIG_MACHINE_LEARNING_URLS` in `env_vars` (comma-separated list; `http://127.0.0.1:3003` is the built-in server). `DISABLE_MACHINE_LEARNING: true` now also turns off a remote server enabled in the Immich settings: with a remote URL, leave it at `false`, the built-in server then stays off by itself.
 - **Immich in a dashboard (iframe)**: Immich v4 sends security headers by default, which block embedding it in another site such as a Home Assistant webpage card, and block custom map servers. To go back to the previous behaviour, set `IMMICH_HELMET_FILE` to `false` in `env_vars`.
 - **Immich over HTTPS**: these headers include HSTS. If you open Immich over HTTPS on the same host name as another service that only uses plain HTTP, such as Home Assistant on port 8123, browsers will then force HTTPS for that service too. To avoid this, set `IMMICH_HELMET_FILE` to `false` before upgrading: a browser that already received HSTS keeps it for up to a year, or until you clear it for that host name in the browser.
 - **Reverse proxy**: it must pass the original `Host` header, otherwise Immich v4 can reject changes with `Cross-origin request blocked`.
 - **Config file**: if you use `IMMICH_CONFIG_FILE`, settings missing from that file now come from the ones saved in the Immich settings instead of the defaults. Check that no old setting becomes active again.
 - **Shared links and API scripts**: links created through the API no longer allow uploads unless `allowUpload` is `true`, and several API fields changed. Check your own scripts against the migration guide.
-- **Companion add-ons**: as of 2026-12-22, [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) have open upstream issues or fixes for Immich v4. If you rely on them, wait for their updates before upgrading.
+- **Companion add-ons**: as of 2026-12-25, the fixes for Immich v4 are merged upstream, but the [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) add-ons do not contain it yet: if you rely on them, wait for their next update before upgrading.
 - **CPU**: on `amd64`, machine learning requires an x86-64-v2 (or newer) CPU, as with v3.
 
 See the official [v4 migration guide](https://immich.app/blog/v4-migration) for details.
@@ -78,7 +78,7 @@ Webui can be found at `<your-ip>:8080`. PostgreSQL can be either internal or ext
 | `cifsusername` | str | | SMB username for network shares |
 | `cifspassword` | str | | SMB password for network shares |
 | `cifsdomain` | str | | SMB domain for network shares |
-| `DB_HOSTNAME` | str | `localhost` | Database hostname |
+| `DB_HOSTNAME` | str | `homeassistant.local` | Database hostname |
 | `DB_USERNAME` | str | `immich` | Database username |
 | `DB_PASSWORD` | str | | Database password |
 | `DB_DATABASE_NAME` | str | `immich` | Database name |

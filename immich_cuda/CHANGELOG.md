@@ -1,5 +1,5 @@
 
-## 4.0.1 (2026-12-22)
+## 4.0.1 (2026-12-25)
 - Migrate to Immich v4 (now based on the `ghcr.io/imagegenius/immich:4-cuda` image line, tracking the v4 major release)
 - BREAKING CHANGE: back up your PostgreSQL database first. Immich migrates it at the first start, and going back to v3 means restoring that backup
 - BREAKING CHANGE: VectorChord 0.4 or newer is required. Update the `Postgres 15`/`Postgres latest` add-on first if yours is older
@@ -11,8 +11,7 @@
 - BREAKING CHANGE: several API fields changed, so check your own scripts. See the README for this, HTTPS (HSTS) and reverse proxies
 - Fix: the add-on now waits for a database that is still starting or being upgraded, instead of skipping its database setup, or of stopping when the database host does not answer a ping
 - Add the `encoded_video_location` option to store transcoded videos outside `data_location`, as in the main Immich add-on (#3238)
-- The new Immich `/cache` folder is kept across restarts and updates, and left out of backups
-- As of 2026-12-22, [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) have open upstream issues or fixes for Immich v4: if you rely on them, wait for their updates before upgrading
+- As of 2026-12-25, the fixes for Immich v4 are merged upstream, but the [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) add-ons do not contain it yet: if you rely on them, wait for their next update before upgrading
 - Migration guide: https://immich.app/blog/v4-migration
  
 ## 3.4.3.2 (2026-12-22)
