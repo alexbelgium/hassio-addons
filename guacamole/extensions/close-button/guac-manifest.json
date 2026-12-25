@@ -1,0 +1,7 @@
+{
+  "guacamoleVersion": "*",
+  "name": "Close Button",
+  "namespace": "close-button",
+  "html": ["close-button.html"],
+  "css": ["close-button.css"]
+}
