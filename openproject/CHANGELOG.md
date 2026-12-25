@@ -1,3 +1,9 @@
+## 18.0.2.4 (2026-12-25)
+
+- Add read-only access to the Home Assistant SSL directory
+  to allow custom HTTPS configurations using existing
+  SSL certificates.
+
 ## 18.0.2.3 (2026-12-23)
 
 - WARNING: make a backup before this update. The database is upgraded at the first start and can't go back to the previous version
