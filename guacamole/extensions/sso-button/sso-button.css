@@ -1,6 +1,7 @@
 /*
  * Shows the "Sign in with" links of the auth-sso-* extensions as buttons under
- * the login form, instead of small links in the bottom left corner.
+ * the login form, instead of small links in the bottom left corner. All the text
+ * comes from Guacamole, so it follows the language of the user.
  * The --sso-* variables let a theme (such as avocado-theme) restyle them.
  */
 .login-ui .sso-providers.sso-providers {
@@ -14,7 +15,7 @@
     max-width: 92vw;
     padding: 0;
     box-sizing: border-box;
-    font-size: 0;
+    font-size: 14px;
     text-align: center;
 }
 
@@ -28,6 +29,10 @@
 .login-ui .sso-providers.sso-providers li::before,
 .login-ui .sso-providers.sso-providers li::after {
     content: none;
+}
+
+.login-ui .sso-providers.sso-providers ul {
+    margin-top: 8px;
 }
 
 .login-ui .sso-providers.sso-providers li + li {
@@ -46,10 +51,6 @@
     font-weight: 600;
     text-decoration: none;
     transition: background 0.15s;
-}
-
-.login-ui .sso-providers.sso-providers a::before {
-    content: "Sign in with ";
 }
 
 .login-ui .sso-providers.sso-providers a:hover {
