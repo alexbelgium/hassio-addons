@@ -1,40 +1,40 @@
 server {
-    listen 3000; root /www/photos;
+    listen 3000; listen [::]:3000; root /www/photos;
     location / { try_files $uri $uri.html /index.html =404; }
 }
 server {
-    listen 3001; root /www/accounts;
+    listen 3001; listen [::]:3001; root /www/accounts;
     location / { try_files $uri $uri.html /index.html =404; }
 }
 server {
-    listen 3002; root /www/albums;
+    listen 3002; listen [::]:3002; root /www/albums;
     location / { try_files $uri $uri.html /index.html =404; }
 }
 server {
-    listen 3003; root /www/auth;
+    listen 3003; listen [::]:3003; root /www/auth;
     location / { try_files $uri $uri.html /index.html =404; }
 }
 server {
-    listen 3004; root /www/cast;
+    listen 3004; listen [::]:3004; root /www/cast;
     location / { try_files $uri $uri.html /index.html =404; }
 }
 server {
-    listen 3005; root /www/share;
+    listen 3005; listen [::]:3005; root /www/share;
     location / { try_files $uri $uri.html /index.html =404; }
 }
 server {
-    listen 3006; root /www/embed;
+    listen 3006; listen [::]:3006; root /www/embed;
     location / { try_files $uri $uri.html /index.html =404; }
 }
 server {
-    listen 3007; root /www/paste;
+    listen 3007; listen [::]:3007; root /www/paste;
     location / { try_files $uri $uri.html /index.html =404; }
 }
 server {
-    listen 3008; root /www/locker;
+    listen 3008; listen [::]:3008; root /www/locker;
     location / { try_files $uri $uri.html /index.html =404; }
 }
 server {
-    listen 3009; root /www/memories;
+    listen 3009; listen [::]:3009; root /www/memories;
     location / { try_files $uri $uri.html /index.html =404; }
 }

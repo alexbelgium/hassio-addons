@@ -81,6 +81,13 @@ if [[ "$STATIC_ENABLED" == "true" ]]; then
     mkdir -p "$STATIC_ROOT" 2> /dev/null \
         || warn "Could not create '${STATIC_ROOT}' (may not be mounted yet)"
 
+    # The location ends with a slash like the alias, otherwise /www../ would open the parent folder
+    STATIC_LOCATION="${STATIC_PREFIX%/}/"
+    STATIC_REDIRECT=""
+    if [[ "$STATIC_LOCATION" != "/" ]]; then
+        STATIC_REDIRECT="location = ${STATIC_LOCATION%/} { absolute_redirect off; return 301 \$uri/\$is_args\$args; }"
+    fi
+
     cat > "$STATIC_CONF" << NGINX_EOF
 # Managed by nginx_webserver_proxy add-on — regenerated on every container start.
 # Edit options in the HA add-on configuration UI, not here.
@@ -89,7 +96,8 @@ server {
     listen [::]:80 default_server;
     server_name _;
 
-    location ${STATIC_PREFIX} {
+    ${STATIC_REDIRECT}
+    location ${STATIC_LOCATION} {
         alias ${STATIC_ROOT}/;
         autoindex on;
         autoindex_exact_size off;

@@ -1,4 +1,11 @@
- 
+## 26.12.0.2 (2026-12-23)
+
+- Added ingress: Gramps Web opens inside Home Assistant, with its own login as before. The direct port still works. Single sign-on (OIDC) only works on the direct port
+
+## 26.12.0.1 (2026-12-23)
+
+- The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
+
 ## 26.12.0 (2026-12-19)
 - Update to latest version from gramps-project/gramps-web (changelog : https://github.com/gramps-project/gramps-web/releases)
  

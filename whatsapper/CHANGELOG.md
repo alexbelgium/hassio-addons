@@ -1,3 +1,7 @@
+## 1.2.1.1 (2026-12-22)
+
+- Fix: the `env_vars` option and custom scripts had no effect. **If you had set some, they now apply**
+
 ## 1.2.1 (2026-09-18)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from baldarn/whatsapper (changelog : https://github.com/baldarn/whatsapper/releases/tag/1.2.1)

@@ -73,7 +73,6 @@ ENV PYTHONUNBUFFERED=1
 RUN \
     apk add --no-cache git && \
     git clone --branch master https://github.com/StuffAnThings/qbit_manage.git /qbit_manage && \
-    sed -i "/qbittorrent-api/d" /qbit_manage/pyproject.toml && \
     \
     # Install dependencies
     ## Allow python specific arch
@@ -84,7 +83,8 @@ RUN \
     ln -sf python3 /usr/bin/python && \
     apk add --no-cache py3-pip gcc musl-dev && \
     cd /qbit_manage && \
-    pip3 install --break-system-packages --user .
+    pip3 install --break-system-packages . && \
+    qbit-manage --help > /dev/null
 
 ##################
 # 3 Install apps #

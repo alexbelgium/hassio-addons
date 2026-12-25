@@ -9,7 +9,8 @@ mkdir -p "$CONFIG_TARGET"
 
 if [ -d /app/config ] && [ ! -L /app/config ]; then
     if cp -rn /app/config/. "$CONFIG_TARGET/"; then
-        rm -rf /app/config
+        # Fails when Docker mounts a volume there. Harmless: STORAGE_DIR points to /config
+        rm -rf /app/config 2> /dev/null || true
     else
         bashio::exit.nok "Failed to migrate /app/config to $CONFIG_TARGET; refusing to start with a non-persistent config"
     fi
@@ -33,6 +34,11 @@ if [ -z "${ENCRYPTION_KEY:-}" ]; then
         bashio::log.info "Generated a new ENCRYPTION_KEY (stored in the add-on config dir)"
     fi
     export ENCRYPTION_KEY
+fi
+
+# Let the web page listen on IPv6 too when the host has it (upstream sets IPv4 only)
+if [ -f /proc/net/if_inet6 ]; then
+    sed -i 's/HOSTNAME="0\.0\.0\.0"/HOSTNAME="::"/' /etc/supervisor/conf.d/supervisord.conf
 fi
 
 # Hand off to the upstream supervisord (web + scraper + scheduler)

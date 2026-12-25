@@ -164,6 +164,17 @@ if [[ "$SSL_ENABLED" == "true" ]]; then
     expires="$(openssl x509 -in "$CERT_PATH" -noout -enddate 2> /dev/null | cut -d= -f2-)"
     log "TLS enabled on port 6984 (certificate valid until ${expires})"
 
+    # CouchDB does not start when its own user cannot read these files, and
+    # private keys are often readable by root only. /ssl is read-only here, so
+    # give CouchDB a copy; a renewed certificate is then used after a restart.
+    for var in CERT_PATH KEY_PATH; do
+        if ! setpriv --reuid=couchdb --regid=couchdb --clear-groups test -r "${!var}"; then
+            install -o couchdb -g couchdb -m 400 "${!var}" "/run/${var}.pem"
+            log "${!var} is readable by root only: using a copy. Restart the add-on after renewing it."
+            printf -v "$var" '%s' "/run/${var}.pem"
+        fi
+    done
+
     cat > "$SSL_INI" << EOF
 ; Managed by the Home Assistant add-on. Edits are overwritten on restart.
 [ssl]
@@ -185,9 +196,19 @@ log "Starting CouchDB (user=${USERNAME}, database=${DATABASE}, log_level=${LOG_L
 /docker-entrypoint.sh /opt/couchdb/bin/couchdb &
 COUCH_PID=$!
 
-# Without this, a CouchDB that dies during provisioning leaves the script
-# retrying against a socket that will never come up.
-trap 'kill -TERM "$COUCH_PID" 2>/dev/null || true' EXIT INT TERM
+# This script is PID 1: when it exits, everything left is killed. Stop CouchDB
+# first and wait for it. The AppArmor profile does not let root signal another
+# user's process, so signal as root only until the entrypoint has switched to
+# the couchdb user.
+stop_couchdb() {
+    trap '' INT TERM
+    kill -TERM "$COUCH_PID" 2> /dev/null \
+        || setpriv --reuid=couchdb --regid=couchdb --clear-groups kill -TERM "$COUCH_PID" 2> /dev/null \
+        || true
+    wait "$COUCH_PID" || true
+}
+trap stop_couchdb EXIT
+trap 'log "Stopping CouchDB"; exit 0' INT TERM
 
 # ---------------------------------------------------------------------------
 # Step 5: Wait for CouchDB to accept requests
@@ -284,5 +305,4 @@ log "  database: ${DATABASE}   username: ${USERNAME}"
 # ---------------------------------------------------------------------------
 # Step 7: Hand the container's lifetime back to CouchDB
 # ---------------------------------------------------------------------------
-trap - EXIT
 wait "$COUCH_PID"

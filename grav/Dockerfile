@@ -128,7 +128,7 @@ RUN \
     fi
 
 ENV HEALTH_PORT="80" \
-    HEALTH_URL="/health"
+    HEALTH_URL=""
 HEALTHCHECK \
     --interval=30s \
     --retries=5 \

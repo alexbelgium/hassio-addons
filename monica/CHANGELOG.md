@@ -1,3 +1,11 @@
+## 5.0.0.5.7 (2026-12-22)
+
+- Fix: the health check tested the wrong port, so the add-on was always shown as unhealthy, and could be restarted again and again if its watchdog was on
+
+## 5.0.0.5.6 (2026-12-22)
+
+- Fix: Monica did not start with `database: Mysql_external`
+
 ## 5.0.0.5.5 (2026-11-17)
 
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)

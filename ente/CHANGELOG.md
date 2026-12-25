@@ -1,3 +1,13 @@
+## 4.4.28.13 (2026-12-23)
+
+- The direct ports now also answer on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
+
+## 4.4.28.12 (2026-12-22)
+
+- Fix: photos could not be uploaded or opened from a phone or another computer, because the add-on told them to use `127.0.0.1`, their own address. The photo storage is now published on port 3200, at the host of `ENTE_ENDPOINT_URL`
+- New option `S3_ENDPOINT_URL`, for a reverse proxy or another port. **If you use https, set it**: see the README
+- Port 3200 is now open on your network. The storage has a random password, and the photos in it are encrypted
+
 ## 4.4.28.11 (2026-12-22)
 - ⚠️ Home Assistant backups now include the internal PostgreSQL database, which was left out before: make a new backup after updating. Photos and videos (`/config/minio-data`) are still not included, copy them separately while the add-on is stopped (see the README)
 - The add-on is now stopped during its backup (`backup: cold`) so the database files are consistent

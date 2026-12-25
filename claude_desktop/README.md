@@ -61,7 +61,7 @@ Git synchronization hooks. A repository is indexed only when it is listed in
 
 ## Features
 
-- Claude Desktop in single-app Selkies mode with Home Assistant ingress (native HTTP port 3000; do not override `CUSTOM_PORT` or `SUBFOLDER` when using ingress).
+- Claude Desktop in single-app Selkies mode with Home Assistant ingress. Port 3000 only answers Home Assistant's ingress proxy. The direct HTTPS port 3001 opens when you publish it in the Network section, or set a `PASSWORD`; without either it stays closed, also to other add-ons. Do not override `SUBFOLDER` when using ingress.
 - Official Claude Code stable package powering Desktop cowork/dispatch
   sessions.
 - Persistent `$HOME` at the configured `data_location` (default `/data/data`),
@@ -186,24 +186,29 @@ runtime user before TokenSave performs repository discovery.
 
 ## Headroom behavior
 
-When `install_headroom` is enabled, the add-on registers `headroom mcp serve`
-with the explicit local proxy URL in Claude Desktop, then starts a supervised
-Headroom backend on `127.0.0.1:8787`. Claude Code instead connects to one shared
-`headroom mcp serve` HTTP server on `127.0.0.1:8788` (loopback only, never
-published), so sessions no longer start a Headroom MCP process each.
+When `install_headroom` is enabled, the add-on starts a supervised
+Headroom backend on `127.0.0.1:8787` and one shared `headroom mcp serve` HTTP
+server on `127.0.0.1:8788` (loopback only, never published). Claude Code connects
+to that server directly. Claude Desktop only accepts MCP servers with a command, so
+it connects through `mcp-http-bridge`, a small relay (about 10 MB) shipped with the add-on.
 
 Claude Desktop overrides `ANTHROPIC_BASE_URL`, so Desktop chat deliberately uses
 the MCP integration. The `/usr/local/bin/claude` wrapper routes PATH-based Claude
 Code sessions through `headroom wrap claude --no-proxy`, reusing the supervised
 backend without starting a second proxy.
 
+The backend loads its text compression model (about 350 MB of memory) with the
+first request that needs it. To load it at start, set `HEADROOM_KOMPRESS_WARMUP`
+to `1` in `env_vars`.
+
 With `headroom_auto_compress` enabled (the default), a managed Claude Code
 `PostToolUse` hook additionally compresses large `Bash`/`Grep`/`Glob`/`WebFetch`
 outputs (over ~4000 characters) in **every** session type — terminal, Desktop
 cowork, dispatch, and cron — without the model having to remember to call the
-MCP tools. The original output is kept in Headroom's local store for one hour
-and can always be recovered with `mcp__headroom__headroom_retrieve` using the
-hash printed in the compression marker. Error text (`stderr`) is never
+MCP tools. An output is left untouched when compression would save less than 10%
+or 100 tokens. The original output is kept in Headroom's local store for one hour
+and can be recovered during that time with `mcp__headroom__headroom_retrieve`
+using the hash printed in the compression marker. Error text (`stderr`) is never
 compressed, and plain prose passes through unchanged; the savings come from
 structured output such as JSON dumps, search results, and logs.
 
@@ -340,7 +345,7 @@ To let Claude query and control Home Assistant:
    add-on configuration, then restart the add-on.
 
 The add-on bridges Claude to the integration's stateless Streamable HTTP
-endpoint (`/api/mcp`) with `mcp-proxy`. Override `ha_mcp_url` only if your Home
+endpoint (`/api/mcp`): Claude Code directly, Claude Desktop through `mcp-http-bridge`. Override `ha_mcp_url` only if your Home
 Assistant instance is not reachable as `homeassistant:8123` from add-ons.
 
 ## Configuring Home Assistant (API helper)

@@ -18,16 +18,19 @@ fi
 
 # download latest version
 
-if [ "$VERBOSE" = true ]; then
-    curl --progress-bar -f -J -L -o /tmp/joal.tar.gz "$(curl -f -s -L https://api.github.com/repos/anthonyraymond/joal/releases/latest | grep -o "http.*joal.tar.gz")"
+# The files of the previous start are used when GitHub does not answer
+JOAL_URL="$(curl -f -s -L https://api.github.com/repos/anthonyraymond/joal/releases/latest | grep -o "http.*joal.tar.gz" || true)"
+if [ -n "$JOAL_URL" ] && curl -f -s -S -J -L -o /tmp/joal.tar.gz "$JOAL_URL"; then
+    mkdir -p /data/joal
+    tar zxvf /tmp/joal.tar.gz -C /data/joal > /dev/null
+    chown -R "$(id -u):$(id -g)" /data/joal
+    rm /data/joal/jack-of*
+    bashio::log.info "Joal updated"
+elif [ -f /data/joal/config.json ]; then
+    bashio::log.warning "Could not download the Joal files from GitHub, using the ones of the previous start"
 else
-    curl --progress-bar -f -S -J -L -o /tmp/joal.tar.gz "$(curl -f -s -L https://api.github.com/repos/anthonyraymond/joal/releases/latest | grep -o "http.*joal.tar.gz")" > /dev/null
+    bashio::exit.nok "Could not download the Joal files from GitHub, which the first start needs. Check the internet connection and restart the add-on"
 fi
-mkdir -p /data/joal
-tar zxvf /tmp/joal.tar.gz -C /data/joal > /dev/null
-chown -R "$(id -u):$(id -g)" /data/joal
-rm /data/joal/jack-of*
-bashio::log.info "Joal updated"
 
 ##################
 # SYMLINK CONFIG #
@@ -96,6 +99,7 @@ if [ "$VERBOSE" = true ]; then
 else
     nohup java -jar /joal/joal.jar --joal-conf=/data/joal --spring.main.web-environment=true --server.port="8081" --joal.ui.path.prefix="${UIPATH}" --joal.ui.secret-token="$TOKEN" > /dev/null
 fi &
+JOAL_PID=$!
 bashio::log.info "Please wait, loading..."
 
 # Wait for transmission to become available
@@ -128,4 +132,5 @@ if bashio::config.has_value 'run_duration'; then
         && exit 0
 else
     bashio::log.info "Run_duration option not defined, addon will run continuously"
+    wait "$JOAL_PID"
 fi

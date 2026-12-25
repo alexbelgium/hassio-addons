@@ -53,7 +53,7 @@ Webui can be found at `<your-ip>:32400`.
 | `PGID` | int | `0` | Group ID for file permissions |
 | `PUID` | int | `0` | User ID for file permissions |
 | `TZ` | str | | Timezone (e.g., `Europe/London`) |
-| `claim` | str | | Plex claim token from https://plex.tv/claim |
+| `claim` | str | | Plex claim token from https://plex.tv/claim (valid 4 minutes). With the default text, Plex starts unclaimed: sign in at `http://<your-ip>:32400/web` from the same network |
 | `localdisks` | str | | Local drives to mount (e.g., `sda1,sdb1,MYNAS`). Add a folder after the drive to mount only that folder, e.g. `MYNAS/public` mounts only that folder, at `/mnt/MYNAS/public`. Folder mounts need an add-on version released after 2026-09-19. |
 | `networkdisks` | str | | SMB shares to mount (e.g., `//SERVER/SHARE`) |
 | `cifsusername` | str | | SMB username for network shares |

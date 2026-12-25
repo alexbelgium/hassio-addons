@@ -1,4 +1,7 @@
- 
+## 0.34.108.1 (2026-12-23)
+
+- The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
+
 ## 0.34.108 (2026-12-19)
 - Update to latest version from ghcr.io/letta-ai/letta-code:latest
  

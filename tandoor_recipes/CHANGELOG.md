@@ -1,4 +1,8 @@
- 
+## 2.7.9.3 (2026-12-22)
+
+- Security: the default `SECRET_KEY` is public. If you did not change it, the add-on now creates a random one. **You will have to sign in again once**
+- Fix: the AI features returned an error when `AI_RATELIMIT` was empty
+
 ## 2.7.9.2 (2026-12-16)
 - Fix start failing with `Couldn't load manifest 'staticfiles.json'`: the static files manifest, rebuilt at every start, is now removed first so an empty or corrupt copy can no longer block it (#3371)
 

@@ -1,4 +1,8 @@
- 
+## 0.65.0.1 (2026-12-22)
+
+- Fix: with `ssl: true`, the certificate was not found unless its full path was given. A file name is now looked up in `/ssl`
+- Fix: the `scan_schedule` option had no effect. If you set it, the library is now scanned at that time
+
 ## 0.65.0 (2026-12-05)
 - Update to latest version from navidrome/navidrome (changelog : https://github.com/navidrome/navidrome/releases)
 - Exclude **/artwork/hashed/** @theodorx7

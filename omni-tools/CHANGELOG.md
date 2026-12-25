@@ -1,4 +1,7 @@
- 
+## 0.7.0.1 (2026-12-23)
+
+- The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
+
 ## 0.7.0 (2026-10-24)
 - Update to latest version from iib0011/omni-tools (changelog : https://github.com/iib0011/omni-tools/releases)
 - Local disks: `localdisks` can now mount a single folder of a disk with `disk/folder` (e.g. `sda1/public` or `NAS/public`, mounted at `/mnt/<disk>/<folder>`). Existing values are unchanged.

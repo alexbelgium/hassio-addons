@@ -17,7 +17,8 @@ LAUNCHER="sudo -u abc php /app/www/public/occ"
 # Initialization   #
 ####################
 
-if bashio::config.has_value 'trusted_domains'; then
+# The default value is only an example
+if bashio::config.has_value 'trusted_domains' && [[ "$(bashio::config 'trusted_domains')" != "your-domain, your-domain2" ]]; then
 
     bashio::log.info "Currently set trusted domains :"
     $LAUNCHER config:system:get trusted_domains || bashio::log.info "No trusted domain set yet. The first one will be set when doing initial configuration"
@@ -28,15 +29,14 @@ if bashio::config.has_value 'trusted_domains'; then
         # Remove previous trusted domains #
         ###################################
         bashio::log.info "... removing previously added trusted domain (except for first one created)"
-    i=2
-    until [ $i -gt 5 ]; do
-        $LAUNCHER config:system:delete trusted_domains $i \
-            && ((i = i + 1)) || exit
+    for i in $($LAUNCHER config:system:get trusted_domains --output=json | jq -r 'keys[] | tonumber | select(. >= 2)'); do
+        $LAUNCHER config:system:delete trusted_domains "$i"
     done
 
     ###########################
     # Add new trusted domains #
     ###########################
+    i=2
     TRUSTEDDOMAINS=$(bashio::config 'trusted_domains')
     bashio::log.info "... alignement with trusted domains list : ${TRUSTEDDOMAINS}"
     for domain in ${TRUSTEDDOMAINS//,/ }; do # Comma separated values

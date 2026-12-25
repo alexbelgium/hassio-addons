@@ -1,4 +1,7 @@
- 
+## 3.7.6.2 (2026-12-23)
+
+- Lower memory use (about 30 MB): the server is started directly, npm no longer stays in memory
+
 ## 3.7.6.1 (2026-12-13)
 - ⚠ Data moved to this app's own config folder (`/app_configs/xxx-joplin`), which is included in the app's backups. The files are copied at first start to the same path, so options keep working; nothing is overwritten and the old folder is left unchanged (#3328)
 - The "custom data location" warning is no longer shown for the default `data_location`

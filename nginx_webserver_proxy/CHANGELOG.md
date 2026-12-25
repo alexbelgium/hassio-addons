@@ -1,3 +1,7 @@
+## 2.17.1.1 (2026-12-22)
+
+- Security: with a `static_site_prefix` such as `/www`, a crafted address gave access to the parent of the `static_site_root` folder. The default prefix `/` was not affected
+
 - Migrate legacy add-on configuration map names to current app configuration terminology.
 
 # Changelog

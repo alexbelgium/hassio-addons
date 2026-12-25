@@ -47,10 +47,15 @@ def _int_env(name: str, default: str) -> int:
 
 
 MIN_CHARS = _int_env("HEADROOM_HOOK_MIN_CHARS", "4000")
-MIN_SAVED_TOKENS = _int_env("HEADROOM_HOOK_MIN_SAVED_TOKENS", "50")
+MIN_SAVED_TOKENS = _int_env("HEADROOM_HOOK_MIN_SAVED_TOKENS", "100")  # the marker alone costs ~60
 ARRAY_KEEP = _int_env("HEADROOM_HOOK_ARRAY_KEEP", "40")
 TTL_SECONDS = 3600  # matches the headroom MCP server's session TTL
 SKIP_KEYS = {"stderr"}
+
+
+def worth_it(tokens_before: int, saved: int) -> bool:
+    """A few percent are not worth the lost detail, or a retrieve call to get it back."""
+    return saved >= MIN_SAVED_TOKENS and saved * 10 >= tokens_before
 
 
 def self_test() -> int:
@@ -116,7 +121,7 @@ def main() -> int:
         if not isinstance(compressed, str):
             compressed = json.dumps(compressed)
         saved = result.tokens_before - result.tokens_after
-        if saved < MIN_SAVED_TOKENS:
+        if not worth_it(result.tokens_before, saved):
             return None
         if store is None:
             store = get_compression_store()
@@ -148,7 +153,7 @@ def main() -> int:
         # only used here to decide eligibility and annotate the marker.
         tokens_before = max(1, len(original_json) // 4)
         tokens_after = max(1, len(truncated_json) // 4)
-        if tokens_before - tokens_after < MIN_SAVED_TOKENS:
+        if not worth_it(tokens_before, tokens_before - tokens_after):
             return None
         if store is None:
             store = get_compression_store()

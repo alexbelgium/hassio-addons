@@ -85,15 +85,7 @@ schema:
     - name: match(^[A-Za-z0-9_]+$)
       value: str?
   ICECAST_PASSWORD: str?
-  certfile: str?
-  cifsdomain: str?
-  cifspassword: str?
-  cifsusername: str?
   data_location: str
-  keyfile: str?
-  localdisks: str?
-  networkdisks: str?
-  ssl: bool?
 slug: birdnet-pipy
 url: https://github.com/alexbelgium/hassio-addons/tree/master/birdnet-pipy
-version: "0.8.13.1"
+version: "0.8.13.3"

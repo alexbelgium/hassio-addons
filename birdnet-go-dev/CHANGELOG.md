@@ -1,3 +1,6 @@
+## 20261223 (23-12-2026)
+- BattyBirdNET Belgium build 10 (fork PR #96): a new model file on Hugging Face (alexbelgium/BattyBirdNET-Belgium). An installed build 9, 8 or 6 is offered the update in Models (release 3.0, 2.0 or 1.0 to 4.0); recommended bat threshold stays 0.5. It finds more pipistrelle social calls; other bats and speed are unchanged
+
 ## 20261221 (21-12-2026)
 - BattyBirdNET Belgium build 9 (fork PR #96): a new model file on Hugging Face (alexbelgium/BattyBirdNET-Belgium). An installed build 8 or build 6 is offered the update in Models (release 2.0 or 1.0 to 3.0); recommended bat threshold stays 0.5
 

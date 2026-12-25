@@ -89,4 +89,4 @@ schema:
   TZ: str?
 slug: maintainerr
 url: https://github.com/alexbelgium/hassio-addons/tree/master/maintainerr
-version: "3.34.0.1"
+version: "3.34.0.2"

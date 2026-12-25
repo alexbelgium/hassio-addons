@@ -53,3 +53,6 @@ sed -i "s#%%ingress_entry_modified%%#/${ingress_entry_modified}#g" /etc/nginx/se
 
 dns_host=127.0.0.11
 sed -i "s/%%dns_host%%/${dns_host}/g" /etc/nginx/includes/resolver.conf
+
+# nginx does not start with an IPv6 address on a host without IPv6
+[ -f /proc/net/if_inet6 ] || sed -i '/listen \[::\]/d' /etc/nginx/servers/nginx.conf

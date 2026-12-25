@@ -1,3 +1,7 @@
+## 2.8.7.2 (2026-12-23)
+
+- The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
+
 ## 2.8.7.1 (2026-12-22)
 - Fix: Codex did not start, because its program moved to another folder in the upstream image
 - Fix: saving anything through ingress after logging in was refused (403, "Origin checking failed"). Codex now sees the address of Home Assistant that the browser uses, and `csrf_allowed` works again

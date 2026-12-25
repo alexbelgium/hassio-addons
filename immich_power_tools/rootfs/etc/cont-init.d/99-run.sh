@@ -33,4 +33,9 @@ export EXTERNAL_IMMICH_URL
 bashio::log.info "Starting NGinx..."
 nginx &
 
+# Listen on IPv6 too when the host has it
+if [ -f /proc/net/if_inet6 ]; then
+    export HOSTNAME="::"
+fi
+
 sudo -u nextjs node server.js
