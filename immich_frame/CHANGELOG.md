@@ -1,4 +1,7 @@
- 
+## 1.0.41.0 (2026-12-25)
+- Update to latest version from immichFrame/ImmichFrame (changelog : https://github.com/immichFrame/ImmichFrame/releases)
+- Adds support for Immich v4, which is now the only version ImmichFrame officially supports. The slideshow still worked in our tests with Immich 3.4.3, but the log then shows a critical message asking to update Immich
+
 ## 1.0.40.0 (2026-11-16)
 - Healthcheck runs every 30 seconds instead of 5, to reduce idle CPU use (#3304)
 - Update to latest version from immichFrame/ImmichFrame (changelog : https://github.com/immichFrame/ImmichFrame/releases)

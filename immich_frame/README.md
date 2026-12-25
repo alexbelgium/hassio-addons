@@ -37,6 +37,8 @@ This addon allows you to create a digital photo frame that connects to your Immi
 
 Webui can be found at `<your-ip>:8171`.
 
+ImmichFrame officially requires Immich v4 since version 1.0.41.0. With Immich 3.4.3 the slideshow still worked in our tests, but a critical message in the log asks to update Immich.
+
 ### Options
 
 #### Connection
