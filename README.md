@@ -57,13 +57,13 @@ If you want to do add the repository manually, please follow the procedure highl
 ### Number of addons
 
 - In the repository : 146
-- Installed : 282653
+- Installed : 259460
 
 ### Top 3
 
-1. Arpspoof (116410x)
+1. Arpspoof (117204x)
 2. Filebrowser (30857x)
-3. Sponsorblockcast (17354x)
+3. Flaresolverr (16340x)
 
 ### Architectures used
 
@@ -83,7 +83,7 @@ If you want to do add the repository manually, please follow the procedure highl
 ## Add-ons provided by this repository
 
 
-&#10003;  [Arpspoof (116410x)](arpspoof/) : block internet connection for local network devices
+&#10003;  [Arpspoof (117204x)](arpspoof/) : block internet connection for local network devices
 
 &emsp;&emsp;![Version](https://img.shields.io/badge/dynamic/yaml?label=Version&query=%24.version&url=https%3A%2F%2Fraw.githubusercontent.com%2Falexbelgium%2Fhassio-addons%2Fmaster%2Farpspoof%2Fconfig.yaml)
 ![Update](https://img.shields.io/badge/dynamic/json?label=Updated&query=%24.last_update&url=https%3A%2F%2Fraw.githubusercontent.com%2Falexbelgium%2Fhassio-addons%2Fmaster%2Farpspoof%2Fupdater.json)
