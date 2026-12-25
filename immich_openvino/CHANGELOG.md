@@ -11,7 +11,7 @@
 - BREAKING CHANGE: several API fields changed, so check your own scripts. See the README for this, HTTPS (HSTS) and reverse proxies
 - Fix: the add-on now waits for a database that is still starting or being upgraded, instead of skipping its database setup, or of stopping when the database host does not answer a ping
 - Add the `encoded_video_location` option to store transcoded videos outside `data_location`, as in the main Immich add-on (#3238)
-- As of 2026-12-25, the fixes for Immich v4 are merged upstream, but the [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) add-ons do not contain them yet: if you rely on them, wait for their next update before upgrading
+- As of 2026-12-25, the current Immich Frame and Immich Power Tools add-ons worked with Immich v4 in our tests. Immich Frame 1.0.41.0 is the first version officially made for v4, so update that add-on once it is offered. In Immich Power Tools, people lists and photo counts may be wrong when several users share people, until its [fix](https://github.com/immich-power-tools/immich-power-tools/pull/365) is released
 - Migration guide: https://immich.app/blog/v4-migration
  
 ## 3.4.3.2 (2026-12-22)

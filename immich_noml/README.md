@@ -56,7 +56,7 @@ This add-on tracks **Immich v4** (built on the `ghcr.io/imagegenius/immich:4-nom
 - **Reverse proxy**: it must pass the original `Host` header, otherwise Immich v4 can reject changes with `Cross-origin request blocked`.
 - **Config file**: if you use `IMMICH_CONFIG_FILE`, settings missing from that file now come from the ones saved in the Immich settings instead of the defaults. Check that no old setting becomes active again.
 - **Shared links and API scripts**: links created through the API no longer allow uploads unless `allowUpload` is `true`, and several API fields changed. Check your own scripts against the migration guide.
-- **Companion add-ons**: as of 2026-12-25, the fixes for Immich v4 are merged upstream, but the [Immich Frame](https://github.com/immichFrame/ImmichFrame/issues/763) and [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools/pull/365) add-ons do not contain them yet: if you rely on them, wait for their next update before upgrading.
+- **Companion add-ons**: as of 2026-12-25, the current Immich Frame and Immich Power Tools add-ons worked with Immich v4 in our tests. Immich Frame 1.0.41.0 is the first version officially made for v4, so update that add-on once it is offered. In Immich Power Tools, people lists and photo counts may be wrong when several users share people, until its [fix](https://github.com/immich-power-tools/immich-power-tools/pull/365) is released.
 
 See the official [v4 migration guide](https://immich.app/blog/v4-migration) for details.
 
