@@ -1,0 +1,20 @@
+---
+name: polyglota correct horse
+version: "0.1.2"
+slug: polyglota_correct_horse
+image: ghcr.io/alexbelgium/polyglota_correct_horse-{arch}
+description:
+  Passphrases from random words in many languages, made in your browser
+url:
+  https://github.com/alexbelgium/hassio-addons/tree/master/polyglota_correct_horse
+arch:
+  - amd64
+  - aarch64
+ingress: true
+ingress_port: 8000
+panel_icon: mdi:horse-variant
+panel_title: Correct horse
+panel_admin: false
+schema:
+  random_org_api_key: password?
+  password_manager_url: url?
