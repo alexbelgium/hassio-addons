@@ -72,8 +72,8 @@ RUN find . -type f \( -name "*.sh" -o -name "run" -o -name "finish" \) -print -e
 # Package the optional look and feel extensions (see extensions/), so that the EXTENSIONS option can enable them
 COPY extensions/ /tmp/extensions/
 RUN for extension in avocado-theme close-button sso-button; do \
-        cd "/tmp/extensions/$extension" \
-        && perl -MIO::Compress::Zip=zip -e 'zip([grep { -f } glob("* images/*")] => $ARGV[0]) or exit 1' \
+        perl -MIO::Compress::Zip=zip -e 'chdir shift or exit 1; zip([grep { -f } glob("* images/*")] => $ARGV[0]) or exit 1' \
+            "/tmp/extensions/$extension" \
             "/app/guacamole/extensions-available/guacamole-$extension-$GUAC_VER.jar" \
         || exit 1; \
     done \
