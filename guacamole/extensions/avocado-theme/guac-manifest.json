@@ -1,0 +1,11 @@
+{
+  "guacamoleVersion": "*",
+  "name": "Avocado Theme",
+  "namespace": "avocado-theme",
+  "css": ["theme.css"],
+  "smallIcon": "images/logo-64.png",
+  "largeIcon": "images/logo-64.png",
+  "resources": {
+    "images/logo-64.png": "image/png"
+  }
+}
