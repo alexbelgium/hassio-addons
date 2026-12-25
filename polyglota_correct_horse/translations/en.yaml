@@ -1,0 +1,12 @@
+---
+configuration:
+  random_org_api_key:
+    name: random.org API key
+    description:
+      Optional. Lets you mix random.org numbers into the browser's own
+      randomness.
+  password_manager_url:
+    name: Password manager address
+    description:
+      Optional. Default address of the "Open password manager" button, for
+      example your Vaultwarden.

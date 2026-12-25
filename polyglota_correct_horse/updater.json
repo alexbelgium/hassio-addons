@@ -1,0 +1,10 @@
+{
+  "github_beta": "false",
+  "github_fulltag": false,
+  "last_update": "2026-12-25",
+  "repository": "alexbelgium/hassio-addons",
+  "slug": "polyglota_correct_horse",
+  "source": "github",
+  "upstream_repo": "ToledoEM/polyglota-correct-horse",
+  "upstream_version": "0.1.2"
+}

@@ -1,0 +1,33 @@
+#include <tunables/global>
+
+profile polyglota_correct_horse flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/nameservice>
+  #include <abstractions/openssl>
+
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+
+  # Used once by addon-entrypoint.py to leave root.
+  capability setuid,
+  capability setgid,
+  # docker-init stops the server, which runs as another user.
+  capability kill,
+  # Supervisor renames this profile, so do not write its name here.
+  signal (send, receive) peer=@{profile_name},
+
+  / r,
+  /** rm,
+  /usr/** ix,
+  /bin/** ix,
+  /sbin/** ix,
+  /app/server/.venv/bin/* ix,
+  /dev/null rw,
+  /dev/pts/* rw,
+
+  deny /proc/kcore r,
+  deny /proc/sysrq-trigger rw,
+  deny /sys/firmware/** r,
+}
