@@ -1110,3 +1110,13 @@ div.login-ui::after { background: radial-gradient(circle, rgba(163, 230, 53, 0.1
     --sso-background-hover: rgba(163, 230, 53, 0.2);
     --sso-color: #d9f99d;
 }
+
+/* The connection status dialog clears the button background, which left dark text on a dark dialog */
+.client-status-modal .notification .buttons .button {
+    color: var(--sh-text);
+    border: 1px solid rgba(163, 230, 53, 0.45);
+    background: rgba(163, 230, 53, 0.08);
+    box-shadow: none;
+}
+.client-status-modal .notification .buttons .button:hover { background: rgba(163, 230, 53, 0.2); }
+.client-status-modal .notification .buttons .button::before { filter: none; }
