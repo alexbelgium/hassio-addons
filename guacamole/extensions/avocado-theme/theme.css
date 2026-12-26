@@ -1670,3 +1670,16 @@ div.login-ui .sso-providers.sso-providers {
 .login-ui.continuation .login-fields .labeled-field-guac-totp input:focus {
     border-color: rgba(163, 230, 53, 0.75);
 }
+
+/* Off-screen clipboard helper: keep it small enough to stay hidden */
+textarea.clipboard-service-target.clipboard-service-target {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    resize: none;
+}
+
+/* The header has a margin, so its full width would run past the edge of the session menu */
+#guac-menu .header.header {
+    width: auto;
+}
