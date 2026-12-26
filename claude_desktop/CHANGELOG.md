@@ -1,4 +1,8 @@
  
+## 20261226 (2026-12-26)
+- Update to latest version from aaddrick/claude-desktop-debian (changelog : https://github.com/aaddrick/claude-desktop-debian/releases)
+- Upstream tag : v3.3.27+claude20.3155.1
+ 
 ## 20261223 (2026-12-23)
 - Security: the ingress port 3000 now only answers Home Assistant. Before, any other add-on could open the desktop, without a login unless `PASSWORD` was set
 - **Check your setup if a reverse proxy add-on (Nginx Proxy Manager, Cloudflared...) opens Claude Desktop:** port 3000 no longer answers it, use the HTTPS port 3001. That port now opens only when you publish it in the Network section of the add-on, or set a `PASSWORD`
