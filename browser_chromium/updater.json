@@ -1,9 +1,9 @@
 {
   "github_fulltag": "true",
-  "last_update": "2026-12-10",
+  "last_update": "2026-12-26",
   "repository": "alexbelgium/hassio-addons",
   "slug": "chromium",
   "source": "github",
   "upstream_repo": "linuxserver/docker-chromium",
-  "upstream_version": "version-227704bc"
+  "upstream_version": "version-3444baf2"
 }
