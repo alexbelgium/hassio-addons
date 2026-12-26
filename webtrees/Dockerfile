@@ -15,7 +15,7 @@
 #################
 
 ARG BUILD_VERSION
-ARG BUILD_UPSTREAM="2.2.6"
+ARG BUILD_UPSTREAM="2.2.7"
 FROM nathanvaughn/webtrees:latest
 
 ##################
