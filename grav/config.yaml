@@ -90,5 +90,5 @@ schema:
 slug: grav
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2.2.47.1"
+version: "2.2.48"
 webui: "[PROTO:ssl]://[HOST]:[PORT:80]"
