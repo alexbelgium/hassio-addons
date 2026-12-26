@@ -1,9 +1,9 @@
 {
   "github_beta": true,
-  "last_update": "2026-12-10",
+  "last_update": "2026-12-26",
   "repository": "alexbelgium/hassio-addons",
   "slug": "sonarr",
   "source": "github",
   "upstream_repo": "linuxserver/docker-sonarr",
-  "upstream_version": "5.0.0.3119"
+  "upstream_version": "5.0.0.3190"
 }
