@@ -16,7 +16,7 @@
 
 ARG BUILD_FROM
 ARG BUILD_VERSION
-ARG BUILD_UPSTREAM="1.13.2"
+ARG BUILD_UPSTREAM="1.14.1"
 # Upstream ships the web UI and the Garmin microservice as separate images: take their files from the same release
 FROM docker.io/codewithcj/sparkyfitness:v${BUILD_UPSTREAM} AS frontend
 FROM docker.io/codewithcj/sparkyfitness_garmin:v${BUILD_UPSTREAM} AS garmin
