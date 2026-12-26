@@ -1,3 +1,6 @@
+ 
+## 3.8.1 (2026-12-26)
+- Update to latest version from etechonomy/joplin-server (changelog : https://github.com/etechonomy/joplin-server/releases)
 ## 3.7.6.2 (2026-12-23)
 
 - Lower memory use (about 30 MB): the server is started directly, npm no longer stays in memory

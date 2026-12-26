@@ -1,3 +1,7 @@
+ 
+## 2026.12.23 (2026-12-23)
+- Update to latest version from photoprism/photoprism
+- Upstream tag : ubuntu-2026-12-23
 ## 2026.10.29.7 (2026-12-23)
 
 - The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before

@@ -1,3 +1,6 @@
+ 
+## 3.8.56 (2026-12-26)
+- Update to latest version from cheaper-inference/OmniRoute (changelog : https://github.com/cheaper-inference/OmniRoute/releases)
 ## 3.8.54.2 (2026-12-23)
 
 - The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before

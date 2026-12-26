@@ -1,9 +1,9 @@
 {
   "github_fulltag": "false",
-  "last_update": "2026-12-19",
+  "last_update": "2026-12-26",
   "repository": "alexbelgium/hassio-addons",
   "slug": "manyfold",
   "source": "github",
   "upstream_repo": "manyfold3d/manyfold",
-  "upstream_version": "0.155.0"
+  "upstream_version": "0.156.0"
 }

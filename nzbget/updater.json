@@ -1,9 +1,9 @@
 {
   "github_fulltag": "true",
-  "last_update": "2026-12-19",
+  "last_update": "2026-12-26",
   "repository": "alexbelgium/hassio-addons",
   "slug": "nzbget",
   "source": "github",
   "upstream_repo": "linuxserver/docker-nzbget",
-  "upstream_version": "v26.3-ls277"
+  "upstream_version": "v26.3-ls278"
 }

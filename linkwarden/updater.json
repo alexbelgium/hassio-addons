@@ -1,8 +1,8 @@
 {
-  "last_update": "2026-11-11",
+  "last_update": "2026-12-26",
   "repository": "alexbelgium/hassio-addons",
   "slug": "linkwarden",
   "source": "github",
   "upstream_repo": "linkwarden/linkwarden",
-  "upstream_version": "2.17.0"
+  "upstream_version": "2.18.0"
 }

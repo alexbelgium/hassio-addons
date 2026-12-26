@@ -1,3 +1,7 @@
+ 
+## 3.3.0.5896.41 (2026-12-26)
+- Update to latest version from linuxserver/docker-prowlarr (changelog : https://github.com/linuxserver/docker-prowlarr/releases)
+- Upstream tag : nightly-3.3.0.5896-ls41
 ## 3.2.1.5868.39.2 (2026-12-22)
 
 - Fix: with `connection_mode: noingress_auth`, the add-on restarted in a loop. One script removed the base URL and another put it back, then restarted

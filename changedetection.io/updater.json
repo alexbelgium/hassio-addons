@@ -1,9 +1,9 @@
 {
   "github_fulltag": "false",
-  "last_update": "2026-12-19",
+  "last_update": "2026-12-26",
   "repository": "alexbelgium/hassio-addons",
   "slug": "changedetection.io",
   "source": "github",
   "upstream_repo": "linuxserver/docker-changedetection.io",
-  "upstream_version": "0.71.4"
+  "upstream_version": "0.71.5"
 }

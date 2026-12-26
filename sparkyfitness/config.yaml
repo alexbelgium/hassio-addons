@@ -50,4 +50,4 @@ schema:
   USE_EXTERNAL_DB: bool
 slug: sparkyfitness
 url: https://github.com/alexbelgium/hassio-addons/tree/master/sparkyfitness
-version: "1.13.2"
+version: "1.14.1"

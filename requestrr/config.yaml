@@ -97,4 +97,4 @@ schema:
 slug: requestrr
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2.1.12.1"
+version: "2.1.13"

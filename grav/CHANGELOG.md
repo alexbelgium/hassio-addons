@@ -1,3 +1,6 @@
+ 
+## 2.2.48 (2026-12-26)
+- Update to latest version from linuxserver/docker-grav (changelog : https://github.com/linuxserver/docker-grav/releases)
 ## 2.2.47.1 (2026-12-22)
 
 - Fix: the health check asked for a page that Grav does not have, so the add-on was always shown as unhealthy, and could be restarted again and again if its watchdog was on

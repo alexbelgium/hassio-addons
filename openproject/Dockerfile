@@ -15,7 +15,7 @@
 #################
 
 ARG BUILD_FROM
-ARG BUILD_UPSTREAM="18.0.2"
+ARG BUILD_UPSTREAM="18.0.3"
 
 # PostgreSQL 13 and 15, dropped by OpenProject 18, for databases created by older versions
 FROM openproject/openproject:17 AS postgres_old

@@ -1,8 +1,8 @@
 {
-  "last_update": "2026-12-05",
+  "last_update": "2026-12-26",
   "repository": "alexbelgium/hassio-addons",
   "slug": "navidrome",
   "source": "github",
   "upstream_repo": "navidrome/navidrome",
-  "upstream_version": "0.65.0"
+  "upstream_version": "0.66.0"
 }

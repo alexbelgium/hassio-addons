@@ -1,3 +1,6 @@
+ 
+## 26.12.1 (2026-12-26)
+- Update to latest version from gramps-project/gramps-web (changelog : https://github.com/gramps-project/gramps-web/releases)
 ## 26.12.0.2 (2026-12-23)
 
 - Added ingress: Gramps Web opens inside Home Assistant, with its own login as before. The direct port still works. Single sign-on (OIDC) only works on the direct port

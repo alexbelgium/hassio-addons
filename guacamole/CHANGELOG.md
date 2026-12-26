@@ -1,6 +1,10 @@
-## 2026.12.26 (2026-12-26)
+## 2026.12.26.1 (2026-12-26)
 
 - New optional extensions, off by default. Add their names to the `EXTENSIONS` option to use them: `avocado-theme` (dark green theme for all pages), `close-button` (round button that ends the current session) and `sso-button` (shows the single sign-on links as buttons under the login form)
+
+## 2026.12.26 (2026-12-22)
+- Update to latest version from abesnier/guacamole
+- Upstream tag : github-pg18-noble-2026-12-22
 
 ## 2026.12.22.2 (2026-12-23)
 

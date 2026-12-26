@@ -1,9 +1,9 @@
 {
   "github_fulltag": "false",
-  "last_update": "2026-11-28",
+  "last_update": "2026-12-26",
   "repository": "alexbelgium/hassio-addons",
   "slug": "qbittorrent",
   "source": "github",
   "upstream_repo": "linuxserver/docker-qbittorrent",
-  "upstream_version": "5.3.1"
+  "upstream_version": "5.3.2"
 }

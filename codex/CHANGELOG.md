@@ -1,3 +1,6 @@
+ 
+## 2.9.1 (2026-12-26)
+- Update to latest version from ajslater/codex (changelog : https://github.com/ajslater/codex/releases)
 ## 2.8.7.2 (2026-12-23)
 
 - The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before

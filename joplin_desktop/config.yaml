@@ -104,5 +104,5 @@ schema:
 slug: joplin_desktop
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/tree/master/joplin_desktop
-version: "3.7.24.1"
+version: "3.7.27"
 video: true

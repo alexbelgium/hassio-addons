@@ -1,3 +1,6 @@
+ 
+## 2.2.7 (2026-12-26)
+- Update to latest version from nathanvaughn/webtrees-docker (changelog : https://github.com/nathanvaughn/webtrees-docker/releases)
 ## 2.2.6.2 (2026-12-22)
 
 - Fix: if `config.ini.php` had no `base_url` line, or more than one, the start script could empty the file or damage it

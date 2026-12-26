@@ -1,3 +1,6 @@
+ 
+## 5.0.0.3190 (2026-12-26)
+- Update to latest version from linuxserver/docker-sonarr (changelog : https://github.com/linuxserver/docker-sonarr/releases)
 ## 5.0.0.3119.2 (2026-12-22)
 
 - Fix: with `connection_mode: noingress_auth`, the add-on restarted in a loop. One script removed the base URL and another put it back, then restarted

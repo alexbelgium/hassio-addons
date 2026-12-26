@@ -1,3 +1,6 @@
+ 
+## 2.7.12 (2026-12-26)
+- Update to latest version from TandoorRecipes/recipes (changelog : https://github.com/TandoorRecipes/recipes/releases)
 ## 2.7.9.3 (2026-12-22)
 
 - Security: the default `SECRET_KEY` is public. If you did not change it, the add-on now creates a random one. **You will have to sign in again once**
