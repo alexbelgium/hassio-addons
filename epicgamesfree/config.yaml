@@ -89,5 +89,5 @@ schema:
 slug: epicgamesfree
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2026.12.06.1"
+version: "2026.12.24"
 webui: "[PROTO:ssl]://[HOST]:[PORT:3000]"
