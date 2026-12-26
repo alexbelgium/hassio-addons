@@ -1,8 +1,8 @@
 {
-  "last_update": "2026-11-16",
+  "last_update": "2026-12-26",
   "repository": "alexbelgium/hassio-addons",
   "slug": "radarr",
   "source": "github",
   "upstream_repo": "linuxserver/docker-radarr",
-  "upstream_version": "7.0.3.10918"
+  "upstream_version": "7.1.2.11103"
 }

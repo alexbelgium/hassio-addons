@@ -1,3 +1,6 @@
+ 
+## 7.1.2.11103 (2026-12-26)
+- Update to latest version from linuxserver/docker-radarr (changelog : https://github.com/linuxserver/docker-radarr/releases)
 ## 7.0.3.10918.3 (2026-12-22)
 
 - Fix: with `connection_mode: noingress_auth`, the add-on restarted in a loop. One script removed the base URL and another put it back, then restarted
