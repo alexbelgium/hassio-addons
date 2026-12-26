@@ -1,3 +1,6 @@
+ 
+## 18.0.3 (2026-12-26)
+- Update to latest version from opf/openproject (changelog : https://github.com/opf/openproject/releases)
 ## 18.0.2.4 (2026-12-25)
 
 - Add read-only access to the Home Assistant SSL directory
