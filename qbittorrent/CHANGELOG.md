@@ -1,3 +1,6 @@
+ 
+## 5.3.2 (2026-12-26)
+- Update to latest version from linuxserver/docker-qbittorrent (changelog : https://github.com/linuxserver/docker-qbittorrent/releases)
 ## 5.3.1.3 (2026-12-22)
 
 - Fix: the `qbit_manage` option never started qBit Manage. **If you had turned it on, it now runs**: check `qbit_manage/qbit_manage.yml` in the add-on config folder first. With the default file it only simulates its actions (`dry_run`)
