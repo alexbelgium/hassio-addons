@@ -4,6 +4,6 @@
   "github_fulltag": true,
   "slug": "claude_desktop",
   "paused": false,
-  "upstream_version": "v3.3.27+claude20.3155.1",
-  "last_update": "2026-12-26"
+  "upstream_version": "v3.3.26+claude19.39161.1",
+  "last_update": "2026-12-19"
 }
