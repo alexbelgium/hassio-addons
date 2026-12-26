@@ -1,3 +1,6 @@
+ 
+## 0.71.5 (2026-12-26)
+- Update to latest version from linuxserver/docker-changedetection.io (changelog : https://github.com/linuxserver/docker-changedetection.io/releases)
 ## 0.71.4.2 (2026-12-23)
 
 - The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
