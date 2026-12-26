@@ -1,3 +1,8 @@
+## 2026.12.26.2 (2026-12-26)
+
+- Ingress: keys reach the remote session again in Firefox. The script that gives the session keyboard focus also ran in hidden helper pages of Guacamole, and in Firefox those kept the focus (#3450)
+- Ingress: in Firefox, clicking a Home Assistant text field while a session is open no longer sends the focus back to the session
+
 ## 2026.12.26.1 (2026-12-26)
 
 - New optional extensions, off by default. Add their names to the `EXTENSIONS` option to use them: `avocado-theme` (dark green theme for all pages), `close-button` (round button that ends the current session) and `sso-button` (shows the single sign-on links as buttons under the login form)
