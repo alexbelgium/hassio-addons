@@ -1,9 +1,9 @@
 {
   "github_fulltag": "true",
-  "last_update": "2026-12-19",
+  "last_update": "2026-12-26",
   "repository": "alexbelgium/hassio-addons",
   "slug": "brave",
   "source": "github",
   "upstream_repo": "linuxserver/docker-brave",
-  "upstream_version": "1.101.67-ls153"
+  "upstream_version": "1.101.68-ls154"
 }

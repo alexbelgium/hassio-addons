@@ -1,4 +1,7 @@
  
+## 1.101.68-ls154 (2026-12-26)
+- Update to latest version from linuxserver/docker-brave (changelog : https://github.com/linuxserver/docker-brave/releases)
+ 
 ## 1.101.67-ls153 (2026-12-19)
 - Update to latest version from linuxserver/docker-brave (changelog : https://github.com/linuxserver/docker-brave/releases)
 ## 1.101.63-ls151.1 (2026-12-11)
