@@ -1,3 +1,6 @@
+ 
+## 3.7.27 (2026-12-26)
+- Update to latest version from linuxserver/docker-joplin (changelog : https://github.com/linuxserver/docker-joplin/releases)
 ## 3.7.24.1 (2026-12-11)
 - Support both legacy nginx and native Selkies 2.3+ upstream images. Use ingress on HTTP 3000, preserve direct ports and custom TLS, and seed missing application autostart before native WM startup without replacing user files (#3349). PASSWORD also protects ingress on the shared HTTP listener.
 
