@@ -1,3 +1,6 @@
+ 
+## 2.18.0 (2026-12-26)
+- Update to latest version from linkwarden/linkwarden (changelog : https://github.com/linkwarden/linkwarden/releases)
 ## 2.17.0.2 (2026-12-22)
 
 - Fix: the health check tested the wrong port, so the add-on was always shown as unhealthy, and could be restarted again and again if its watchdog was on
