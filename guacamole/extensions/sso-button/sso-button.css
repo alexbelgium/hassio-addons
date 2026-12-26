@@ -56,3 +56,8 @@
 .login-ui .sso-providers.sso-providers a:hover {
     background: var(--sso-background-hover, #2559b3);
 }
+
+/* No sign-in links on later steps, such as the two-factor code: the user has already signed in */
+.login-ui.continuation .sso-providers.sso-providers {
+    display: none;
+}
