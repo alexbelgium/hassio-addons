@@ -70,6 +70,8 @@ Established while moving 27 add-ons to `app_config` (#3359 to #3376):
 - The real path starts with `/api/`: test with `/api/hassio_ingress/<token>`, not `/app` (#3205).
 - A `proxy_set_header` in a `location` drops all those set on the `server`. Keep them at one level.
 - When the image drops to a non-root user, nginx cannot open `/proc/1/fd/1`: use `error_log stderr`.
+- `sub_filter` on `</body>` adds a script to every HTML page the app serves, also those it loads in
+  hidden frames. Test focus and keyboard changes in Firefox too, not only Chrome (#3450).
 - The linter rejects `webui` together with ingress.
 - Find out what an app **does** with a proxy header before sending it (`evidence.md`, SABnzbd).
 
