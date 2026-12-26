@@ -1,0 +1,28 @@
+/* Round button that ends the current session, top right of the client view */
+.guac-close-btn {
+    position: fixed;
+    top: 8px;
+    right: 12px;
+    z-index: 50; /* below the session menu (100), which covers narrow screens */
+    width: 34px;
+    height: 34px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(40, 40, 40, 0.55);
+    color: #fff;
+    font-size: 18px;
+    line-height: 34px;
+    text-align: center;
+    cursor: pointer;
+    opacity: 0.6;
+    box-shadow: none;
+    transition: opacity 0.15s, background 0.15s;
+}
+
+.guac-close-btn:hover {
+    opacity: 1;
+    background: rgba(200, 40, 40, 0.9);
+}

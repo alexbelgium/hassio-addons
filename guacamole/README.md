@@ -66,6 +66,14 @@ recording_search_path: "/config/recordings"
 TZ: "Europe/London"
 ```
 
+### Theme and buttons
+
+These optional extensions only change how Guacamole looks. Add their names to `EXTENSIONS` to enable them, for example `EXTENSIONS: "auth-totp,avocado-theme,close-button"`:
+
+- `avocado-theme`: dark green theme for the login, home, settings and session menu pages. Its page titles ("Guacamole · Settings", "Remote Access") are always in English.
+- `close-button`: round button in the top right corner of a session, to disconnect without opening the menu.
+- `sso-button`: shows the sign-in links of the `auth-sso-*` extensions as buttons under the login form, instead of small links in the corner of the page. It only restyles the existing links. The upstream `sso-ui` extension replaces them with its own, so use one or the other.
+
 ### Home Assistant single sign-on
 
 Set `EXTENSIONS: "auth-header"` and `login_with_ha_user: true`, then create a Guacamole user for

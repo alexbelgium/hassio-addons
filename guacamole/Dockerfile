@@ -69,6 +69,18 @@ RUN \
 COPY rootfs/ /
 RUN find . -type f \( -name "*.sh" -o -name "run" -o -name "finish" \) -print -exec chmod +x {} \;
 
+# Package the optional look and feel extensions (see extensions/), so that the EXTENSIONS option can enable them
+COPY extensions/ /tmp/extensions/
+RUN for extension in avocado-theme close-button sso-button; do \
+        perl -MIO::Compress::Zip=zip -e 'chdir shift or exit 1; zip([grep { -f } glob("* images/*")] => $ARGV[0]) or exit 1' \
+            "/tmp/extensions/$extension" \
+            "/app/guacamole/extensions-available/guacamole-$extension-$GUAC_VER.jar" \
+        || exit 1; \
+    done \
+    && sed -i 's|vault-ksm; do|vault-ksm avocado-theme close-button sso-button; do|' /etc/cont-init.d/50-extensions.sh \
+    && grep -q 'sso-button; do' /etc/cont-init.d/50-extensions.sh \
+    && rm -r /tmp/extensions
+
 # Uses /bin for compatibility purposes
 # hadolint ignore=DL4005
 RUN if [ ! -f /bin/sh ] && [ -f /usr/bin/sh ]; then ln -s /usr/bin/sh /bin/sh; fi && \
