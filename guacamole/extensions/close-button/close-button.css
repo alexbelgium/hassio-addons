@@ -3,7 +3,7 @@
     position: fixed;
     top: 8px;
     right: 12px;
-    z-index: 1000;
+    z-index: 50; /* below the session menu (100), which covers narrow screens */
     width: 34px;
     height: 34px;
     min-width: 0;
