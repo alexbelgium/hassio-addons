@@ -1,3 +1,6 @@
+ 
+## 2.1.13 (2026-12-26)
+- Update to latest version from thomst08/requestrr (changelog : https://github.com/thomst08/requestrr/releases)
 
 ## 2.1.12.1 (2026-12-22)
 
