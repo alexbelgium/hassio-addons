@@ -1646,3 +1646,27 @@ div.login-ui .sso-providers.sso-providers {
     transform: none;
     color: var(--sh-muted);
 }
+
+/* Two-factor step: the field also holds the instructions and the QR code, so only the code input gets a frame */
+.login-ui.continuation .login-fields .labeled-field-guac-totp,
+.login-ui.continuation .login-fields .labeled-field-guac-totp:focus-within {
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.login-ui.continuation .login-fields .labeled-field-guac-totp a {
+    color: var(--sh-accent);
+}
+
+.login-ui.continuation .login-fields .labeled-field-guac-totp input {
+    padding: 0 14px;
+    border: 1px solid var(--sh-border-2);
+    border-radius: 12px;
+    background: var(--sh-field);
+    text-align: center;
+}
+
+.login-ui.continuation .login-fields .labeled-field-guac-totp input:focus {
+    border-color: rgba(163, 230, 53, 0.75);
+}
