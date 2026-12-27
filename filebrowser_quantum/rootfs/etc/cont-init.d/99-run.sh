@@ -104,7 +104,8 @@ bashio::log.info "Updating FileBrowser config..."
 # --- Server (hardcoded values) ---
 bashio::log.info "... set server"
 yq e -i ".http.port = 8080"              "$FILEBROWSER_CONFIG"
-yq e -i ".http.listen = \"0.0.0.0\""    "$FILEBROWSER_CONFIG"
+# Only nginx uses this port: on 0.0.0.0 other add-ons could open it too
+yq e -i ".http.listen = \"127.0.0.1\""  "$FILEBROWSER_CONFIG"
 yq e -i ".http.trustProxyHeaders = true" "$FILEBROWSER_CONFIG"
 yq e -i ".server.database.path = \"/config/database.sqlite\" | del(.server.database.migrateFrom)" "$FILEBROWSER_CONFIG"
 # Import the 1.x BoltDB until the SQLite database exists
@@ -146,6 +147,10 @@ if [[ "$AUTH_METHOD" == "noauth" ]] && bashio::var.has_value "$(bashio::app.port
     bashio::log.warning "SECURITY RISK: FileBrowser Quantum runs without authentication and port 8072 is published on host port $(bashio::app.port 8072)."
     bashio::log.warning "Anyone on your network can read, modify and delete every mapped folder, including your Home Assistant configuration and backups."
     bashio::log.warning "Set auth_method to password, or disable the port in the add-on Network settings and use Ingress."
+fi
+# Other add-ons reach the direct vhost even when its port is not published
+if [[ "$AUTH_METHOD" == "noauth" ]] && ! bashio::var.has_value "$(bashio::app.port 8072)"; then
+    sed -i "s|listen 0.0.0.0:8072|listen 127.0.0.1:8072|" /etc/nginx/servers/direct.conf
 fi
 case "$AUTH_METHOD" in
     noauth)

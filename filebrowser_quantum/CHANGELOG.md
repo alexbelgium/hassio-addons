@@ -1,4 +1,9 @@
  
+## 2.1.1.1 (2026-12-27)
+
+- Security: other add-ons could still open FileBrowser without a password on its internal ports 8080 and 8072. Port 8080 now answers only inside the add-on. With `auth_method: noauth`, port 8072 does too unless it is published in the Network settings. The sidebar panel and the published port are unchanged
+- If another add-on (a reverse proxy, for example) opens FileBrowser on port 8080, point it to 8072 and set `auth_method` to `password`
+
 ## 2.1.1 (2026-12-26)
 - Update to latest version from gtsteffaniak/filebrowser (changelog : https://github.com/gtsteffaniak/filebrowser/releases)
 ## 2.1.0.1 (2026-12-22)
