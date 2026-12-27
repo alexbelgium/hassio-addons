@@ -41,4 +41,5 @@ if [ -f /proc/net/if_inet6 ]; then
 fi
 
 # -E: without it, sudo takes the options from /etc/environment and keeps the backslashes of escaped characters
-sudo -E -H -u nextjs node server.js
+# The app does not need the Supervisor's token
+sudo -E -H -u nextjs env -u SUPERVISOR_TOKEN -u HASSIO_TOKEN node server.js
