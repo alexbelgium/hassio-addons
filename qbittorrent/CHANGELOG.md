@@ -1,4 +1,8 @@
  
+## 5.3.2.1 (2026-12-27)
+
+- Add `preserve_webui_security` to keep qBittorrent's Web UI security settings across restarts
+
 ## 5.3.2 (2026-12-26)
 - Update to latest version from linuxserver/docker-qbittorrent (changelog : https://github.com/linuxserver/docker-qbittorrent/releases)
 ## 5.3.1.3 (2026-12-22)

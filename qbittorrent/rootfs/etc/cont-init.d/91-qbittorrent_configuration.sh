@@ -68,18 +68,18 @@ if [ ! -d "$DOWNLOADS" ]; then
 fi
 chown -R "$PUID:$PGID" "$DOWNLOADS" || bashio::log.fatal "Error, please check default save folder configuration in addon"
 
-##############
-# Avoid bugs #
-##############
-
-sed -i -e "/CSRFProtection/d" \
-    -e "/ClickjackingProtection/d" \
-    -e "/HostHeaderValidation/d" \
-    -e "/^\(WebUI\\\\\)\?Address=/d" \
-    -e "/^\[WebUI\]/a CSRFProtection=false" \
-    -e "/^\[WebUI\]/a ClickjackingProtection=false" \
-    -e "/^\[WebUI\]/a HostHeaderValidation=false" \
+sed -i -e "/^\(WebUI\\\\\)\?Address=/d" \
     -e "/^\[WebUI\]/a Address=\*" qBittorrent.conf
+
+# Keep the existing Ingress defaults unless the user manages these in qBittorrent.
+if ! bashio::config.true 'preserve_webui_security'; then
+    sed -i -e "/CSRFProtection/d" \
+        -e "/ClickjackingProtection/d" \
+        -e "/HostHeaderValidation/d" \
+        -e "/^\[WebUI\]/a CSRFProtection=false" \
+        -e "/^\[WebUI\]/a ClickjackingProtection=false" \
+        -e "/^\[WebUI\]/a HostHeaderValidation=false" qBittorrent.conf
+fi
 
 #sed -i '/WebUI\ReverseProxySupportEnabled/d' qBittorrent.conf
 #sed -i "$LINE i\WebUI\\\ReverseProxySupportEnabled=true" qBittorrent.conf
