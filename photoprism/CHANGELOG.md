@@ -1,4 +1,8 @@
  
+## 2026.12.23.1 (2026-12-27)
+
+- Fix a crash loop at start with the MariaDB add-on ("mysql: command not found"): the new Ubuntu 26.10 base image no longer ships the `mysql` alias, so the database is now created with the `mariadb` client (#3458)
+
 ## 2026.12.23 (2026-12-23)
 - Update to latest version from photoprism/photoprism
 - Upstream tag : ubuntu-2026-12-23
