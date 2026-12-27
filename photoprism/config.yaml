@@ -132,5 +132,5 @@ services:
 slug: photoprism
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2026.12.23"
+version: "2026.12.23.1"
 video: true
