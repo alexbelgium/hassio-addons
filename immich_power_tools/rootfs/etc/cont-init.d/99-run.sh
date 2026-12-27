@@ -5,9 +5,11 @@ bashio::log.info "Starting Immich Power Tools"
 # Ensure DB_HOST has no proto in front
 extract_ip_or_domain() {
     local url="$1"
-    if [[ ! "$url" =~ ^https?:// ]]; then
+    if [[ "$url" =~ ^https?:// ]]; then
         bashio::log.warning "URL $url has a http:// or https:// prefix. This should not be, it is removed automatically"
         echo "$url" | sed -E 's|https?://([^/]+).*|\1|'
+    else
+        echo "$url"
     fi
 }
 DB_HOST="$(extract_ip_or_domain "$DB_HOST")"
@@ -38,4 +40,5 @@ if [ -f /proc/net/if_inet6 ]; then
     export HOSTNAME="::"
 fi
 
-sudo -u nextjs node server.js
+# -E: without it, sudo takes the options from /etc/environment and keeps the backslashes of escaped characters
+sudo -E -H -u nextjs node server.js
