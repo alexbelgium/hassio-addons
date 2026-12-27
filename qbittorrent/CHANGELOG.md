@@ -1,4 +1,8 @@
  
+## 5.3.2.2 (2026-12-28)
+
+- Fix the VPN proxy randomly restarting while the tunnel is still up
+
 ## 5.3.2.1 (2026-12-27)
 
 - Add `preserve_webui_security` to keep qBittorrent's Web UI security settings across restarts
