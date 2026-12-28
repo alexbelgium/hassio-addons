@@ -1,3 +1,8 @@
+## 0.26.0.5 (2026-12-28)
+
+- Pass the add-on options to the app unchanged: a `$`, `"`, `\` or backtick in `DB_PASSWORD` or another option reached it with a backslash in front, so the database login failed (#3466)
+- Apply the automatic correction of `DB_HOST`, `IMMICH_URL` and `EXTERNAL_IMMICH_URL`, which the app did not receive. The `DB_HOST` warning now only shows when there is a prefix to remove
+
 ## 0.26.0.4 (2026-12-23)
 
 - The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
