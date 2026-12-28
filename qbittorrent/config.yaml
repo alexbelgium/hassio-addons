@@ -92,6 +92,7 @@ options:
   whitelist: localhost,127.0.0.1,172.30.0.0/16,192.168.0.0/16
   log_level: info
   vpn_proxy_enabled: false
+  preserve_webui_security: false
 panel_admin: false
 panel_icon: mdi:progress-download
 ports:
@@ -134,6 +135,7 @@ schema:
   openvpn_username: str?
   vpn_upnp_enabled: bool?
   vpn_proxy_enabled: bool?
+  preserve_webui_security: bool?
   qbit_manage: bool?
   run_duration: str?
   silent: bool?
@@ -145,4 +147,4 @@ schema:
 slug: qbittorrent
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "5.3.2"
+version: "5.3.2.1"

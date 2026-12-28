@@ -74,6 +74,7 @@ Network disk is mounted to `/mnt/<share_name>`. You need to map the exposed port
 | `certfile` | str | `fullchain.pem` | SSL certificate file (in `/ssl/`) |
 | `keyfile` | str | `privkey.pem` | SSL private key file (in `/ssl/`) |
 | `whitelist` | str | `localhost,127.0.0.1,...` | IP subnets that don't need password |
+| `preserve_webui_security` | bool | `false` | Keep qBittorrent's CSRF, clickjacking and Host header settings across restarts. Enable this first, then configure the protections and server domains in the Web UI. If Ingress stops working, turn this off and restart the add-on. |
 | `customUI` | list | `vuetorrent` | Alternative web UI (default/vuetorrent/qbit-matUI/qb-web/custom) |
 | `DNS_server` | str | `8.8.8.8,1.1.1.1` | Custom DNS servers |
 | `localdisks` | str | | Local drives to mount (e.g., `sda1,sdb1,MYNAS`). Add a folder after the drive to mount only that folder, e.g. `MYNAS/public` mounts only that folder, at `/mnt/MYNAS/public`. Folder mounts need an add-on version released after 2026-09-19. |
