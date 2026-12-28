@@ -149,7 +149,7 @@ schema:
   additional_apps: str?
   additional_pip: str?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   cpu_limit: float(0.1,)?
   localdisks: str?

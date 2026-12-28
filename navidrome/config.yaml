@@ -98,7 +98,7 @@ schema:
   base_url: str
   certfile: str?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   data_folder: str
   default_language: str?

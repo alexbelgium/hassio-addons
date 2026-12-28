@@ -117,7 +117,7 @@ schema:
   SERVER_IP: str?
   TZ: str?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   data_location: str
   database: list(sqlite|mariadb_addon)

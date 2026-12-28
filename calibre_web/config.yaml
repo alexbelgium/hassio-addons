@@ -108,7 +108,7 @@ schema:
   PUID: int
   TZ: str?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   ingress_user: str?
   localdisks: str?

@@ -104,7 +104,7 @@ schema:
   TZ: str?
   certfile: str
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   keyfile: str
   localdisks: str?

@@ -93,7 +93,7 @@ schema:
   PUID: int?
   TZ: str?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   csrf_allowed: str
   localdisks: str?

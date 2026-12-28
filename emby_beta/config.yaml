@@ -113,7 +113,7 @@ schema:
   PUID: int
   TZ: str?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   localdisks: str?
   networkdisks: str?

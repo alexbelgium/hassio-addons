@@ -127,7 +127,7 @@ schema:
   TZ: str?
   USE_EXTERNAL_DB: bool?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   localdisks: str?
   networkdisks: str?

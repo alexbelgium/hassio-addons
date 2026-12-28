@@ -117,7 +117,7 @@ schema:
   CONFIG_LOCATION: str
   TZ: str?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   localdisks: str?
   networkdisks: str?

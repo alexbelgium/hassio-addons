@@ -119,7 +119,7 @@ schema:
   UPLOAD_NSFW: bool
   certfile: str
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   graphic_drivers: list(|mesa)?
   ingress_disabled: bool?

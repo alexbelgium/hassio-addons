@@ -102,7 +102,7 @@ schema:
   Use_tphakala_model_v2: bool
   certfile: str
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   keyfile: str
   localdisks: str?

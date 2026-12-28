@@ -117,7 +117,7 @@ schema:
   TZ: str?
   certfile: str
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   database: list(|sqlite|mariadb_addon)?
   keyfile: str

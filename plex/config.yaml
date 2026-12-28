@@ -162,7 +162,7 @@ schema:
   PUID: int
   TZ: str?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   claim: str
   clear_codecs_folder: bool?
