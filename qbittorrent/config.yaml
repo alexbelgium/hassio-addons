@@ -123,7 +123,7 @@ schema:
   Username: str?
   certfile: str
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   customUI: list(default|vuetorrent|qbit-matUI|qb-web|custom)?
   keyfile: str

@@ -103,7 +103,7 @@ schema:
   PUID: int
   TZ: str?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   config_location: str
   data_location: str

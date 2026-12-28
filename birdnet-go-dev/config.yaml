@@ -116,7 +116,7 @@ schema:
   LOG_MAX_AGE_DAYS: int(1,365)?
   TZ: str?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   homeassistant_microphone: bool?
   localdisks: str?

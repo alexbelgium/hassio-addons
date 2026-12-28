@@ -130,7 +130,7 @@ schema:
   additional_apps: str?
   certfile: str
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   default_phone_region: match(^[A-Z]{2}$)?
   disable_updates: bool?

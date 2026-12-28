@@ -111,7 +111,7 @@ schema:
   PUID: int
   TZ: str?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   customUI: list(standard|transmission-web-control|kettu|flood-for-transmission)
   download_dir: str

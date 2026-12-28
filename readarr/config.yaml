@@ -99,7 +99,7 @@ schema:
   PUID: int
   TZ: str?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   connection_mode: list(ingress_noauth|noingress_auth|ingress_auth)
   localdisks: str?

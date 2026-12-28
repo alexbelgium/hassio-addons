@@ -130,7 +130,7 @@ schema:
   TZ: str?
   VIPS_NOVECTOR: bool?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   data_location: str
   library_location: str?

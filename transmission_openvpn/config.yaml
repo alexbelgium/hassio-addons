@@ -132,7 +132,7 @@ schema:
   WEBPROXY_ENABLED: bool
   auto_restart: bool?
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   localdisks: str?
   networkdisks: str?

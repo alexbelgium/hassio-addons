@@ -114,7 +114,7 @@ schema:
   base_folder: str?
   certfile: str
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   disable_thumbnails: bool?
   follow_external_symlinks: bool?

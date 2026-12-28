@@ -132,7 +132,7 @@ schema:
   additional_apps: str?
   certfile: str
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   data_location: str?
   install_ms_edge: bool?

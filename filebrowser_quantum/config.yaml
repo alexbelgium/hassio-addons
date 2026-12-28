@@ -110,7 +110,7 @@ schema:
   auth_method: list(password|noauth|proxy|oidc)
   default_user_scope: str
   cifsdomain: str?
-  cifspassword: str?
+  cifspassword: password?
   cifsusername: str?
   localdisks: str?
   networkdisks: str?
