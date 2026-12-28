@@ -1,3 +1,7 @@
+## 28.5.0.2 (2026-12-28)
+
+- The add-on is now stopped during its Home Assistant backup (`backup: cold`), so its SQLite database and git repositories are consistent
+
 ## 28.5.0.1 (2026-12-22)
 
 - Fix: each start deleted every line of `app.ini` that contained `PROTOCOL`, `DOMAIN`, `ROOT_URL`, `CERT_FILE`, `KEY_FILE` or `APP_NAME`, whatever its section: for example `PROTOCOL` of the mailer, `SSH_DOMAIN` or `EMAIL_DOMAIN_ALLOWLIST`. The add-on options now change only their own setting. **Settings that were already deleted do not come back: check `app.ini` and add them again**

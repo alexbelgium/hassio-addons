@@ -1,6 +1,7 @@
 arch:
   - aarch64
   - amd64
+backup: cold
 description: Gitea for Home Assistant
 devices:
   - /dev/dri
@@ -97,5 +98,5 @@ schema:
 slug: gitea
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/tree/master/gitea
-version: "28.5.0.1"
+version: "28.5.0.2"
 webui: "[PROTO:ssl]://[HOST]:[PORT:3000]"
