@@ -6,7 +6,8 @@ set -e
 
 sed -i "s|'/server'|''|g" /app/back/app.conf
 sed -i "s|gzip on|gzip off|g" /services/config/nginx/netalertx.conf.template
-sed -i "/add_header X-Forwarded-Prefix/a sub_filter '\"/server' '\"$(bashio::app.ingress_entry)/server';" /services/config/nginx/netalertx.conf.template
+# X-Ingress-Path is only set through ingress: the direct port keeps "/server" (#3470)
+sed -i "/add_header X-Forwarded-Prefix/a sub_filter '\"/server' '\"\$http_x_ingress_path/server';" /services/config/nginx/netalertx.conf.template
 sed -i "/add_header X-Forwarded-Prefix/a sub_filter_types *;" /services/config/nginx/netalertx.conf.template
 sed -i "/add_header X-Forwarded-Prefix/a sub_filter_once off;" /services/config/nginx/netalertx.conf.template
 
