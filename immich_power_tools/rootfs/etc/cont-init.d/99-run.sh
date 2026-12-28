@@ -18,7 +18,7 @@ export DB_HOST
 # Function to ensure URL has http:// or https:// prefix
 ensure_http_prefix() {
     local url="$1"
-    if [[ ! "$url" =~ ^https?:// ]]; then
+    if [[ -n "$url" && ! "$url" =~ ^https?:// ]]; then
         bashio::log.warning "URL $url does not have http:// or https:// prefix. Adding http:// by default. If cannot connect to immich, please adapt in your addon options"
         echo "http://$url"
     else
