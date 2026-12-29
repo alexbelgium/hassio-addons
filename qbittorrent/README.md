@@ -70,6 +70,7 @@ Network disk is mounted to `/mnt/<share_name>`. You need to map the exposed port
 | `TZ` | str | | Timezone (e.g., `Europe/London`) |
 | `Username` | str | `admin` | Admin username for web interface |
 | `SavePath` | str | `/share/qBittorrent` | Default download directory |
+| `wait_for_storage` | list | `[]` | Wait for these SMB or NFS folders before starting qBittorrent. Leave empty to skip the check. |
 | `ssl` | bool | `false` | Enable HTTPS for web interface |
 | `certfile` | str | `fullchain.pem` | SSL certificate file (in `/ssl/`) |
 | `keyfile` | str | `privkey.pem` | SSL private key file (in `/ssl/`) |
@@ -138,6 +139,16 @@ wireguard_enabled: false
 ```
 
 ### Mounting Drives
+
+If your network drive comes online after Home Assistant, list the existing folders you want to check:
+
+```yaml
+wait_for_storage:
+  - /media/NAS/downloads/completed
+  - /media/NAS/downloads/incomplete
+```
+
+Use absolute paths inside the add-on. At startup, qBittorrent waits until it can create and remove a temporary file in every listed folder on SMB or NFS. A local directory at the same path will not pass. If a folder is missing or read-only, startup retries every 10 seconds. Clear the list and restart to disable the check. This does not monitor storage after startup.
 
 This addon supports mounting both local drives and remote SMB shares:
 

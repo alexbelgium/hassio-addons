@@ -62,6 +62,27 @@ if bashio::config.has_value 'SavePath'; then
     bashio::log.info "Downloads can be found in $DOWNLOADS"
 fi
 
+# Check before mkdir or chown can touch a local fallback directory.
+if bashio::config.has_value 'wait_for_storage'; then
+    mapfile -t folders <<< "$(bashio::config 'wait_for_storage')"
+    bashio::log.info "Waiting for network storage"
+    until timeout -k 3 15 s6-setuidgid abc bash -ec '
+        for folder in "$@"; do
+            [[ "$folder" == /* ]] && cd -- "$folder" || exit 1
+            # Check the opened directory so automounts and symlinks are resolved.
+            case "$(stat -f -c %t .)" in
+                ff534d42|fe534d42|6969) ;; # CIFS, SMB2, NFS
+                *) echo "Expected an SMB or NFS mount at $folder" >&2; exit 1 ;;
+            esac
+            probe=$(mktemp .qbit-ready.XXXXXXXX)
+            rm -- "$probe"
+        done
+    ' bash "${folders[@]}"; do
+        bashio::log.warning "Network storage unavailable, retrying in 10 seconds"
+        sleep 10
+    done
+fi
+
 # Create default location
 if [ ! -d "$DOWNLOADS" ]; then
     mkdir -p "$DOWNLOADS" || bashio::log.fatal "Error : folder defined in SavePath doesn't exist and can't be created. Check path"

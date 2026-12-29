@@ -1,4 +1,8 @@
  
+## 5.3.2.3 (2026-12-28)
+
+- Add `wait_for_storage` to wait for writable network folders before starting qBittorrent
+
 ## 5.3.2.2 (2026-12-28)
 
 - Fix the VPN proxy randomly restarting while the tunnel is still up
