@@ -63,21 +63,32 @@ if bashio::config.has_value 'SavePath'; then
 fi
 
 # Check before mkdir or chown can touch a local fallback directory.
-if bashio::config.has_value 'wait_for_storage'; then
-    mapfile -t folders <<< "$(bashio::config 'wait_for_storage')"
-    bashio::log.info "Waiting for network storage"
-    until timeout -k 3 15 s6-setuidgid abc bash -ec '
-        for folder in "$@"; do
-            [[ "$folder" == /* ]] && cd -- "$folder" || exit 1
-            # Check the opened directory so automounts and symlinks are resolved.
-            case "$(stat -f -c %t .)" in
-                ff534d42|fe534d42|6969) ;; # CIFS, SMB2, NFS
-                *) echo "Expected an SMB or NFS mount at $folder" >&2; exit 1 ;;
-            esac
-            probe=$(mktemp .qbit-ready.XXXXXXXX)
-            rm -- "$probe"
-        done
-    ' bash "${folders[@]}"; do
+storage_ready() {
+    local folder
+    for folder in "$@"; do
+        timeout -k 3 15 s6-setuidgid abc bash -seC -- "$folder" "$probe" <<'CHECK' || return 1
+[[ "$1" == /* ]] && cd -- "$1" || exit 1
+case "$(stat -f -c %t .)" in
+    ff534d42|fe534d42|6969) ;; # CIFS, SMB2, NFS
+    *) echo "Expected an SMB or NFS mount at $1" >&2; exit 1 ;;
+esac
+# Remove any probe left by a failed attempt before creating another.
+rm -f -- "$2"
+: > "$2"
+rm -- "$2"
+CHECK
+    done
+}
+
+folders=$(bashio::config 'wait_for_storage')
+# Standalone returns a JSON array. HAOS returns one path per line.
+if [[ "$folders" == \[* ]]; then
+    folders=$(jq -r '.[]' <<< "$folders")
+fi
+if [[ -n "$folders" && "$folders" != null ]]; then
+    mapfile -t paths <<< "$folders"
+    probe=".qbit-ready.$(< /proc/sys/kernel/random/uuid)"
+    until storage_ready "${paths[@]}"; do
         bashio::log.warning "Network storage unavailable, retrying in 10 seconds"
         sleep 10
     done
