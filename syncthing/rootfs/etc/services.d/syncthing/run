@@ -1,0 +1,11 @@
+#!/usr/bin/env bashio
+# shellcheck shell=bash
+set -e
+
+# Syncthing proposes new folders in its home: keep them out of /config, which is in the backups
+export HOME=/share/syncthing
+mkdir -p "$HOME"
+chown -R "$PUID:$PGID" /config
+
+# The image's own entrypoint switches to PUID:PGID
+exec /bin/entrypoint.sh /bin/syncthing --no-browser
