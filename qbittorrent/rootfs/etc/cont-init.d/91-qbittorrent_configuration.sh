@@ -62,6 +62,38 @@ if bashio::config.has_value 'SavePath'; then
     bashio::log.info "Downloads can be found in $DOWNLOADS"
 fi
 
+# Check before mkdir or chown can touch a local fallback directory.
+storage_ready() {
+    local folder
+    for folder in "$@"; do
+        timeout -k 3 15 s6-setuidgid abc bash -seC -- "$folder" "$probe" <<'CHECK' || return 1
+[[ "$1" == /* ]] && cd -- "$1" || exit 1
+case "$(stat -f -c %t .)" in
+    ff534d42|fe534d42|6969) ;; # CIFS, SMB2, NFS
+    *) echo "Expected an SMB or NFS mount at $1" >&2; exit 1 ;;
+esac
+# Remove any probe left by a failed attempt before creating another.
+rm -f -- "$2"
+: > "$2"
+rm -- "$2"
+CHECK
+    done
+}
+
+folders=$(bashio::config 'wait_for_storage')
+# Standalone returns a JSON array. HAOS returns one path per line.
+if [[ "$folders" == \[* ]]; then
+    folders=$(jq -r '.[]' <<< "$folders")
+fi
+if [[ -n "$folders" && "$folders" != null ]]; then
+    mapfile -t paths <<< "$folders"
+    probe=".qbit-ready.$(< /proc/sys/kernel/random/uuid)"
+    until storage_ready "${paths[@]}"; do
+        bashio::log.warning "Network storage unavailable, retrying in 10 seconds"
+        sleep 10
+    done
+fi
+
 # Create default location
 if [ ! -d "$DOWNLOADS" ]; then
     mkdir -p "$DOWNLOADS" || bashio::log.fatal "Error : folder defined in SavePath doesn't exist and can't be created. Check path"
