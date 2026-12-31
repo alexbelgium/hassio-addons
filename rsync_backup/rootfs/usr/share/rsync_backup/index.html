@@ -282,10 +282,12 @@ const readable = text => text.replace(/^(?:Number of |Total |Literal data|Matche
 
 async function loadLog(name, box) {
   const request = box.request = {};
-  box.failed = false;
-  const text = await call('api/log?name=' + name).then(r => r.text()).then(text => name === 'dry-run.log' ? readable(text) : text, error => { box.failed = true; return error.message; });
+  let failed = false;
+  const text = await call('api/log?name=' + name).then(r => r.text()).then(text => name === 'dry-run.log' ? readable(text) : text, error => { failed = true; return error.message; });
   // A slow answer must not replace a newer one
-  if (request !== box.request || text === box.textContent) return;
+  if (request !== box.request) return;
+  box.failed = failed;
+  if (text === box.textContent) return;
   // Follow a log that is being written
   const end = name === state.running?.log && box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
   box.textContent = text;
