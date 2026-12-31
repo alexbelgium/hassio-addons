@@ -268,9 +268,10 @@ $('dry').onclick = async () => { if (await act('api/run', {dry_run:true})) { ope
 $('stop').onclick = () => act('api/stop', {});
 $('undo').onclick = () => { draft = structuredClone(state.config); dirty = false; $('error').textContent = ''; showSettings(); showFolders(); buttons(); };
 $('ok').onclick = async () => {
+  const sent = JSON.stringify(draft);
   try {
     await call('api/config', draft);
-    dirty = false;
+    dirty = JSON.stringify(draft) !== sent;
     $('error').textContent = '';
   } catch (error) { $('error').textContent = error.message; scrollTo(0, 0); return; }
   await refresh();
