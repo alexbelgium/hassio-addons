@@ -206,8 +206,9 @@ function showSettings() {
 // What a backup did, or would do after a dry run
 function outcome(result, dry) {
   if (!result.files) return '';
-  if (result.files === '0' && (result.deleted ?? '0') === '0') return dry ? 'No files to copy or delete' : 'No new or deleted files';
-  return `${count(result.files, 'file', 'files')} ${dry ? 'to copy' : 'copied'} (${amount(result.copied)}), ${count(result.deleted ?? '0', 'item', 'items')} ${dry ? 'to delete' : 'deleted'}`;
+  const other = result.other ? `, ${count(result.other.toLocaleString('en'), 'other change', 'other changes')} (dates, permissions, links or folders)` : '';
+  if (result.files === '0' && (result.deleted ?? '0') === '0') return dry ? 'No files to copy or delete' + other : 'No files copied or deleted';
+  return `${count(result.files, 'file', 'files')} ${dry ? 'to copy' : 'copied'} (${amount(result.copied)}), ${count(result.deleted ?? '0', 'item', 'items')} ${dry ? 'to delete' : 'deleted'}${other}`;
 }
 
 function step(name, result, running, dry) {
@@ -292,7 +293,7 @@ const showDetails = async () => { if ($('details').open && state.latest) await l
 async function refresh() {
   clearTimeout(timer);
   try {
-    const wasRunning = state?.running;
+    const before = state?.latest;
     state = await (await call('api/state')).json();
     if (lost) $('error').textContent = '';
     lost = false;
@@ -302,7 +303,7 @@ async function refresh() {
       if (changed) showSettings();
     }
     show();
-    if (state.running || wasRunning) await showDetails();
+    if (state.running || before?.log !== state.latest?.log || before?.finished !== state.latest?.finished) await showDetails();
   } catch (error) {
     lost = true;
     $('error').textContent = 'The add-on does not answer: ' + error.message;

@@ -202,6 +202,7 @@ class Backup:
 HEADING = re.compile(r"=== (.*) \((\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\) ===$")
 RSYNC_ERROR = re.compile(r"rsync(?: error)?: (.*?)(?: at \S+\(\d+\) .*)?$")
 PROGRESS = re.compile(r"\s+(\S+)\s+\d+%\s+(\S+)\s+[\d:]+(?: \(xfr#\d+, (ir|to)-chk=(\d+)/(\d+)\))?")
+OTHER_CHANGE = re.compile(r"[ch.][fdLDS]\S{9} ")  # date, permissions, link or new folder
 STATS = {
     "copied": re.compile(r"Total transferred file size: (\S+)"),
     "size": re.compile(r"Total file size: (\S+)"),
@@ -228,8 +229,11 @@ class Result(dict):
         self.folder, self.current, self.reason = "", {}, ""
 
     def read(self, line):
-        # A file listed by a dry run, there can be millions
-        if line.startswith((">", "<", ".", "*")):
+        # A dry run lists each change, there can be millions. Copied and deleted files are in the statistics
+        if line.startswith((">", "<", "*")):
+            return
+        if OTHER_CHANGE.match(line):
+            self.current["other"] = self.current.get("other", 0) + 1
             return
         if match := HEADING.match(line):
             self.folder, self.current, self.reason = match[1], {"started": match[2], "result": "stopped", "message": ""}, ""
