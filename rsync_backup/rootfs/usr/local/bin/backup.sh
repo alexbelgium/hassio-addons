@@ -64,6 +64,13 @@ for folder in "$@"; do
         status=1
         continue
     fi
+    # The folder can be a link to the backup disk, which would then be copied into itself
+    from="$(realpath "$SRC/$folder")/" to="$(realpath "$DST")/"
+    if [[ "$from" == "$to"* || "$to" == "$from"* ]]; then
+        echo "FAILED $folder: it is a link to the destination"
+        status=1
+        continue
+    fi
     mkdir_failed=false
     if [ "$DRY_RUN" != true ]; then
         # rsync creates only the last folder of the path
