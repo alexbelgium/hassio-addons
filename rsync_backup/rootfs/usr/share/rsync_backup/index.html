@@ -282,7 +282,8 @@ const readable = text => text.replace(/^(?:Number of |Total |Literal data|Matche
 
 async function loadLog(name, box) {
   const request = box.request = {};
-  const text = await call('api/log?name=' + name).then(r => r.text()).then(text => name === 'dry-run.log' ? readable(text) : text, error => error.message);
+  box.failed = false;
+  const text = await call('api/log?name=' + name).then(r => r.text()).then(text => name === 'dry-run.log' ? readable(text) : text, error => { box.failed = true; return error.message; });
   // A slow answer must not replace a newer one
   if (request !== box.request || text === box.textContent) return;
   // Follow a log that is being written
@@ -305,7 +306,7 @@ async function refresh() {
       if (changed) showSettings();
     }
     show();
-    if (state.running || wasRunning || before?.log !== state.latest?.log || before?.finished !== state.latest?.finished) await showDetails();
+    if (state.running || wasRunning || $('details').lastChild.failed || before?.log !== state.latest?.log || before?.finished !== state.latest?.finished) await showDetails();
   } catch (error) {
     lost = true;
     $('error').textContent = 'The add-on does not answer: ' + error.message;
