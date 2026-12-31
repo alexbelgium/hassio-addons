@@ -164,7 +164,7 @@ function showFolders() {
   const names = [...new Set([...state.config.folders, ...draft.folders, ...state.available])]
     .filter(name => name !== '_deleted').sort((a, b) => a.localeCompare(b));
   $('folders').replaceChildren(...names.map((name, i) => {
-    const on = draft.folders.includes(name), last = state.last[name], live = state.running && !state.running.dry_run && state.running.folder === name;
+    const on = draft.folders.includes(name), last = Object.hasOwn(state.last, name) && state.last[name], live = state.running && !state.running.dry_run && state.running.folder === name;
     const info = el('div', {className:'info soft'});
     if (last) {
       const [text, color] = RESULT[live ? 'running' : last.result];
