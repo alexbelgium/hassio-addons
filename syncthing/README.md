@@ -35,9 +35,9 @@ This add-on is based on the official image [syncthing/syncthing](https://hub.doc
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `PUID` / `PGID` | `0` / `0` | User and group that own the synced files. The user must be able to read and write every synced folder. |
+| `PUID` / `PGID` | `0` / `0` | User and group that Syncthing runs as. They must be able to read and write every synced folder. |
 | `TZ` | | Time zone, for example `Europe/Paris`. |
-| `localdisks` | | Local disks to mount, separated by commas: hardware name, label or UUID, for example `sda1,NAS`. `NAS` is then at `/mnt/NAS`. Add a folder to mount only that one, for example `NAS/photos`. |
+| `localdisks` | | Local disks to mount, separated by commas: hardware name, label or UUID, for example `sda1,NAS`. `NAS` is then at `/mnt/NAS`, or at `/share/NAS` if that folder already exists. Add a folder to mount only that one, for example `NAS/photos`. |
 | `networkdisks` | | SMB or NFS shares to mount, separated by commas, for example `//192.168.1.10/NAS`. This one is also at `/mnt/NAS`. |
 | `cifsusername`, `cifspassword`, `cifsdomain` | | Account for the SMB shares, the same for all. |
 | `env_vars` | | Other [environment variables](https://github.com/alexbelgium/hassio-addons/wiki/Add-Environment-variables-to-your-Addon-2), as a list of `name` and `value`. |
@@ -61,7 +61,7 @@ In the web interface, choose **Add Folder** and enter the **Folder Path** as the
 
 A path that starts with `~/` is in `/share/syncthing`.
 
-If a disk or share is not mounted, its folders show "folder path missing" or "folder marker missing" and stop syncing. Nothing is deleted on the other devices. Restart the add-on once the disk or the server is back.
+If a disk or share is not mounted, its folders show "folder path missing" or "folder marker missing" and stop syncing. Nothing is deleted on the other devices. When a mount fails, for example because of a wrong password, the add-on can also stop: the log gives the reason. Restart the add-on once the disk or the server is back.
 
 Changes made on a **network share** by another computer are not signalled to Syncthing. It finds them at its next full scan, every hour by default. Lower **Full Rescan Interval** in the folder's advanced settings, or run Syncthing on the NAS itself.
 
@@ -78,9 +78,9 @@ One of the two is enough. If the page shows the connection as **Relay**, it goes
 
 ## Security and privacy
 
-- Anyone who opens the web interface can read and change every folder the add-on can reach. Its port, 8384, is closed by default. Before you open it in the add-on's network settings, set a user and password in **Actions → Settings → GUI**. Ingress then asks for them too.
+- Anyone who opens the web interface can read and change every folder the add-on can reach. Its port, 8384, is not open on your network by default. Before you open it in the add-on's network settings, set a user and password in **Actions → Settings → GUI**. Ingress then asks for them too.
 - Syncthing shows a warning about a missing password, because other add-ons can reach port 8384 inside Home Assistant. A password removes it.
-- Upstream always sends anonymous usage reports from release candidates. They cannot be turned off in those versions.
+- Anonymous usage reporting is always on in release candidates. Upstream does not let you turn it off in those versions.
 
 ## Backups
 

@@ -5,19 +5,6 @@ arch:
 backup: cold
 description: Keep folders in sync between your NAS, Home Assistant and devices
 devices:
-  - /dev/dri
-  - /dev/dri/card0
-  - /dev/dri/card1
-  - /dev/dri/renderD128
-  - /dev/vchiq
-  - /dev/video10
-  - /dev/video11
-  - /dev/video12
-  - /dev/video13
-  - /dev/video14
-  - /dev/video15
-  - /dev/video16
-  - /dev/ttyUSB0
   - /dev/sda
   - /dev/sdb
   - /dev/sdc
@@ -25,7 +12,6 @@ devices:
   - /dev/sde
   - /dev/sdf
   - /dev/sdg
-  - /dev/nvme
   - /dev/nvme0
   - /dev/nvme0n1
   - /dev/nvme0n1p1
@@ -38,8 +24,7 @@ devices:
   - /dev/nvme2n1
   - /dev/nvme2n1p1
   - /dev/nvme2n1p2
-  - /dev/nvme2n3p3
-  - /dev/mmcblk
+  - /dev/nvme2n1p3
   - /dev/fuse
   - /dev/sda1
   - /dev/sdb1
@@ -63,9 +48,10 @@ devices:
   - /dev/sda6
   - /dev/sda7
   - /dev/sda8
-  - /dev/nvme0
-  - /dev/nvme1
-  - /dev/nvme2
+  - /dev/mmcblk0
+  - /dev/mmcblk0p1
+  - /dev/mmcblk1
+  - /dev/mmcblk1p1
 image: ghcr.io/alexbelgium/syncthing-{arch}
 ingress: true
 init: false

@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 #============================#
 #  ALEXBELGIUM'S DOCKERFILE  #
 #============================#
@@ -35,7 +36,7 @@ COPY rootfs/ /
 RUN find . -type f \( -name "*.sh" -o -name "run" -o -name "finish" \) -print -exec chmod +x {} \;
 
 # Modules
-ARG MODULES="00-banner.sh 01-custom_script.sh 00-local_mounts.sh 00-smb_mounts.sh"
+ARG MODULES="00-local_mounts.sh 00-smb_mounts.sh"
 
 # Automatic modules download
 COPY ha_automodules.sh /ha_automodules.sh
