@@ -25,7 +25,11 @@ mounted() {
 
 # rsync would follow a link in the destination and delete files elsewhere, even in the source
 is_real() {
-    [ "$(realpath -m "$DST/$1")" = "$(realpath "$DST")/$1" ]
+    local path="$DST/$1"
+    while [ "$path" != "$DST" ]; do
+        [ ! -L "$path" ] || return 1
+        path="${path%/*}"
+    done
 }
 
 exec 9> /tmp/backup.lock

@@ -52,6 +52,7 @@ pre{overflow:auto;max-height:420px;background:var(--bg);border-radius:8px;paddin
   </div>
 </div>
 <p id="error" class="bad" role="alert"></p>
+<p id="problem" class="bad"></p>
 
 <section id="live" hidden>
   <h2 id="liveTitle"></h2>
@@ -101,7 +102,7 @@ pre{overflow:auto;max-height:420px;background:var(--bg);border-radius:8px;paddin
 const $ = id => document.getElementById(id);
 const DAYS = {mon:'Mon', tue:'Tue', wed:'Wed', thu:'Thu', fri:'Fri', sat:'Sat', sun:'Sun'};
 const RESULT = {ok:['Backed up','ok'], failed:['Failed','bad'], skip:['Skipped','warn'], stopped:['Interrupted','warn'], running:['Running','ok']};
-let state, draft, dirty = false, openLog = null, timer;
+let state, draft, dirty = false, openLog = null, lost = false, timer;
 
 // Names come from the disks: always set as text, never as HTML
 const el = (tag, props = {}, ...children) => {
@@ -140,7 +141,7 @@ function edit(change) {
   buttons();
 }
 function buttons() {
-  $('save').hidden = !dirty;
+  $('save').hidden = !dirty && !state.error;
   $('stop').hidden = !state.running;
   $('run').disabled = $('dry').disabled = !!state.running || dirty || !!state.error || !state.config.folders.length;
   for (const button of document.querySelectorAll('.one')) button.disabled = !!state.running || dirty || !!state.error;
@@ -199,8 +200,8 @@ function show() {
   $('title').textContent = running ? (running.dry_run ? 'Dry run in progress' : 'Backup in progress')
     : !last ? 'No backup yet' : {ok:'Last backup went well', failed:'Last backup had problems', stopped:'Last backup was interrupted'}[last.status];
   $('next').textContent = (last?.finished ? `Last finished ${last.finished.slice(0, 16)}. ` : '') + (state.next ? `Next ${state.next}.` : 'No schedule.');
-  if (state.error) $('error').textContent = 'config.yaml: ' + state.error + '. Backups are off until this is fixed. Saving here replaces the file.';
-  else if (last?.error) $('error').textContent = 'Last backup: ' + last.error;
+  $('problem').textContent = state.error ? 'config.yaml: ' + state.error + '. Backups are off until this is fixed. Saving here replaces the file.'
+    : last?.error ? 'Last backup: ' + last.error : '';
   $('live').hidden = !running;
   if (running) {
     const p = running.progress, list = running.folders;
@@ -240,6 +241,8 @@ async function refresh() {
   try {
     const wasRunning = state?.running;
     state = await (await call('api/state')).json();
+    if (lost) $('error').textContent = '';
+    lost = false;
     if (!dirty) {
       const changed = JSON.stringify(draft) !== JSON.stringify(state.config);
       draft = structuredClone(state.config);
@@ -248,6 +251,7 @@ async function refresh() {
     show();
     if (openLog && (state.running || wasRunning)) await showLog();
   } catch (error) {
+    lost = true;
     $('error').textContent = 'The add-on does not answer: ' + error.message;
   }
   clearTimeout(timer);
