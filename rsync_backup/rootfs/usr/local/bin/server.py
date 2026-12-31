@@ -1,0 +1,423 @@
+#!/usr/bin/env python3
+"""Web page and scheduler for backup.sh. Settings: /config/config.yaml. History: /config/logs."""
+
+import json
+import os
+import re
+import signal
+import subprocess
+import threading
+import time
+from datetime import datetime, timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import yaml
+
+CONFIG = "/config/config.yaml"
+LOGS = "/config/logs"
+PAGE = "/usr/share/rsync_backup/index.html"
+SUPERVISOR = "172.30.32.2"  # the only client: Home Assistant's ingress
+PORT = 8099
+KEEP_LOGS = 60
+DRY_RUN_LOG = "dry-run.log"
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+DEFAULTS = {
+    "source": "/mnt/NAS",
+    "destination": "/mnt/BACKUP",
+    "folders": [],
+    "schedule": {"days": [], "time": "03:00"},
+    "run_at_start": False,
+    "keep_deleted_days": 0,
+}
+HEADER = "# Written by the add-on's page. You can also edit it by hand, comments are not kept.\n"
+
+
+class ConfigError(ValueError):
+    """A message for the user."""
+
+
+def check_config(raw):
+    """Return a complete and valid configuration, or raise ConfigError."""
+    if not isinstance(raw, dict):
+        raise ConfigError("the file must be a list of settings")
+    unknown = set(raw) - set(DEFAULTS)
+    if unknown:
+        raise ConfigError(f"unknown setting: {', '.join(sorted(map(str, unknown)))}")
+    config = {**DEFAULTS, **raw}
+
+    for key in ("source", "destination"):
+        path = config[key]
+        if not isinstance(path, str) or not path.isprintable() or not path.startswith("/") or os.path.normpath(path) in ("/", "//"):
+            raise ConfigError(f"{key} must be a full path, such as {DEFAULTS[key]}")
+        config[key] = os.path.normpath(path)
+    source, destination = (os.path.realpath(config[key]) + "/" for key in ("source", "destination"))
+    if source.startswith(destination) or destination.startswith(source):
+        raise ConfigError("source and destination must not be inside each other")
+
+    folders = config["folders"]
+    if not isinstance(folders, list) or not all(isinstance(name, str) for name in folders):
+        raise ConfigError("folders must be a list of names")
+    for name in folders:
+        parts = name.split("/")
+        if not name.isprintable() or {"", ".", ".."} & set(parts) or parts[0] == "_deleted":
+            raise ConfigError(f"this folder name cannot be used: {name!r}")
+        if any(name.startswith(other + "/") for other in folders):
+            raise ConfigError(f"{name} is already part of another folder of the list")
+    config["folders"] = list(dict.fromkeys(folders))
+
+    schedule = config["schedule"]
+    if not isinstance(schedule, dict) or set(schedule) - {"days", "time"}:
+        raise ConfigError("schedule must have days and time")
+    schedule = {**DEFAULTS["schedule"], **schedule}
+    # Unquoted, YAML reads 13:30 as the number 810
+    if isinstance(schedule["time"], int):
+        schedule["time"] = "%02d:%02d" % divmod(schedule["time"], 60)
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(schedule["time"])):
+        raise ConfigError('the time must look like "03:00"')
+    if not isinstance(schedule["days"], list) or not all(day in DAYS for day in schedule["days"]):
+        raise ConfigError(f"days must be a list of: {', '.join(DAYS)}")
+    schedule["days"] = [day for day in DAYS if day in schedule["days"]]
+    config["schedule"] = schedule
+
+    if not isinstance(config["run_at_start"], bool):
+        raise ConfigError("run_at_start must be true or false")
+    days = config["keep_deleted_days"]
+    if isinstance(days, bool) or not isinstance(days, int) or not 0 <= days <= 3650:
+        raise ConfigError("keep_deleted_days must be a number from 0 to 3650")
+    return config
+
+
+def load_config():
+    try:
+        with open(CONFIG, encoding="utf-8") as file:
+            return check_config(yaml.safe_load(file) or {})
+    except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
+        raise ConfigError(f"cannot read the file: {error}") from error
+
+
+def save_config(config):
+    with open(CONFIG + ".tmp", "w", encoding="utf-8") as file:
+        file.write(HEADER)
+        yaml.safe_dump(config, file, sort_keys=False, allow_unicode=True)
+    os.replace(CONFIG + ".tmp", CONFIG)
+
+
+def next_run(config, now):
+    schedule = config["schedule"]
+    hour, minute = map(int, schedule["time"].split(":"))
+    for offset in range(8):
+        day = now + timedelta(days=offset)
+        moment = day.replace(hour=hour, minute=minute, second=0, microsecond=0)
+        if moment > now and DAYS[moment.weekday()] in schedule["days"]:
+            return moment
+    return None
+
+
+class Backup:
+    """The one backup that can run at a time."""
+
+    def __init__(self):
+        self.lock = threading.RLock()
+        self.process = None
+        self.state = None
+
+    def start(self, config, folders, dry_run=False):
+        if not folders:
+            raise ConfigError("no folder is selected")
+        with self.lock:
+            if self.state:
+                raise ConfigError("a backup is already running")
+            os.makedirs(LOGS, exist_ok=True)
+            name = DRY_RUN_LOG if dry_run else f"backup_{datetime.now():%Y-%m-%d_%H%M%S}.log"
+            parsed.pop(name, None)
+            command = ["backup.sh", config["source"], config["destination"], str(config["keep_deleted_days"]), *folders]
+            self.process = subprocess.Popen(
+                command,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                env={**os.environ, "DRY_RUN": str(dry_run).lower()},
+                start_new_session=True,
+            )
+            self.state = {"log": name, "dry_run": dry_run, "folders": folders, "folder": "", "progress": None}
+            print(f"{'Dry run' if dry_run else 'Backup'} started: {', '.join(folders)}", flush=True)
+            threading.Thread(target=self.follow, daemon=True).start()
+
+    def follow(self):
+        """Write the output to the log, except the progress lines."""
+        process, state, last = self.process, self.state, ""
+        try:
+            with open(os.path.join(LOGS, state["log"]), "wb") as log:
+                pending = b""
+                while chunk := process.stdout.read1(65536):
+                    *lines, pending = re.split(rb"[\r\n]", pending + chunk)
+                    for line in lines:
+                        last = self.read_line(line, log, state) or last
+                    log.flush()
+                last = self.read_line(pending, log, state) or last
+        except OSError as error:
+            print(f"Cannot write the log: {error}", flush=True)
+            self.stop()
+        finally:
+            process.stdout.close()
+            process.wait()
+            print(last or "Backup interrupted", flush=True)
+            with self.lock:
+                self.process = self.state = None
+            for old in history()[KEEP_LOGS:]:
+                os.remove(os.path.join(LOGS, old))
+
+    @staticmethod
+    def read_line(line, log, state):
+        text = line.decode("utf-8", "replace")
+        progress = re.match(r"\s+(\S+)\s+(\d+)%\s+(\S+)\s+([\d:]+)", text)
+        if progress:
+            state["progress"] = dict(zip(("copied", "percent", "speed", "time"), progress.groups()))
+            return None
+        if not text.strip():
+            return None
+        if header := HEADING.match(text):
+            state.update(folder=header[1], progress=None)
+        log.write(line + b"\n")
+        return text if text.startswith("Finished") else None
+
+    def stop(self):
+        with self.lock:
+            if self.process:
+                try:
+                    os.killpg(self.process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+
+
+HEADING = re.compile(r"=== (.*) \((\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\) ===$")
+RSYNC_ERROR = re.compile(r"rsync(?: error)?: (.*?)(?: at \S+\(\d+\) .*)?$")
+STATS = {
+    "copied": re.compile(r"Total transferred file size: (\S+)"),
+    "size": re.compile(r"Total file size: (\S+)"),
+    "files": re.compile(r"Number of regular files transferred: (\S+)"),
+    "deleted": re.compile(r"Number of deleted files: (\S+)"),
+}
+backup = Backup()
+parsed = {}
+
+
+def history():
+    """Names of the backup logs, newest first."""
+    try:
+        return sorted((name for name in os.listdir(LOGS) if re.fullmatch(r"backup_[\d_-]+\.log", name)), reverse=True)
+    except FileNotFoundError:
+        return []
+
+
+def read_log(name):
+    """Results in one log. Finished logs do not change, so each is read once."""
+    if name in parsed:
+        return parsed[name]
+    # Checked before reading: a backup can end while its log is read
+    state = backup.state
+    writing = state and state["log"] == name
+    result = {"log": name, "finished": None, "status": "stopped", "error": "", "folders": {}}
+    current, reason = {}, ""
+    with open(os.path.join(LOGS, name), encoding="utf-8", errors="replace") as file:
+        for line in file:
+            line = line.rstrip("\n")
+            if match := HEADING.match(line):
+                folder, current = match[1], {"started": match[2], "result": "stopped", "message": ""}
+                result["folders"][match[1]] = current
+                reason = ""
+            elif (match := RSYNC_ERROR.match(line)) and "Broken pipe" not in line:  # that one is a consequence
+                reason = reason or match[1]
+            elif line.startswith("ERROR "):
+                result["error"] = line[6:]
+                current.update(result="failed", message=line[6:])
+            elif match := re.match(r"(OK|SKIP|FAILED) (.*)", line):
+                if current:
+                    current["result"] = match[1].lower()
+                    current["message"] = match[2].removeprefix(folder).removeprefix(": ")
+                    if match[1] == "FAILED" and reason:
+                        current["message"] = reason
+            elif match := re.match(r"Finished at (.*), status (\d+)", line):
+                result["finished"] = match[1]
+                result["status"] = "ok" if match[2] == "0" else "failed"
+            else:
+                for key, pattern in STATS.items():
+                    if match := pattern.match(line):
+                        current[key] = match[1]
+    if not writing:
+        parsed[name] = result
+    return result
+
+
+def disk(path, *system):
+    try:
+        usage = os.statvfs(path)
+        return {
+            "mounted": os.stat(path).st_dev not in [os.stat(other).st_dev for other in ("/", *system)],
+            "total": usage.f_blocks * usage.f_frsize,
+            "free": usage.f_bavail * usage.f_frsize,
+        }
+    except OSError:
+        return {"mounted": False, "total": 0, "free": 0}
+
+
+def subfolders(path):
+    try:
+        with os.scandir(path) as entries:
+            return sorted(e.name for e in entries if e.is_dir() and e.name.isprintable() and e.name != "lost+found")
+    except OSError:
+        return []
+
+
+def get_state():
+    error = ""
+    try:
+        config = load_config()
+    except ConfigError as problem:
+        config, error = check_config({}), str(problem)
+    running = backup.state
+    runs = [read_log(name) for name in history()]
+    last = {}
+    for run in runs:
+        for name, result in run["folders"].items():
+            last.setdefault(name, {**result, "log": run["log"]})
+    moment = scheduler.next
+    available = subfolders(config["source"])
+    nested = [name for name in config["folders"] if "/" in name and os.path.isdir(f"{config['source']}/{name}")]
+    return {
+        "config": config,
+        "error": error,
+        "running": running,
+        "next": moment.strftime("%Y-%m-%d %H:%M") if moment else None,
+        "available": available + nested,
+        "source": disk(config["source"]),
+        "destination": disk(config["destination"], "/config"),
+        "last": last,
+        "dry_run": os.path.exists(os.path.join(LOGS, DRY_RUN_LOG)),
+        "runs": [{key: run[key] for key in ("log", "finished", "status", "error")} for run in runs],
+    }
+
+
+class Scheduler(threading.Thread):
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.next = None
+        self.schedule = None
+
+    def run(self):
+        shown = ""
+        while True:
+            problem = ""
+            try:
+                self.tick(datetime.now())
+            except Exception as error:  # the schedule must survive anything
+                problem = f"No scheduled backup: {error}"
+            if problem and problem != shown:
+                print(problem, flush=True)
+            shown = problem
+            time.sleep(10)
+
+    def tick(self, now):
+        with backup.lock:
+            try:
+                config = load_config()
+            except ConfigError:
+                self.next = self.schedule = None
+                raise
+            if config["schedule"] != self.schedule:
+                self.schedule, self.next = config["schedule"], next_run(config, now)
+            # When a backup is running, wait for its end
+            if self.next and now >= self.next and not backup.state:
+                self.next = next_run(config, now)
+                backup.start(config, config["folders"])
+
+
+scheduler = Scheduler()
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def allowed(self):
+        if self.client_address[0] == SUPERVISOR:
+            return True
+        self.answer(403, {"error": "Open this page from Home Assistant"})
+        return False
+
+    def answer(self, code, body, kind="application/json"):
+        data = json.dumps(body).encode() if kind == "application/json" else body
+        self.send_response(code)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        if not self.allowed():
+            return
+        path, _, name = self.path.partition("?")
+        if path == "/":
+            with open(PAGE, "rb") as file:
+                self.answer(200, file.read(), "text/html; charset=utf-8")
+        elif path == "/api/state":
+            self.answer(200, get_state())
+        elif path == "/api/log" and (name == DRY_RUN_LOG or name in history()):
+            try:
+                with open(os.path.join(LOGS, name), "rb") as file:
+                    size = file.seek(0, os.SEEK_END)
+                    file.seek(max(0, size - 200_000))
+                    self.answer(200, file.read(), "text/plain; charset=utf-8")
+            except FileNotFoundError:
+                self.answer(404, {"error": "no such log"})
+        else:
+            self.answer(404, {"error": "not found"})
+
+    def do_POST(self):
+        if not self.allowed():
+            return
+        # Another website cannot send this type without the browser asking first
+        if self.headers.get("Content-Type") != "application/json":
+            self.answer(415, {"error": "JSON only"})
+            return
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+            if self.path == "/api/config":
+                with backup.lock:
+                    save_config(check_config(body))
+                scheduler.tick(datetime.now())
+            elif self.path == "/api/run":
+                config = load_config()
+                folders = body.get("folders") or config["folders"]
+                check_config({**config, "folders": folders})
+                backup.start(config, folders, body.get("dry_run") is True)
+            elif self.path == "/api/stop":
+                backup.stop()
+            else:
+                self.answer(404, {"error": "not found"})
+                return
+            self.answer(200, {})
+        except (ValueError, AttributeError) as error:  # ConfigError and bad JSON
+            self.answer(400, {"error": str(error)})
+        except OSError as error:
+            self.answer(500, {"error": str(error)})
+
+
+def main():
+    signal.signal(signal.SIGTERM, lambda *_: (backup.stop(), os._exit(0)))
+    if not os.path.exists(CONFIG):
+        save_config(check_config({}))
+    scheduler.start()
+    try:
+        config = load_config()
+        if config["run_at_start"]:
+            backup.start(config, config["folders"])
+    except ConfigError as error:
+        print(f"config.yaml: {error}", flush=True)
+    print("Ready: open the page from Home Assistant", flush=True)
+    ThreadingHTTPServer(("", PORT), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()
