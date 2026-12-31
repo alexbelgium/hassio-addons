@@ -1,0 +1,10 @@
+{
+  "github_beta": true,
+  "github_fulltag": true,
+  "last_update": "2026-12-31",
+  "repository": "alexbelgium/hassio-addons",
+  "slug": "syncthing",
+  "source": "github",
+  "upstream_repo": "syncthing/syncthing",
+  "upstream_version": "v2.2.1-rc.3"
+}
