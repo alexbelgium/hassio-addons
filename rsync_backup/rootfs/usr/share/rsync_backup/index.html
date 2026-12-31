@@ -34,8 +34,16 @@ label{display:flex;gap:10px;align-items:center}
 .item label{min-height:44px;overflow-wrap:anywhere;font-weight:600}
 .item.off label{font-weight:400}
 #days{display:flex;flex-wrap:wrap;gap:4px 16px}#days label{min-height:44px}
-#logs button{width:100%;display:flex;justify-content:space-between;gap:12px;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 4px;text-align:start}
-pre{overflow:auto;max-height:420px;background:var(--bg);border-radius:8px;padding:12px;font-size:13px;margin:12px 0 0}
+summary{min-height:44px;padding:9px 0;cursor:pointer;overflow-wrap:anywhere}
+summary h2{display:inline;margin:0}
+.log{border-top:1px solid var(--line)}
+.log summary span+span{float:inline-end}
+.step{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;padding:8px 0;border-top:1px solid var(--line)}
+.step:first-child,.log:first-child{border-top:0}
+.step b{overflow-wrap:anywhere}
+.step .bar{width:100%}
+#buttons button{flex:auto}
+pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:min(420px,60vh);background:var(--bg);border-radius:8px;padding:12px;font-size:13px;margin:0 0 12px}
 #save{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px}
 #save>div{max-width:1048px;margin:auto}
 @media(max-width:640px){.item{grid-template-columns:minmax(0,1fr) 100px}.item .info{grid-row:2;grid-column:1/-1;padding-inline-start:30px}}
@@ -43,26 +51,21 @@ pre{overflow:auto;max-height:420px;background:var(--bg);border-radius:8px;paddin
 </head>
 <body>
 <main>
-<div class="row spread">
-  <div><h1 id="title">Loading…</h1><p class="soft" id="next"></p></div>
-  <div class="row">
-    <button id="stop" hidden>Stop</button>
-    <button id="dry" title="Lists what would change and writes nothing">Dry run</button>
-    <button id="run" class="main">Back up now</button>
-  </div>
-</div>
+<h1 id="title" role="status">Loading…</h1>
+<p class="soft" id="when"></p>
 <p id="error" class="bad" role="alert"></p>
 <p id="problem" class="bad"></p>
 
-<section id="live" hidden>
-  <h2 id="liveTitle"></h2>
-  <div class="bar" id="liveFrame"><i id="liveBar"></i></div>
-  <p class="soft" id="liveText"></p>
-</section>
-
-<section class="two">
-  <div><h2>From</h2><div id="source"></div></div>
-  <div><h2>To</h2><div id="destination"></div></div>
+<section id="run">
+  <p id="intro"></p>
+  <div id="steps"></div>
+  <details id="details" hidden><summary>Show the log</summary><pre tabindex="0"></pre></details>
+  <div class="row" id="buttons">
+    <button id="stop" hidden>Stop</button>
+    <button id="dry">Dry run</button>
+    <button id="start" class="main">Back up now</button>
+  </div>
+  <p class="soft" id="hint">A dry run shows what a backup would do, and writes nothing.</p>
 </section>
 
 <section>
@@ -71,28 +74,28 @@ pre{overflow:auto;max-height:420px;background:var(--bg);border-radius:8px;paddin
   <div id="folders"></div>
 </section>
 
+<section class="two">
+  <div><h2>From</h2><div id="source"></div></div>
+  <div><h2>To</h2><div id="destination"></div></div>
+</section>
+
 <section>
-  <h2>Schedule</h2>
+  <h2>Past backups</h2>
+  <div id="logs"></div>
+  <details id="older" hidden><summary></summary><div></div></details>
+</section>
+
+<section>
+  <details id="settings"><summary><h2>Settings</h2> <span class="soft" id="next"></span></summary>
   <div id="days"></div>
   <div class="two" style="margin-top:10px">
     <label class="field" for="time">Time<input type="time" id="time" required></label>
     <label class="field" for="keep">Days to keep deleted files (0 = always)<input type="number" id="keep" min="0" max="3650" required></label>
-  </div>
-  <label style="min-height:44px;margin-top:8px"><input type="checkbox" id="atStart">Also back up when the add-on starts</label>
-</section>
-
-<section>
-  <h2>Disks</h2>
-  <div class="two">
     <label class="field" for="src">Copy from<input type="text" id="src" autocapitalize="off" spellcheck="false"></label>
     <label class="field" for="dst">Copy to<input type="text" id="dst" autocapitalize="off" spellcheck="false"></label>
   </div>
-</section>
-
-<section>
-  <h2>Logs</h2>
-  <div id="logs"></div>
-  <pre id="log" tabindex="0" hidden></pre>
+  <label style="min-height:44px;margin-top:8px"><input type="checkbox" id="atStart">Also back up when the add-on starts</label>
+  </details>
 </section>
 </main>
 <div id="save" hidden><div class="row spread"><span>Changes not saved</span><span class="row"><button id="undo">Undo</button><button id="ok" class="main">Save</button></span></div></div>
@@ -102,7 +105,7 @@ pre{overflow:auto;max-height:420px;background:var(--bg);border-radius:8px;paddin
 const $ = id => document.getElementById(id);
 const DAYS = {mon:'Mon', tue:'Tue', wed:'Wed', thu:'Thu', fri:'Fri', sat:'Sat', sun:'Sun'};
 const RESULT = {ok:['Backed up','ok'], failed:['Failed','bad'], skip:['Skipped','warn'], stopped:['Interrupted','warn'], running:['Running','ok']};
-let state, draft, dirty = false, openLog = null, lost = false, timer;
+let state, draft, dirty = false, lost = false, shownRuns, timer;
 
 // Names come from the disks: always set as text, never as HTML
 const el = (tag, props = {}, ...children) => {
@@ -115,7 +118,8 @@ const size = bytes => {
   while (bytes >= 1000 && unit < 5) { bytes /= 1000; unit++; }
   return bytes.toFixed(bytes < 10 && unit ? 1 : 0) + ' ' + ['B','kB','MB','GB','TB','PB'][unit];
 };
-const amount = text => text.replace(/([kMGTP])$/, ' $1B').replace(/(\d)$/, '$1 B');
+const count = (number, one, many) => `${number} ${number === '1' ? one : many}`;
+const amount = text => text.replace(/([kKMGTP]?)B?(\/s)?$/, (_, unit, speed = '') => ` ${unit.replace('K', 'k')}B${speed}`);
 
 async function call(path, body) {
   const response = await fetch(path, body && {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
@@ -141,17 +145,21 @@ function edit(change) {
   buttons();
 }
 function buttons() {
+  const focused = document.activeElement;
   $('save').hidden = !dirty && !state.error;
   $('stop').hidden = !state.running;
-  $('run').disabled = $('dry').disabled = !!state.running || dirty || !!state.error || !state.config.folders.length;
+  $('start').hidden = $('dry').hidden = $('hint').hidden = !!state.running;
+  $('start').disabled = $('dry').disabled = !!state.running || dirty || !!state.error || !state.config.folders.length;
   for (const button of document.querySelectorAll('.one')) button.disabled = !!state.running || dirty || !!state.error;
+  // The button that was just pressed is hidden: stay at the same place
+  if (focused.hidden) $(state.running ? 'stop' : 'dry').focus({preventScroll:true});
 }
 
 function showDisk(id) {
   const disk = state[id], box = $(id);
   box.replaceChildren(el('p', {textContent: state.config[id]}));
   if (!disk.mounted) {
-    box.append(el('p', {className:'bad', textContent:'Not a mounted disk. Add it to localdisks or networkdisks in the add-on configuration.'}));
+    box.append(el('p', {className:'bad', textContent:'Not a mounted disk'}));
     return;
   }
   const bar = el('i');
@@ -169,14 +177,14 @@ function showFolders() {
     if (last) {
       const [text, color] = RESULT[live ? 'running' : last.result];
       info.append(el('span', {className:color, textContent:text}), ' · ' + last.started.slice(0, 16));
-      if (last.copied) info.append(` · ${last.files} files copied (${amount(last.copied)}), ${last.deleted} deleted, ${amount(last.size)} in total`);
+      if (last.copied && last.result === 'ok') info.append(` · ${last.files} files copied (${amount(last.copied)}), ${last.deleted} deleted, ${amount(last.size)} in total`);
       if (last.message) info.append(el('div', {textContent:last.message}));
     } else info.textContent = on ? 'Never backed up' : 'Not backed up';
     if (!state.available.includes(name)) info.append(el('div', {className:'warn', textContent:'Not found in ' + state.config.source}));
     const box = el('input', {type:'checkbox', id:'f' + i, checked:on});
     box.onchange = () => edit(d => { d.folders = box.checked ? [...d.folders, name] : d.folders.filter(f => f !== name); });
     const run = el('button', {className:'one', textContent:'Back up', ariaLabel:'Back up ' + name, hidden:!on});
-    run.onclick = () => act('api/run', {folders:[name]});
+    run.onclick = async () => { if (await act('api/run', {folders:[name]})) scrollTo(0, 0); };
     return el('div', {className:'item' + (on ? '' : ' off')}, el('label', {}, box, name), info, run);
   }));
   if (!names.length) $('folders').append(el('p', {className:'soft', textContent:'No folder found in ' + state.config.source}));
@@ -195,48 +203,91 @@ function showSettings() {
   $('dst').value = draft.destination;
 }
 
-function show() {
-  const {running, runs, config} = state, last = runs.find(run => !running || run.log !== running.log);
-  $('title').textContent = running ? (running.dry_run ? 'Dry run in progress' : 'Backup in progress')
-    : !last ? 'No backup yet' : {ok:'Last backup went well', failed:'Last backup had problems', stopped:'Last backup was interrupted'}[last.status];
-  $('next').textContent = (last?.finished ? `Last finished ${last.finished.slice(0, 16)}. ` : '') + (state.next ? `Next ${state.next}.` : 'No schedule.');
-  $('problem').textContent = state.error ? 'config.yaml: ' + state.error + '. Backups are off until this is fixed. Saving here replaces the file.'
-    : last?.error ? 'Last backup: ' + last.error : '';
-  $('live').hidden = !running;
-  if (running) {
-    const p = running.progress, list = running.folders;
-    $('liveTitle').textContent = running.folder ? `${running.folder} (${list.indexOf(running.folder) + 1} of ${list.length})` : 'Starting';
+// What a backup did, or would do after a dry run
+function outcome(result, dry) {
+  if (!result.files) return '';
+  if (result.files === '0' && (result.deleted ?? '0') === '0') return dry ? 'No files to copy or delete' : 'No new or deleted files';
+  return `${count(result.files, 'file', 'files')} ${dry ? 'to copy' : 'copied'} (${amount(result.copied)}), ${count(result.deleted ?? '0', 'item', 'items')} ${dry ? 'to delete' : 'deleted'}`;
+}
+
+function step(name, result, running, dry) {
+  if (running && running.folder === name && result?.result === 'stopped') {
+    const p = running.progress, node = el('div', {className:'step'}, el('b', {textContent:name}));
+    node.append(el('span', {textContent: p ? `${(p.checked || 0).toLocaleString('en')} files checked${p.total ? ' of ' + p.total.toLocaleString('en') : ''}, ${amount(p.copied)} ${dry ? 'to copy' : 'copied, ' + amount(p.speed)}` : 'Listing the files…'}));
     // The total is known only once rsync has listed all the files
-    $('liveFrame').hidden = !p?.total;
-    if (p?.total) $('liveBar').style.width = 100 * p.checked / p.total + '%';
-    $('liveText').textContent = p ? `${(p.checked || 0).toLocaleString()} files checked${p.total ? ' of ' + p.total.toLocaleString() : ''} · ${amount(p.copied)} ${running.dry_run ? 'to copy' : 'copied'}${running.dry_run ? '' : ' · ' + p.speed}` : 'Listing the files…';
+    if (p?.total) {
+      const bar = el('i');
+      bar.style.width = 100 * p.checked / p.total + '%';
+      node.append(el('div', {className:'bar'}, bar));
+    }
+    return node;
   }
+  if (!result) return el('div', {className:'step'}, el('b', {textContent:name}), el('span', {className:'soft', textContent:'Waiting'}));
+  const [text, color] = RESULT[result.result], done = result.result === 'ok' && outcome(result, dry);
+  return el('div', {className:'step'}, el('b', {textContent:name}),
+    el('span', {className: done ? '' : color, textContent: [done || text, result.message].filter(Boolean).join(': ')}));
+}
+
+function showRun() {
+  const {running, latest} = state, dry = latest?.dry_run, kind = dry ? 'Dry run' : 'Backup';
+  const title = running ? kind + ' in progress' : !latest ? 'No backup yet'
+    : kind + {ok:' finished', failed:' had problems', stopped:' was interrupted'}[latest.status];
+  // Read aloud when it changes
+  if ($('title').textContent !== title) $('title').textContent = title;
+  $('when').textContent = latest?.finished && !running ? latest.finished.slice(0, 16) : '';
+  $('intro').textContent = !latest ? '' : dry ? 'Preview only, no backup files are changed. In a real backup, deleted and replaced files go to _deleted.' : '';
+  $('intro').hidden = !$('intro').textContent;
+  const names = [...new Set([...(running?.folders ?? []), ...Object.keys(latest?.folders ?? {})])];
+  $('steps').replaceChildren(...names.map(name => step(name, Object.hasOwn(latest.folders, name) ? latest.folders[name] : null, running, dry)));
+  $('details').hidden = !latest;
+}
+
+function pastRun(run) {
+  const [text, color] = run.status === 'ok' ? ['Done', 'ok'] : RESULT[run.status];
+  const box = el('pre', {tabIndex:0});
+  const node = el('details', {className:'log'}, el('summary', {},
+    el('span', {textContent: run.log.slice(7, 17) + ' ' + run.log.slice(18, 20) + ':' + run.log.slice(20, 22)}), el('span', {className:color, textContent:text})), box);
+  node.ontoggle = () => { if (node.open) loadLog(run.log, box); };
+  return node;
+}
+
+function show() {
+  const {running, config, next} = state, runs = state.runs.filter(run => run.log !== running?.log);
+  showRun();
+  $('next').textContent = next ? 'Next backup ' + next : 'No schedule';
+  const problems = ['source', 'destination'].filter(id => !state[id].mounted).map(id => config[id] + ' is not a mounted disk. Add it to localdisks or networkdisks in the add-on configuration.');
+  if (state.error) problems.unshift('config.yaml: ' + state.error + '. Backups are off until this is fixed. Saving here replaces the file.');
+  if (!running && state.latest?.error) problems.push(state.latest.error);
+  $('problem').textContent = problems.join(' ');
   showDisk('source');
   showDisk('destination');
   // Rebuilding the list under someone's finger or keyboard would lose their place
   if (!$('folders').contains(document.activeElement)) showFolders();
-  const logs = runs.map(run => [run.log, run.log.slice(7, 17) + ' ' + run.log.slice(18, 20) + ':' + run.log.slice(20, 22), running?.log === run.log ? 'running' : run.status]);
-  if (state.dry_run) logs.unshift(['dry-run.log', 'Last dry run', running?.dry_run ? 'running' : null]);
-  $('logs').replaceChildren(...logs.map(([name, text, result]) => {
-    const label = result === 'ok' ? ['Done', 'ok'] : RESULT[result] || ['', ''];
-    const button = el('button', {ariaExpanded: String(openLog === name)}, el('span', {textContent:text}), el('span', {className:label[1], textContent:label[0]}));
-    button.onclick = () => { openLog = openLog === name ? null : name; $('log').textContent = ''; showLog(); };
-    return button;
-  }));
-  if (!logs.length) $('logs').append(el('p', {className:'soft', textContent:'Each backup leaves a log here.'}));
+  // Rebuilt only for a new run, to keep an open log open
+  if (shownRuns !== JSON.stringify(runs)) {
+    shownRuns = JSON.stringify(runs);
+    $('logs').replaceChildren(...runs.slice(0, 5).map(pastRun));
+    if (!runs.length) $('logs').append(el('p', {className:'soft', textContent:'Each backup leaves a log here.'}));
+    $('older').hidden = runs.length <= 5;
+    $('older').children[0].textContent = `Show ${runs.length - 5} older`;
+    $('older').children[1].replaceChildren(...runs.slice(5).map(pastRun));
+  }
   buttons();
 }
 
-async function showLog() {
-  const box = $('log'), name = openLog;
-  box.hidden = !name;
-  if (!name) return;
-  const text = await call('api/log?name=' + name).then(r => r.text(), error => error.message);
-  if (name !== openLog || text === box.textContent) return;
-  const end = box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
+// A dry run lists the files with rsync's codes
+const readable = text => text.replace(/^\*deleting +/gm, 'Delete   ').replace(/^(?:[<>ch][fdLDS]\+{9}|([<>c])[fdLDS]\S{9}|[.h][fdLDS]\S{9}) /gm,
+  (code, changed) => code.includes('+++++++++') ? 'New      ' : changed ? 'Changed  ' : 'Details  ');
+
+async function loadLog(name, box) {
+  const text = await call('api/log?name=' + name).then(async r => readable(await r.text()), error => error.message);
+  if (text === box.textContent) return;
+  // Follow a log that is being written
+  const end = name === state.running?.log && box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
   box.textContent = text;
   if (end) box.scrollTop = box.scrollHeight;
 }
+const showDetails = async () => { if ($('details').open && state.latest) await loadLog(state.latest.log, $('details').lastChild); };
 
 async function refresh() {
   clearTimeout(timer);
@@ -251,7 +302,7 @@ async function refresh() {
       if (changed) showSettings();
     }
     show();
-    if (openLog && (state.running || wasRunning)) await showLog();
+    if (state.running || wasRunning) await showDetails();
   } catch (error) {
     lost = true;
     $('error').textContent = 'The add-on does not answer: ' + error.message;
@@ -265,8 +316,9 @@ $('keep').oninput = e => edit(d => { d.keep_deleted_days = e.target.valueAsNumbe
 $('atStart').onchange = e => edit(d => { d.run_at_start = e.target.checked; });
 $('src').oninput = e => edit(d => { d.source = e.target.value.trim(); });
 $('dst').oninput = e => edit(d => { d.destination = e.target.value.trim(); });
-$('run').onclick = () => act('api/run', {});
-$('dry').onclick = async () => { if (await act('api/run', {dry_run:true})) { openLog = 'dry-run.log'; showLog(); } };
+$('start').onclick = () => act('api/run', {});
+$('dry').onclick = () => act('api/run', {dry_run:true});
+$('details').ontoggle = showDetails;
 $('stop').onclick = () => act('api/stop', {});
 $('undo').onclick = () => { draft = structuredClone(state.config); dirty = false; $('error').textContent = ''; showSettings(); showFolders(); buttons(); };
 $('ok').onclick = async () => {
