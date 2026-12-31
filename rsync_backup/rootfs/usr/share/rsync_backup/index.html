@@ -275,12 +275,12 @@ function show() {
   buttons();
 }
 
-// A dry run lists the files with rsync's codes
-const readable = text => text.replace(/^\*deleting +/gm, 'Delete   ').replace(/^(?:[<>ch][fdLDS]\+{9}|([<>c])[fdLDS]\S{9}|[.h][fdLDS]\S{9}) /gm,
+// A dry run lists the files with rsync's codes. Its statistics are already shown for each folder
+const readable = text => text.replace(/^(?:Number of |Total |Literal data|Matched data|File list |sent |total size is ).*\n/gm, '').replace(/^\*deleting +/gm, 'Delete   ').replace(/^(?:[<>ch][fdLDS]\+{9}|([<>c])[fdLDS]\S{9}|[.h][fdLDS]\S{9}) /gm,
   (code, changed) => code.includes('+++++++++') ? 'New      ' : changed ? 'Changed  ' : 'Details  ');
 
 async function loadLog(name, box) {
-  const text = await call('api/log?name=' + name).then(async r => readable(await r.text()), error => error.message);
+  const text = await call('api/log?name=' + name).then(r => r.text()).then(text => name === 'dry-run.log' ? readable(text) : text, error => error.message);
   if (text === box.textContent) return;
   // Follow a log that is being written
   const end = name === state.running?.log && box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
