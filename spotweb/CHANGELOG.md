@@ -1,4 +1,7 @@
  
+## 1.6.1.1 (2026-12-31)
+- Fix spot retrieval and database upgrade: link `php` to the installed `php83` binary (#3477)
+
 ## 1.6.1 (2026-12-19)
 - Update to latest version from spotweb/spotweb (changelog : https://github.com/spotweb/spotweb/releases)
 ## 1.5.8.6 (2026-12-12)

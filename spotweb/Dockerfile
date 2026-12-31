@@ -81,7 +81,9 @@ RUN apk -U update && \
     # TODO: Can we dynamically set the correct timezone here ?
     && sed -i "s/;date.timezone =/date.timezone = \"Europe\/Amsterdam\"/g" /etc/php*/php.ini \
     && mkdir /app/cache \
-    && mkdir /var/tmp/nginx
+    && mkdir /var/tmp/nginx \
+    # Alpine only links php for its default version; scripts call plain php
+    && ln -sf "/usr/bin/php${PHPVERS}" /usr/bin/php
 
 # Corrects permissions for /app directory
 RUN if [ -d /app ]; then chown -R nginx /app; fi
