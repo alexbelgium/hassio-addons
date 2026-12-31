@@ -295,7 +295,7 @@ const showDetails = async () => { if ($('details').open && state.latest) await l
 async function refresh() {
   clearTimeout(timer);
   try {
-    const before = state?.latest;
+    const wasRunning = state?.running, before = state?.latest;
     state = await (await call('api/state')).json();
     if (lost) $('error').textContent = '';
     lost = false;
@@ -305,7 +305,7 @@ async function refresh() {
       if (changed) showSettings();
     }
     show();
-    if (state.running || before?.log !== state.latest?.log || before?.finished !== state.latest?.finished) await showDetails();
+    if (state.running || wasRunning || before?.log !== state.latest?.log || before?.finished !== state.latest?.finished) await showDetails();
   } catch (error) {
     lost = true;
     $('error').textContent = 'The add-on does not answer: ' + error.message;
