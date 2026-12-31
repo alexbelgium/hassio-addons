@@ -1,0 +1,12 @@
+#!/usr/bin/env bashio
+# shellcheck shell=bash
+
+# Must match the container port in config.yaml
+export PORT=3929
+
+# The server stops when it cannot reach the storage at startup. After a host reboot, a local
+# S3 server can take longer than the few restarts that ha_entrypoint.sh allows.
+until su-exec donut donut-sync; do
+    bashio::log.warning "Donut Sync stopped, see the message above. Next try in 30 seconds"
+    sleep 30
+done

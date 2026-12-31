@@ -1,0 +1,11 @@
+{
+  "github_beta": "false",
+  "github_exclude": "nightly",
+  "github_fulltag": false,
+  "last_update": "2026-12-31",
+  "repository": "alexbelgium/hassio-addons",
+  "slug": "donut_sync",
+  "source": "github",
+  "upstream_repo": "donutbrowser/donutbrowser",
+  "upstream_version": "0.38.0"
+}
