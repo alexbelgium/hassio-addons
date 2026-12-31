@@ -19,6 +19,7 @@ LOGS = "/config/logs"
 PAGE = "/usr/share/rsync_backup/index.html"
 SUPERVISOR = "172.30.32.2"  # the only client: Home Assistant's ingress
 PORT = 8099
+LOG_SHOWN = 200_000  # bytes
 KEEP_LOGS = 60
 DRY_RUN_LOG = "dry-run.log"
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -130,7 +131,6 @@ class Backup:
                 raise ConfigError("a backup is already running")
             os.makedirs(LOGS, exist_ok=True)
             name = DRY_RUN_LOG if dry_run else f"backup_{datetime.now():%Y-%m-%d_%H%M%S}.log"
-            parsed.pop(name, None)
             command = ["backup.sh", config["source"], config["destination"], str(config["keep_deleted_days"]), *folders]
             self.process = subprocess.Popen(
                 command,
@@ -140,6 +140,8 @@ class Backup:
                 env={**os.environ, "DRY_RUN": str(dry_run).lower()},
                 start_new_session=True,
             )
+            # Filled while the backup runs: a dry run can write a very long log
+            parsed[name] = Result(name)
             self.state = {"log": name, "dry_run": dry_run, "folders": folders, "folder": "", "progress": None}
             print(f"{'Dry run' if dry_run else 'Backup'} started: {', '.join(folders)}", flush=True)
             threading.Thread(target=self.follow, daemon=True).start()
@@ -184,6 +186,7 @@ class Backup:
             return None
         if header := HEADING.match(text):
             state.update(folder=header[1], progress=None)
+        parsed[state["log"]].read(text)
         log.write(line + b"\n")
         return text if text.startswith("Finished") else None
 
@@ -199,6 +202,7 @@ class Backup:
 HEADING = re.compile(r"=== (.*) \((\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\) ===$")
 RSYNC_ERROR = re.compile(r"rsync(?: error)?: (.*?)(?: at \S+\(\d+\) .*)?$")
 PROGRESS = re.compile(r"\s+(\S+)\s+\d+%\s+(\S+)\s+[\d:]+(?: \(xfr#\d+, (ir|to)-chk=(\d+)/(\d+)\))?")
+OTHER_CHANGE = re.compile(r"[ch.][fdLDS]\S{9} ")  # date, permissions, link or new folder
 STATS = {
     "copied": re.compile(r"Total transferred file size: (\S+)"),
     "size": re.compile(r"Total file size: (\S+)"),
@@ -217,43 +221,65 @@ def history():
         return []
 
 
+class Result(dict):
+    """What one log says about its backup."""
+
+    def __init__(self, name):
+        super().__init__(log=name, finished=None, status="stopped", error="", folders={})
+        self.folder, self.current, self.reason = "", {}, ""
+
+    def read(self, line):
+        # A dry run lists each change, there can be millions. Copied and deleted files are in the statistics
+        if line.startswith((">", "<", "*")):
+            return
+        if OTHER_CHANGE.match(line):
+            self.current["other"] = self.current.get("other", 0) + 1
+            return
+        if match := HEADING.match(line):
+            self.folder, self.current, self.reason = match[1], {"started": match[2], "result": "stopped", "message": ""}, ""
+            self["folders"][self.folder] = self.current
+        elif (match := RSYNC_ERROR.match(line)) and "Broken pipe" not in line:  # that one is a consequence
+            self.reason = self.reason or match[1]
+        elif line.startswith("ERROR "):
+            self["error"] = line[6:]
+            self.current.update(result="failed", message=line[6:])
+        elif match := re.match(r"(OK|SKIP|FAILED) (.*)", line):
+            message = match[2].removeprefix(self.folder).removeprefix(": ")
+            if match[1] == "FAILED" and self.reason:
+                message = self.reason
+            self.current.update(result=match[1].lower(), message=message)
+        elif match := re.match(r"Finished at (.*), status (\d+)", line):
+            self["finished"] = match[1]
+            self["status"] = "ok" if match[2] == "0" else "failed"
+        else:
+            for key, pattern in STATS.items():
+                if match := pattern.match(line):
+                    self.current[key] = match[1]
+
+
 def read_log(name):
     """Results in one log. Finished logs do not change, so each is read once."""
-    if name in parsed:
-        return parsed[name]
-    # Checked before reading: a backup can end while its log is read
-    state = backup.state
-    writing = state and state["log"] == name
-    result = {"log": name, "finished": None, "status": "stopped", "error": "", "folders": {}}
-    current, reason = {}, ""
-    with open(os.path.join(LOGS, name), encoding="utf-8", errors="replace") as file:
-        for line in file:
-            line = line.rstrip("\n")
-            if match := HEADING.match(line):
-                folder, current = match[1], {"started": match[2], "result": "stopped", "message": ""}
-                result["folders"][match[1]] = current
-                reason = ""
-            elif (match := RSYNC_ERROR.match(line)) and "Broken pipe" not in line:  # that one is a consequence
-                reason = reason or match[1]
-            elif line.startswith("ERROR "):
-                result["error"] = line[6:]
-                current.update(result="failed", message=line[6:])
-            elif match := re.match(r"(OK|SKIP|FAILED) (.*)", line):
-                if current:
-                    current["result"] = match[1].lower()
-                    current["message"] = match[2].removeprefix(folder).removeprefix(": ")
-                    if match[1] == "FAILED" and reason:
-                        current["message"] = reason
-            elif match := re.match(r"Finished at (.*), status (\d+)", line):
-                result["finished"] = match[1]
-                result["status"] = "ok" if match[2] == "0" else "failed"
-            else:
-                for key, pattern in STATS.items():
-                    if match := pattern.match(line):
-                        current[key] = match[1]
-    if not writing:
-        parsed[name] = result
-    return result
+    if name not in parsed:
+        result = Result(name)
+        with open(os.path.join(LOGS, name), encoding="utf-8", errors="replace") as file:
+            for line in file:
+                result.read(line.rstrip("\n"))
+        parsed.setdefault(name, result)
+    return parsed[name]
+
+
+def latest(running, runs):
+    """The backup or dry run that runs, or ran last."""
+    if running:
+        name = running["log"]
+    else:
+        names = [run["log"] for run in runs[:1]]
+        if os.path.exists(os.path.join(LOGS, DRY_RUN_LOG)):
+            names.append(DRY_RUN_LOG)
+        if not names:
+            return None
+        name = max(names, key=lambda name: os.path.getmtime(os.path.join(LOGS, name)))
+    return {**read_log(name), "dry_run": name == DRY_RUN_LOG}
 
 
 def disk(path, *system):
@@ -286,7 +312,7 @@ def get_state():
     runs = [read_log(name) for name in history()]
     last = {}
     for run in runs:
-        for name, result in run["folders"].items():
+        for name, result in list(run["folders"].items()):
             last.setdefault(name, {**result, "log": run["log"]})
     moment = scheduler.next
     available = subfolders(config["source"])
@@ -300,7 +326,7 @@ def get_state():
         "source": disk(config["source"]),
         "destination": disk(config["destination"], "/config"),
         "last": last,
-        "dry_run": os.path.exists(os.path.join(LOGS, DRY_RUN_LOG)),
+        "latest": latest(running, runs),
         "runs": [{key: run[key] for key in ("log", "finished", "status", "error")} for run in runs],
     }
 
@@ -374,9 +400,14 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/log" and (name == DRY_RUN_LOG or name in history()):
             try:
                 with open(os.path.join(LOGS, name), "rb") as file:
-                    size = file.seek(0, os.SEEK_END)
-                    file.seek(max(0, size - 200_000))
-                    self.answer(200, file.read(), "text/plain; charset=utf-8")
+                    if file.seek(0, os.SEEK_END) > LOG_SHOWN:
+                        file.seek(-LOG_SHOWN, os.SEEK_END)
+                        file.readline()  # the rest of a cut line
+                        text = f"Only the end of this log is shown. All of it: logs/{name} in the add-on's config folder\n…\n".encode()
+                    else:
+                        file.seek(0)
+                        text = b""
+                    self.answer(200, text + file.read(), "text/plain; charset=utf-8")
             except FileNotFoundError:
                 self.answer(404, {"error": "no such log"})
         else:

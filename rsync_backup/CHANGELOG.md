@@ -1,3 +1,9 @@
+## 1.1.0 (2026-12-31)
+
+- The top of the page shows the progress and the result of the last backup or dry run: files to copy and to delete in each folder
+- Logs open where you tap, and the list of a dry run says New, Changed or Delete instead of rsync's codes
+- Shorter page on a phone: older backups and settings are folded
+
 ## 1.0.2 (2026-12-31)
 
 - Fix "not found" when opening a log from Home Assistant
