@@ -1,9 +1,9 @@
 {
   "github_beta": "false",
-  "last_update": "2026-12-30",
+  "last_update": "2026-12-31",
   "repository": "alexbelgium/hassio-addons",
   "slug": "enedisgateway2mqtt",
   "source": "github",
   "upstream_repo": "MyElectricalData/myelectricaldata_new",
-  "upstream_version": "2.70.0"
+  "upstream_version": "2.71.1"
 }
