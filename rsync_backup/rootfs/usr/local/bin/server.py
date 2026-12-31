@@ -10,6 +10,7 @@ import threading
 import time
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs
 
 import yaml
 
@@ -363,7 +364,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return
-        path, _, name = self.path.partition("?")
+        path, _, query = self.path.partition("?")
+        name = parse_qs(query).get("name", [""])[0]
         if path == "/":
             with open(PAGE, "rb") as file:
                 self.answer(200, file.read(), "text/html; charset=utf-8")

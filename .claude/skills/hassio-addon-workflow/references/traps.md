@@ -68,6 +68,7 @@ Established while moving 27 add-ons to `app_config` (#3359 to #3376):
   saved in the user's config. Rewrite in nginx (`sub_filter`) instead, and send
   `Accept-Encoding ""` so that it sees plain text.
 - The real path starts with `/api/`: test with `/api/hassio_ingress/<token>`, not `/app` (#3205).
+- Ingress rebuilds the query string: `?name` arrives as `?name=`. Send `?key=value` (#3485).
 - A `proxy_set_header` in a `location` drops all those set on the `server`. Keep them at one level.
 - When the image drops to a non-root user, nginx cannot open `/proc/1/fd/1`: use `error_log stderr`.
 - `sub_filter` on `</body>` adds a script to every HTML page the app serves, also those it loads in
