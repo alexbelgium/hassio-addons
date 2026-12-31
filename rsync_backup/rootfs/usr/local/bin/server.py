@@ -140,9 +140,9 @@ class Backup:
                 env={**os.environ, "DRY_RUN": str(dry_run).lower()},
                 start_new_session=True,
             )
-            self.state = {"log": name, "dry_run": dry_run, "folders": folders, "folder": "", "progress": None}
             # Filled while the backup runs: a dry run can write a very long log
             parsed[name] = Result(name)
+            self.state = {"log": name, "dry_run": dry_run, "folders": folders, "folder": "", "progress": None}
             print(f"{'Dry run' if dry_run else 'Backup'} started: {', '.join(folders)}", flush=True)
             threading.Thread(target=self.follow, daemon=True).start()
 
