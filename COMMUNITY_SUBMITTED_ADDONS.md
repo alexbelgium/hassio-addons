@@ -9,6 +9,7 @@ When an issue mentions one of these add-ons (in the title or body), a GitHub Act
 | Add-on folder | Initial submitter |
 | --- | --- |
 | `bentopdf` | [@ToledoEM](https://github.com/ToledoEM) |
+| `donut_sync` | [@zhom](https://github.com/zhom) |
 | `emby` | [@petersendev](https://github.com/petersendev) |
 | `gitea` | [@baldarn](https://github.com/baldarn) |
 | `hindsight` | [@veronoicc](https://github.com/veronoicc) |

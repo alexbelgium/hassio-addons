@@ -78,4 +78,4 @@ More help is in the [self-hosting guide](https://donutbrowser.com/docs/self-host
 
 ## Support
 
-Create an issue on [github](https://github.com/alexbelgium/hassio-addons/issues).
+Create an issue on [github](https://github.com/alexbelgium/hassio-addons/issues) and tag @zhom, the developer of Donut Browser.
