@@ -16,7 +16,7 @@
 [Donut Sync](https://donutbrowser.com/docs/self-hosting) is the sync server of [Donut Browser](https://donutbrowser.com), an open-source anti-detect browser. It keeps profiles, proxies, VPNs, groups and extensions the same on all your devices.
 
 - It needs an **S3-compatible bucket**: Cloudflare R2, Backblaze B2, AWS S3, or an S3 server on your own network. The add-on does not include one.
-- All synced data is in that bucket. The add-on stores nothing itself, so **Home Assistant backups do not contain your profiles**.
+- All synced data is in that bucket, not in the add-on, so **Home Assistant backups do not contain your profiles**.
 - It has no web page. You connect to it from the Donut Browser app.
 
 This add-on is based on the image [donutbrowser/donut-sync](https://hub.docker.com/r/donutbrowser/donut-sync).
@@ -42,9 +42,9 @@ Set `SYNC_TOKEN`, `SYNC_PUBLIC_URL`, or both. Home Assistant hides empty optiona
 | `S3_REGION` | Yes | `us-east-1` | Storage region. Use `auto` for Cloudflare R2. |
 | `S3_ACCESS_KEY_ID` | Yes | | Access key. |
 | `S3_SECRET_ACCESS_KEY` | Yes | | Secret key. |
-| `S3_BUCKET` | Yes | `donut-sync` | Bucket name. The server creates the bucket if it does not exist. |
+| `S3_BUCKET` | Yes | `donut-sync` | Bucket name. If it does not exist, the server tries to create it, which needs a key with that permission. With a cloud provider, create it first. |
 | `S3_FORCE_PATH_STYLE` | Yes | `true` | Turn it off for AWS S3. Keep it on for R2 and most other storage. |
-| `env_vars` | No | | Other [variables of the server](https://donutbrowser.com/docs/self-hosting), such as `SYNC_AT_REST_KEY`. |
+| `env_vars` | No | | Other [variables of the server](https://donutbrowser.com/docs/self-hosting), such as `SYNC_AT_REST_KEY`, as a list of `name` and `value`. |
 
 Example with Cloudflare R2:
 
@@ -62,12 +62,12 @@ S3_FORCE_PATH_STYLE: true
 
 While signed out, open **Account → Self-hosted** and enter:
 
-- **Server URL**: `http://<your Home Assistant address>:3929`
+- **Server URL**: `http://<your Home Assistant address>:3929` (or the port you chose in the add-on's network settings)
 - **Sync Token**: the value of `SYNC_TOKEN`
 
 Select **Test connection**, save, then turn on sync for your profiles.
 
-The token travels in clear text over plain HTTP. To use the server from outside your home network, put it behind a reverse proxy with HTTPS. Do not open port 3929 on your router.
+The token travels in clear text over plain HTTP. To use the server from outside your home network, put it behind a reverse proxy with HTTPS. Do not open port 3929 on your router. Your devices also send files straight to the storage, so `S3_PUBLIC_ENDPOINT` must then be an HTTPS address that they can reach too.
 
 ## Troubleshooting
 

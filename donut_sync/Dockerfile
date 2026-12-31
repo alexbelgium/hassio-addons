@@ -14,8 +14,6 @@
 # 1 Build Image #
 #################
 
-ARG BUILD_FROM
-ARG BUILD_VERSION
 # Keep the quotes: addons_updater looks for the quoted version
 ARG BUILD_UPSTREAM="0.38.0"
 FROM donutbrowser/donut-sync:v${BUILD_UPSTREAM}
@@ -33,7 +31,6 @@ USER root
 
 # Add rootfs
 COPY rootfs/ /
-RUN chmod +x /etc/services.d/donut_sync/run
 
 # Modules
 ARG MODULES="00-banner.sh 00-global_var.sh 01-custom_script.sh"
