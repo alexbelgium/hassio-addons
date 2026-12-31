@@ -42,4 +42,4 @@ services:
 slug: spotweb
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/spotweb
-version: "1.6.1"
+version: "1.6.1.1"
