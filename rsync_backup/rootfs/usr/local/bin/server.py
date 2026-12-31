@@ -172,15 +172,12 @@ class Backup:
         text = line.decode("utf-8", "replace")
         if progress := PROGRESS.match(text):
             copied, speed, listing, left, total = progress.groups()
-            state["progress"] = {
-                "copied": copied,
-                "speed": speed,
-                "checked": int(total) - int(left),
-                "total": int(total) if listing == "to" else None,  # "ir": still listing the files
-            }
-            return None
-        # The same without the counters, between two files
-        if re.match(r"\s+\S+\s+\d+%\s", text):
+            # While a file is copied, rsync leaves out the counters: keep the last ones
+            files = {key: (state["progress"] or {}).get(key) for key in ("checked", "total")}
+            if total:
+                files["checked"] = int(total) - int(left)
+                files["total"] = int(total) if listing == "to" else None  # "ir": still listing the files
+            state["progress"] = {"copied": copied, "speed": speed, **files}
             return None
         if not text.strip():
             return None
@@ -200,7 +197,7 @@ class Backup:
 
 HEADING = re.compile(r"=== (.*) \((\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\) ===$")
 RSYNC_ERROR = re.compile(r"rsync(?: error)?: (.*?)(?: at \S+\(\d+\) .*)?$")
-PROGRESS = re.compile(r"\s+(\S+)\s+\d+%\s+(\S+)\s+[\d:]+ \(xfr#\d+, (ir|to)-chk=(\d+)/(\d+)\)")
+PROGRESS = re.compile(r"\s+(\S+)\s+\d+%\s+(\S+)\s+[\d:]+(?: \(xfr#\d+, (ir|to)-chk=(\d+)/(\d+)\))?")
 STATS = {
     "copied": re.compile(r"Total transferred file size: (\S+)"),
     "size": re.compile(r"Total file size: (\S+)"),

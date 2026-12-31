@@ -209,7 +209,7 @@ function show() {
     // The total is known only once rsync has listed all the files
     $('liveFrame').hidden = !p?.total;
     if (p?.total) $('liveBar').style.width = 100 * p.checked / p.total + '%';
-    $('liveText').textContent = p ? `${p.checked.toLocaleString()} files checked${p.total ? ' of ' + p.total.toLocaleString() : ''} · ${amount(p.copied)} ${running.dry_run ? 'to copy' : 'copied'}${running.dry_run ? '' : ' · ' + p.speed}` : 'Listing the files…';
+    $('liveText').textContent = p ? `${(p.checked || 0).toLocaleString()} files checked${p.total ? ' of ' + p.total.toLocaleString() : ''} · ${amount(p.copied)} ${running.dry_run ? 'to copy' : 'copied'}${running.dry_run ? '' : ' · ' + p.speed}` : 'Listing the files…';
   }
   showDisk('source');
   showDisk('destination');
