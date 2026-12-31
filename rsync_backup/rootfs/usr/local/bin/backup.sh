@@ -66,8 +66,8 @@ for folder in "$@"; do
     fi
     # The folder can be a link to the backup disk, which would then be copied into itself
     from="$(realpath "$SRC/$folder")/" to="$(realpath "$DST")/"
-    if [[ "$from" == "$to"* || "$to" == "$from"* ]]; then
-        echo "FAILED $folder: it is a link to the destination"
+    if [[ "$from" == "//" || "$from" == "$to"* || "$to" == "$from"* ]]; then
+        echo "FAILED $folder: it is a link that leads to the destination"
         status=1
         continue
     fi
