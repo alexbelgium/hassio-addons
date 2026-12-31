@@ -231,7 +231,7 @@ async function showLog() {
   const box = $('log'), name = openLog;
   box.hidden = !name;
   if (!name) return;
-  const text = await call('api/log?' + name).then(r => r.text(), error => error.message);
+  const text = await call('api/log?name=' + name).then(r => r.text(), error => error.message);
   if (name !== openLog || text === box.textContent) return;
   const end = box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
   box.textContent = text;
