@@ -62,6 +62,8 @@ keep_deleted_days: 0
 
 ## Good to know
 
+- A backup looks up the name, size and date of every file on both disks, even when nothing changed. On a hard disk with many files this takes a while, and much longer if another program is using the disk, such as Syncthing during a scan.
+- The memory shown by Home Assistant grows during a backup with many files. Most of it is the cache in which Linux keeps the details of the files it looked up, and Linux frees it when another program needs it.
 - To restore a file, copy it back from the backup disk, or from `_deleted` for an earlier version.
 - The copy keeps owners, permissions and dates when the backup disk has a Linux file system such as ext4. On exFAT, NTFS or an SMB share, rsync can report errors because it can't set them.
 - The backup must go to another disk than Home Assistant's own, so not to a plain folder of `/share` or `/media`.

@@ -41,8 +41,9 @@ fi
 stamp=$(date +%F_%H%M%S)
 status=0
 options=(-a -H --delete --backup --partial-dir=.rsync-partial --human-readable --stats)
-# For the page: overall progress, sent at once
-options+=(--info=progress2 --no-inc-recursive --outbuf=N)
+# For the page: overall progress, sent at once. rsync lists the files as it goes: a complete list
+# first (--no-inc-recursive) would give a percentage, but needs much more memory
+options+=(--info=progress2 --outbuf=N)
 if [ "$DRY_RUN" = true ]; then
     options+=(--dry-run --itemize-changes)
 fi

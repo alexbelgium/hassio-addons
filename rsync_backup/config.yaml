@@ -78,4 +78,4 @@ schema:
 slug: rsync_backup
 udev: true
 url: https://github.com/alexbelgium/hassio-addons/tree/master/rsync_backup
-version: "1.0.0"
+version: "1.0.1"

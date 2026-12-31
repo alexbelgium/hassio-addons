@@ -56,7 +56,7 @@ pre{overflow:auto;max-height:420px;background:var(--bg);border-radius:8px;paddin
 
 <section id="live" hidden>
   <h2 id="liveTitle"></h2>
-  <div class="bar"><i id="liveBar"></i></div>
+  <div class="bar" id="liveFrame"><i id="liveBar"></i></div>
   <p class="soft" id="liveText"></p>
 </section>
 
@@ -206,8 +206,10 @@ function show() {
   if (running) {
     const p = running.progress, list = running.folders;
     $('liveTitle').textContent = running.folder ? `${running.folder} (${list.indexOf(running.folder) + 1} of ${list.length})` : 'Starting';
-    $('liveBar').style.width = (p ? p.percent : 0) + '%';
-    $('liveText').textContent = p ? `${p.percent}% · ${amount(p.copied)} copied · ${p.speed} · ${p.time}` : 'Comparing the files…';
+    // The total is known only once rsync has listed all the files
+    $('liveFrame').hidden = !p?.total;
+    if (p?.total) $('liveBar').style.width = 100 * p.checked / p.total + '%';
+    $('liveText').textContent = p ? `${(p.checked || 0).toLocaleString()} files checked${p.total ? ' of ' + p.total.toLocaleString() : ''} · ${amount(p.copied)} ${running.dry_run ? 'to copy' : 'copied'}${running.dry_run ? '' : ' · ' + p.speed}` : 'Listing the files…';
   }
   showDisk('source');
   showDisk('destination');
