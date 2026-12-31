@@ -217,7 +217,9 @@ if bashio::config.has_value 'networkdisks'; then
 
   IFS=',' read -r -a DISK_LIST <<< "$MOREDISKS"
 
-  for disk in "${DISK_LIST[@]}"; do
+  while (( ${#DISK_LIST[@]} )); do
+    disk="${DISK_LIST[0]}"
+    DISK_LIST=("${DISK_LIST[@]:1}")
     CRED_FILE=""
     cleanup_cred
 
@@ -306,13 +308,22 @@ if bashio::config.has_value 'networkdisks'; then
         if command -v nmap >/dev/null 2>&1; then
           output="$(nmap -F "$server" -T5 -oG - 2>/dev/null || true)"
           if ! echo "$output" | grep -q "445/open"; then
+            cleanup_cred
+            rm -f "$ERRORCODE_FILE" 2>/dev/null || true
+            # Only retry shares explicitly required at startup.
+            while IFS= read -r folder; do
+              if [[ "$folder" == "/mnt/$diskname" || "$folder" == "/mnt/$diskname/"* ]]; then
+                bashio::log.warning "...... SMB unavailable for $disk, retrying in 10 seconds"
+                sleep 10
+                DISK_LIST+=("$disk")
+                continue 2
+              fi
+            done <<< "$(bashio::config 'wait_for_storage')"
             if echo "$output" | grep -q "/open"; then
               bashio::log.fatal "...... $server is reachable but SMB port not opened, stopping script"
             else
               bashio::log.fatal "...... fatal : $server not reachable, is it correct"
             fi
-            cleanup_cred
-            rm -f "$ERRORCODE_FILE" 2>/dev/null || true
             continue
           fi
           echo "...... $server is confirmed reachable"
