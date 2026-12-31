@@ -150,7 +150,7 @@ function showDisk(id) {
   const disk = state[id], box = $(id);
   box.replaceChildren(el('p', {textContent: state.config[id]}));
   if (!disk.mounted) {
-    box.append(el('p', {className:'bad', textContent:'Not mounted. Add the disk to localdisks or networkdisks in the add-on configuration.'}));
+    box.append(el('p', {className:'bad', textContent:'Not a mounted disk. Add it to localdisks or networkdisks in the add-on configuration.'}));
     return;
   }
   const bar = el('i');

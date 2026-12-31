@@ -18,7 +18,7 @@ Copies folders from one disk to another with rsync, for example from `/mnt/NAS` 
 
 - A page in Home Assistant (ingress) to choose the folders and the schedule, start a backup, follow it and read the logs.
 - Files deleted or replaced since the last backup are moved to `_deleted/<date>/<folder>` on the backup disk, not erased.
-- A folder that is empty or missing in the source is skipped, and nothing is copied if the backup disk is not mounted. A disk that did not mount can't empty your backup or fill the system disk.
+- A folder that is empty or missing in the source is skipped, and nothing is copied if the destination is on the system disk. A disk that did not mount can't empty your backup or fill Home Assistant's disk.
 - No database: the settings are in one `config.yaml` file and the history is the logs.
 
 ## Installation
@@ -26,7 +26,7 @@ Copies folders from one disk to another with rsync, for example from `/mnt/NAS` 
 1. Add my add-ons repository to your Home Assistant instance (in the add-on store at top right, or click the button below if you have configured My Home Assistant).
    [![Open your Home Assistant instance and show the add add-on repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Falexbelgium%2Fhassio-addons)
 1. Install **Rsync Backup**, set the disks in the options below, turn off protection mode, then start the add-on.
-1. Open the page, tick the folders and choose the days. **Dry run** lists what would change without writing anything.
+1. Open the page, tick the folders and choose the days. **Dry run** lists what would change and copies nothing.
 
 ## Configuration
 
@@ -57,13 +57,14 @@ run_at_start: false
 keep_deleted_days: 0
 ```
 
-- `folders` also accepts a folder inside another one, such as `Documents/work`.
-- `keep_deleted_days` removes the older folders of `_deleted` after each backup, **for good**. `0` keeps them all, so check the free space from time to time.
+- `folders` also accepts a folder inside another one, such as `Documents/work`. The page lists it once it is in the file.
+- `keep_deleted_days` removes the older folders of `_deleted` after each backup without errors, **for good**. `0` keeps them all, so check the free space from time to time.
 
 ## Good to know
 
 - To restore a file, copy it back from the backup disk, or from `_deleted` for an earlier version.
 - The copy keeps owners, permissions and dates when the backup disk has a Linux file system such as ext4. On exFAT, NTFS or an SMB share, rsync can report errors because it can't set them.
+- The backup must go to another disk than Home Assistant's own, so not to a plain folder of `/share` or `/media`.
 - Unticking a folder stops its backup. The existing copy stays.
 - The page works only from Home Assistant. There is no other port.
 - The last 60 logs are kept in the `logs` folder, next to `config.yaml`.

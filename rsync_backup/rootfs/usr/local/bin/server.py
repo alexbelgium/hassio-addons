@@ -47,7 +47,7 @@ def check_config(raw):
 
     for key in ("source", "destination"):
         path = config[key]
-        if not isinstance(path, str) or not path.startswith("/") or os.path.normpath(path) in ("/", "//"):
+        if not isinstance(path, str) or not path.isprintable() or not path.startswith("/") or os.path.normpath(path) in ("/", "//"):
             raise ConfigError(f"{key} must be a full path, such as {DEFAULTS[key]}")
         config[key] = os.path.normpath(path)
     source, destination = (os.path.realpath(config[key]) + "/" for key in ("source", "destination"))
@@ -61,6 +61,8 @@ def check_config(raw):
         parts = name.split("/")
         if not name.isprintable() or {"", ".", ".."} & set(parts) or parts[0] == "_deleted":
             raise ConfigError(f"this folder name cannot be used: {name!r}")
+        if any(name.startswith(other + "/") for other in folders):
+            raise ConfigError(f"{name} is already part of another folder of the list")
     config["folders"] = list(dict.fromkeys(folders))
 
     schedule = config["schedule"]
@@ -127,6 +129,7 @@ class Backup:
                 raise ConfigError("a backup is already running")
             os.makedirs(LOGS, exist_ok=True)
             name = DRY_RUN_LOG if dry_run else f"backup_{datetime.now():%Y-%m-%d_%H%M%S}.log"
+            parsed.pop(name, None)
             command = ["backup.sh", config["source"], config["destination"], str(config["keep_deleted_days"]), *folders]
             self.process = subprocess.Popen(
                 command,
@@ -159,10 +162,10 @@ class Backup:
             process.stdout.close()
             process.wait()
             print(last or "Backup interrupted", flush=True)
-            for old in history()[KEEP_LOGS:]:
-                os.remove(os.path.join(LOGS, old))
             with self.lock:
                 self.process = self.state = None
+            for old in history()[KEEP_LOGS:]:
+                os.remove(os.path.join(LOGS, old))
 
     @staticmethod
     def read_line(line, log, state):
@@ -212,7 +215,8 @@ def read_log(name):
     if name in parsed:
         return parsed[name]
     # Checked before reading: a backup can end while its log is read
-    writing = backup.state and backup.state["log"] == name
+    state = backup.state
+    writing = state and state["log"] == name
     result = {"log": name, "finished": None, "status": "stopped", "error": "", "folders": {}}
     current, reason = {}, ""
     with open(os.path.join(LOGS, name), encoding="utf-8", errors="replace") as file:
@@ -224,10 +228,11 @@ def read_log(name):
                 reason = ""
             elif (match := RSYNC_ERROR.match(line)) and "Broken pipe" not in line:  # that one is a consequence
                 reason = reason or match[1]
+            elif line.startswith("ERROR "):
+                result["error"] = line[6:]
+                current.update(result="failed", message=line[6:])
             elif match := re.match(r"(OK|SKIP|FAILED) (.*)", line):
-                if match[2].startswith("all: "):
-                    result["error"] = match[2][5:]
-                elif current:
+                if current:
                     current["result"] = match[1].lower()
                     current["message"] = match[2].removeprefix(folder).removeprefix(": ")
                     if match[1] == "FAILED" and reason:
@@ -244,11 +249,11 @@ def read_log(name):
     return result
 
 
-def disk(path):
+def disk(path, *system):
     try:
         usage = os.statvfs(path)
         return {
-            "mounted": os.stat(path).st_dev != os.stat("/").st_dev,
+            "mounted": os.stat(path).st_dev not in [os.stat(other).st_dev for other in ("/", *system)],
             "total": usage.f_blocks * usage.f_frsize,
             "free": usage.f_bavail * usage.f_frsize,
         }
@@ -277,14 +282,16 @@ def get_state():
         for name, result in run["folders"].items():
             last.setdefault(name, {**result, "log": run["log"]})
     moment = scheduler.next
+    available = subfolders(config["source"])
+    nested = [name for name in config["folders"] if "/" in name and os.path.isdir(f"{config['source']}/{name}")]
     return {
         "config": config,
         "error": error,
         "running": running,
         "next": moment.strftime("%Y-%m-%d %H:%M") if moment else None,
-        "available": subfolders(config["source"]),
+        "available": available + nested,
         "source": disk(config["source"]),
-        "destination": disk(config["destination"]),
+        "destination": disk(config["destination"], "/config"),
         "last": last,
         "dry_run": os.path.exists(os.path.join(LOGS, DRY_RUN_LOG)),
         "runs": [{key: run[key] for key in ("log", "finished", "status", "error")} for run in runs],
@@ -311,17 +318,18 @@ class Scheduler(threading.Thread):
             time.sleep(10)
 
     def tick(self, now):
-        try:
-            config = load_config()
-        except ConfigError:
-            self.next = self.schedule = None
-            raise
-        if config["schedule"] != self.schedule:
-            self.schedule, self.next = config["schedule"], next_run(config, now)
-        # When a backup is running, wait for its end
-        if self.next and now >= self.next and not backup.state:
-            self.next = next_run(config, now)
-            backup.start(config, config["folders"])
+        with backup.lock:
+            try:
+                config = load_config()
+            except ConfigError:
+                self.next = self.schedule = None
+                raise
+            if config["schedule"] != self.schedule:
+                self.schedule, self.next = config["schedule"], next_run(config, now)
+            # When a backup is running, wait for its end
+            if self.next and now >= self.next and not backup.state:
+                self.next = next_run(config, now)
+                backup.start(config, config["folders"])
 
 
 scheduler = Scheduler()
@@ -376,7 +384,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
             if self.path == "/api/config":
-                save_config(check_config(body))
+                with backup.lock:
+                    save_config(check_config(body))
                 scheduler.tick(datetime.now())
             elif self.path == "/api/run":
                 config = load_config()

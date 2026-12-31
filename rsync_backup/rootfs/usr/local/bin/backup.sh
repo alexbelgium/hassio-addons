@@ -5,22 +5,38 @@
 #   backup.sh <source> <destination> <days to keep deleted files, 0 = always> <folder>...
 #   DRY_RUN=true lists the changes and writes nothing
 #
-# server.py reads the "===", "OK", "SKIP", "FAILED" and "Finished" lines: change both together
+# server.py reads the "===", "OK", "SKIP", "FAILED", "ERROR" and "Finished" lines: change both together
 
 SRC="${1%/}" DST="${2%/}" KEEP_DAYS="$3"
 shift 3
 DRY_RUN="${DRY_RUN:-false}"
 
-# A disk that is not mounted leaves an empty folder on the system disk: never fill that one
-if [ ! -d "$DST" ] || [ "$(stat -c %d "$DST")" = "$(stat -c %d /)" ]; then
-    echo "SKIP all: the destination $DST is not mounted"
-    echo "Finished at $(date '+%F %T'), status 1"
-    exit 1
+finish() {
+    echo "Finished at $(date '+%F %T'), status $1"
+    exit "$1"
+}
+
+# A disk that is not mounted leaves a folder on the system disk: never fill that one.
+# /share and /media are on the same disk as /config
+mounted() {
+    local device
+    device=$(stat -c %d "$DST" 2> /dev/null) && [ "$device" != "$(stat -c %d /)" ] && [ "$device" != "$(stat -c %d /config)" ]
+}
+
+# rsync would follow a link in the destination and delete files elsewhere, even in the source
+is_real() {
+    [ "$(realpath -m "$DST/$1")" = "$(realpath "$DST")/$1" ]
+}
+
+exec 9> /tmp/backup.lock
+if ! flock -n 9; then
+    echo "ERROR a backup is already running"
+    finish 1
 fi
 
 stamp=$(date +%F_%H%M%S)
 status=0
-options=(-a -H --delete --backup --partial --human-readable --stats)
+options=(-a -H --delete --backup --partial-dir=.rsync-partial --human-readable --stats)
 # For the page: overall progress, sent at once
 options+=(--info=progress2 --no-inc-recursive --outbuf=N)
 if [ "$DRY_RUN" = true ]; then
@@ -29,6 +45,15 @@ fi
 
 for folder in "$@"; do
     echo "=== $folder ($(date '+%F %T')) ==="
+    if ! mounted; then
+        echo "ERROR the destination $DST is not mounted"
+        finish 1
+    fi
+    if ! is_real "$folder" || ! is_real _deleted; then
+        echo "FAILED $folder: a link in $DST leads elsewhere"
+        status=1
+        continue
+    fi
     # An empty source usually means that the disk is not mounted
     if [ -z "$(ls -A "$SRC/$folder" 2> /dev/null)" ]; then
         echo "SKIP $folder: missing or empty in $SRC"
@@ -56,8 +81,9 @@ for folder in "$@"; do
     esac
 done
 
-# Only folders named by this script, and by their name: rsync keeps the original file dates
-if [ "$DRY_RUN" != true ] && [ "$KEEP_DAYS" -gt 0 ]; then
+# Only after a complete backup, and only folders named by this script. The name gives the date,
+# because rsync keeps the original file dates
+if [ "$status" = 0 ] && [ "$DRY_RUN" != true ] && [ "$KEEP_DAYS" -gt 0 ]; then
     limit=$(date -d "@$(($(date +%s) - KEEP_DAYS * 86400))" +%F)
     for old in "$DST"/_deleted/*; do
         name="${old##*/}"
@@ -68,5 +94,4 @@ if [ "$DRY_RUN" != true ] && [ "$KEEP_DAYS" -gt 0 ]; then
     done
 fi
 
-echo "Finished at $(date '+%F %T'), status $status"
-exit "$status"
+finish "$status"
