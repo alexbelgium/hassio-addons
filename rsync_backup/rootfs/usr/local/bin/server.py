@@ -170,9 +170,17 @@ class Backup:
     @staticmethod
     def read_line(line, log, state):
         text = line.decode("utf-8", "replace")
-        progress = re.match(r"\s+(\S+)\s+(\d+)%\s+(\S+)\s+([\d:]+)", text)
-        if progress:
-            state["progress"] = dict(zip(("copied", "percent", "speed", "time"), progress.groups()))
+        if progress := PROGRESS.match(text):
+            copied, speed, listing, left, total = progress.groups()
+            state["progress"] = {
+                "copied": copied,
+                "speed": speed,
+                "checked": int(total) - int(left),
+                "total": int(total) if listing == "to" else None,  # "ir": still listing the files
+            }
+            return None
+        # The same without the counters, between two files
+        if re.match(r"\s+\S+\s+\d+%\s", text):
             return None
         if not text.strip():
             return None
@@ -192,6 +200,7 @@ class Backup:
 
 HEADING = re.compile(r"=== (.*) \((\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\) ===$")
 RSYNC_ERROR = re.compile(r"rsync(?: error)?: (.*?)(?: at \S+\(\d+\) .*)?$")
+PROGRESS = re.compile(r"\s+(\S+)\s+\d+%\s+(\S+)\s+[\d:]+ \(xfr#\d+, (ir|to)-chk=(\d+)/(\d+)\)")
 STATS = {
     "copied": re.compile(r"Total transferred file size: (\S+)"),
     "size": re.compile(r"Total file size: (\S+)"),
