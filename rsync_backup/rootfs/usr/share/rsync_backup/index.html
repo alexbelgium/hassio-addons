@@ -44,9 +44,25 @@ summary h2{display:inline;margin:0}
 .step .bar{width:100%}
 #buttons button{flex:auto}
 pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:min(420px,60vh);background:var(--bg);border-radius:8px;padding:12px;font-size:13px;margin:0 0 12px}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-height:216px;overflow:auto;padding:2px 2px 2px 30px}
+.chips button{overflow-wrap:anywhere;text-align:start}
+.chip{border-radius:22px;font-size:14px;color:var(--soft)}
+dialog{border:0;padding:0;margin:auto;width:min(100%,640px);max-width:none;height:min(100%,760px);max-height:none;background:var(--card);color:var(--ink);border-radius:12px}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#0008}
+dialog header{padding:14px 16px;border-bottom:1px solid var(--line)}
+dialog h2{margin:0;flex:1;overflow-wrap:anywhere}
+#filter{width:100%;margin-top:8px}
+#entries{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 16px 16px}
+.entry{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.entry label{min-height:52px;flex:1;overflow-wrap:anywhere}
+.entry label.box{flex:none;padding-inline-end:12px}
+.entry button{flex:1;border:0;min-height:52px;padding:8px 0;display:flex;gap:10px;align-items:center;text-align:start;overflow-wrap:anywhere}
+.entry button span{flex:1}
+.entry.out span{color:var(--soft);text-decoration:line-through}
 #save{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px}
 #save>div{max-width:1048px;margin:auto}
-@media(max-width:640px){.item{grid-template-columns:minmax(0,1fr) 100px}.item .info{grid-row:2;grid-column:1/-1;padding-inline-start:30px}}
+@media(max-width:640px){dialog{width:100%;height:100%;border-radius:0}.item{grid-template-columns:minmax(0,1fr) 100px}.item .info{grid-row:2;grid-column:1/-1;padding-inline-start:30px}}
 </style>
 </head>
 <body>
@@ -98,6 +114,14 @@ pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:min(420
   </details>
 </section>
 </main>
+<dialog id="picker" aria-labelledby="place">
+  <header>
+    <div class="row"><button id="up" aria-label="Back to the folder above">‹</button><h2 id="place" tabindex="-1"></h2><button id="done" class="main">Done</button></div>
+    <p class="soft">Untick what you don't want to copy. A copy already on the backup disk stays there.</p>
+    <input type="text" id="filter" placeholder="Search in this folder" aria-label="Search in this folder" autocapitalize="off" spellcheck="false">
+  </header>
+  <div id="entries"></div>
+</dialog>
 <div id="save" hidden><div class="row spread"><span>Changes not saved</span><span class="row"><button id="undo">Undo</button><button id="ok" class="main">Save</button></span></div></div>
 
 <script>
@@ -185,9 +209,84 @@ function showFolders() {
     box.onchange = () => edit(d => { d.folders = box.checked ? [...d.folders, name] : d.folders.filter(f => f !== name); });
     const run = el('button', {className:'one', textContent:'Back up', ariaLabel:'Back up ' + name, hidden:!on});
     run.onclick = async () => { if (await act('api/run', {folders:[name]})) scrollTo(0, 0); };
-    return el('div', {className:'item' + (on ? '' : ' off')}, el('label', {}, box, name), info, run);
+    const node = el('div', {className:'item' + (on ? '' : ' off')}, el('label', {}, box, name), info, run);
+    if (on) {
+      const choose = el('button', {id:'c' + i, textContent:'Choose files', ariaLabel:'Choose the files to copy in ' + name, hidden:!state.available.includes(name)});
+      choose.onclick = () => { opener = choose.id; $('picker').showModal(); openPlace(name, name); };
+      const out = excludedIn(name);
+      node.append(el('div', {className:'chips'}, choose, out.length ? el('span', {className:'soft', textContent:'Not copied:'}) : '', ...out.map(path => {
+        const chip = el('button', {className:'chip', textContent:`${path.slice(name.length + 1)} ✕`, title:'Not copied', ariaLabel:`${path} is not copied. Copy it again`});
+        chip.onclick = () => { exclude(path, false); showFolders(); $(choose.hidden ? 'f' + i : choose.id).focus(); };
+        return chip;
+      })));
+    }
+    return node;
   }));
   if (!names.length) $('folders').append(el('p', {className:'soft', textContent:'No folder found in ' + state.config.source}));
+}
+
+// Files and folders left out: paths from the source. A folder leaves out all it contains
+const excludedIn = folder => draft.exclude.filter(path => path.startsWith(folder + '/'));
+function exclude(path, out) {
+  edit(d => {
+    d.exclude = d.exclude.filter(other => other !== path && !other.startsWith(path + '/'));
+    if (out) d.exclude = [...d.exclude, path].sort();
+  });
+}
+
+// The picker shows one folder at a time: "top" is the ticked folder, "place" the one that is open
+let top, place, entries, shown, opener;
+async function openPlace(folder, path, from) {
+  top = folder;
+  place = path;
+  entries = [];
+  $('place').textContent = path.slice(path.lastIndexOf('/') + 1);
+  $('up').hidden = path === folder;
+  $('filter').value = '';
+  $('filter').hidden = true;
+  $('entries').replaceChildren(el('p', {className:'soft', textContent:'Loading…'}));
+  $('place').focus();
+  try {
+    const found = await (await call('api/browse', {path})).json();
+    if (place !== path) return;  // another folder was opened meanwhile
+    entries = found;
+    $('filter').hidden = entries.length <= 20;
+    shown = Math.max(200, entries.findIndex(entry => entry.name === from) + 1);
+    showEntries();
+    $('entries').scrollTop = 0;
+    if (from) [...$('entries').querySelectorAll('button')].find(button => button.name === from)?.focus();
+  } catch (error) {
+    if (place === path) $('entries').replaceChildren(el('p', {className:'bad', textContent:error.message}));
+  }
+}
+function showEntries() {
+  const words = $('filter').value.trim().toLowerCase(), found = entries.filter(entry => entry.name.toLowerCase().includes(words));
+  $('entries').replaceChildren(...found.slice(0, shown).map(entry));
+  if (!found.length) $('entries').append(el('p', {className:'soft', textContent: words ? 'Nothing found' : 'This folder is empty'}));
+  if (found.length > shown) {
+    const more = el('button', {textContent:`Show more (${(found.length - shown).toLocaleString('en')} left)`});
+    more.onclick = () => { const next = shown; shown += 200; showEntries(); $('entries').children[next].querySelector('input').focus({preventScroll:true}); };
+    $('entries').append(more);
+  }
+}
+function entry({name, folder}) {
+  const path = place + '/' + name, box = el('input', {type:'checkbox', ariaLabel:'Copy ' + name});
+  const node = el('div'), icon = el('i', {textContent: folder ? '📁' : '📄', ariaHidden:'true'}), text = el('span', {textContent:name});
+  icon.style.fontStyle = 'normal';
+  const note = el('small', {className:'soft'}), open = el('button', {name}, icon, text, note, '›');
+  const draw = () => {
+    const out = draft.exclude.includes(path), inside = excludedIn(path).length;
+    box.checked = !out;
+    box.indeterminate = !out && inside > 0;
+    node.className = 'entry' + (out ? ' out' : '');
+    note.textContent = inside ? inside + ' not copied' : '';
+    open.disabled = out;
+  };
+  box.onchange = () => { exclude(path, !draft.exclude.includes(path) && !excludedIn(path).length); draw(); };
+  open.onclick = () => openPlace(top, path);
+  node.append(...(folder ? [el('label', {className:'box'}, box), open] : [el('label', {}, box, icon, text)]));
+  draw();
+  return node;
 }
 
 function showSettings() {
@@ -317,6 +416,10 @@ async function refresh() {
   if (!document.hidden) timer = setTimeout(refresh, state?.running ? 2000 : 10000);
 }
 
+$('up').onclick = () => openPlace(top, place.slice(0, place.lastIndexOf('/')), place.slice(place.lastIndexOf('/') + 1));
+$('filter').oninput = () => { shown = 200; showEntries(); };
+$('done').onclick = () => $('picker').close();
+$('picker').onclose = () => { place = ''; showFolders(); $(opener)?.focus(); };
 $('time').oninput = e => edit(d => { d.schedule.time = e.target.value; });
 $('keep').oninput = e => edit(d => { d.keep_deleted_days = e.target.valueAsNumber; });
 $('atStart').onchange = e => edit(d => { d.run_at_start = e.target.checked; });

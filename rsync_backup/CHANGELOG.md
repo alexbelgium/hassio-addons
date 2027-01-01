@@ -1,3 +1,8 @@
+## 1.2.0 (2027-01-01)
+
+- Leave files and folders out of a backup: tap "Choose files" next to a folder, open its subfolders and untick what you don't want to copy
+- What is left out shows under its folder, one tap copies it again. A copy already on the backup disk stays there
+
 ## 1.1.0 (2026-12-31)
 
 - The top of the page shows the progress and the result of the last backup or dry run: files to copy and to delete in each folder

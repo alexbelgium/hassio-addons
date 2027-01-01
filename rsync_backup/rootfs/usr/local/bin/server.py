@@ -27,6 +27,7 @@ DEFAULTS = {
     "source": "/mnt/NAS",
     "destination": "/mnt/BACKUP",
     "folders": [],
+    "exclude": [],
     "schedule": {"days": [], "time": "03:00"},
     "run_at_start": False,
     "keep_deleted_days": 0,
@@ -36,6 +37,15 @@ HEADER = "# Written by the add-on's page. You can also edit it by hand, comments
 
 class ConfigError(ValueError):
     """A message for the user."""
+
+
+def usable(path):
+    """A path inside the source that can be written in config.yaml and given to backup.sh."""
+    try:
+        path.encode()
+    except UnicodeEncodeError:  # a name that is not UTF-8
+        return False
+    return not re.search(r"[\x00-\x1f\x7f]", path) and not {"", ".", ".."} & set(path.split("/"))
 
 
 def check_config(raw):
@@ -66,6 +76,13 @@ def check_config(raw):
         if any(name.startswith(other + "/") for other in folders):
             raise ConfigError(f"{name} is already part of another folder of the list")
     config["folders"] = list(dict.fromkeys(folders))
+
+    exclude = config["exclude"]
+    if not isinstance(exclude, list) or not all(isinstance(path, str) and usable(path) for path in exclude):
+        raise ConfigError("exclude must be a list of files and folders, such as Photos/cache")
+    config["exclude"] = sorted(set(exclude))
+    if len("\n".join(exclude).encode()) > 100_000:  # Linux's limit for one variable is 128 kB
+        raise ConfigError("too many files are excluded one by one: exclude their folder instead")
 
     schedule = config["schedule"]
     if not isinstance(schedule, dict) or set(schedule) - {"days", "time"}:
@@ -137,7 +154,7 @@ class Backup:
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
-                env={**os.environ, "DRY_RUN": str(dry_run).lower()},
+                env={**os.environ, "DRY_RUN": str(dry_run).lower(), "EXCLUDE": "\n".join(config["exclude"])},
                 start_new_session=True,
             )
             # Filled while the backup runs: a dry run can write a very long log
@@ -302,6 +319,18 @@ def subfolders(path):
         return []
 
 
+def browse(path):
+    """Content of a folder of the source, folders first. rsync copies links as links, so they count as files."""
+    if not isinstance(path, str) or not usable(path):
+        raise ConfigError("this folder cannot be opened")
+    try:
+        with os.scandir(os.path.join(load_config()["source"], path)) as entries:
+            found = [(not entry.is_dir(follow_symlinks=False), entry.name) for entry in entries if usable(entry.name)]
+    except OSError as error:
+        raise ConfigError(f"cannot open {path}: {error.strerror}") from error
+    return [{"name": name, "folder": not file} for file, name in sorted(found, key=lambda item: (item[0], item[1].lower()))]
+
+
 def get_state():
     error = ""
     try:
@@ -422,7 +451,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
-            if self.path == "/api/config":
+            answer = {}
+            if self.path == "/api/browse":  # not a GET: Home Assistant decodes the query, which breaks names with & or %
+                answer = browse(body.get("path"))
+            elif self.path == "/api/config":
                 with backup.lock:
                     save_config(check_config(body))
                 scheduler.tick(datetime.now())
@@ -436,7 +468,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.answer(404, {"error": "not found"})
                 return
-            self.answer(200, {})
+            self.answer(200, answer)
         except (ValueError, AttributeError) as error:  # ConfigError and bad JSON
             self.answer(400, {"error": str(error)})
         except OSError as error:

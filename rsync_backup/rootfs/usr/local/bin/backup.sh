@@ -4,12 +4,15 @@
 #
 #   backup.sh <source> <destination> <days to keep deleted files, 0 = always> <folder>...
 #   DRY_RUN=true lists the changes and writes nothing
+#   EXCLUDE lists the files and folders to leave out, one path per line: Photos/cache. Their
+#   existing copies stay
 #
 # server.py reads the "===", "OK", "SKIP", "FAILED", "ERROR" and "Finished" lines: change both together
 
 SRC="${1%/}" DST="${2%/}" KEEP_DAYS="$3"
 shift 3
 DRY_RUN="${DRY_RUN:-false}"
+mapfile -t excluded <<< "${EXCLUDE:-}"
 
 finish() {
     echo "Finished at $(date '+%F %T'), status $1"
@@ -72,6 +75,16 @@ for folder in "$@"; do
         status=1
         continue
     fi
+    filters=()
+    for path in "${excluded[@]}"; do
+        [[ "$path" == "$folder/"* ]] || continue
+        path="${path#"$folder"}"
+        # A name, not a pattern. rsync reads \ as an escape only when there is a wildcard
+        if [[ "$path" == *[*?[]* ]]; then
+            path="${path//[*?[\\]/\\&}"
+        fi
+        filters+=("--exclude=$path")
+    done
     mkdir_failed=false
     if [ "$DRY_RUN" != true ]; then
         # rsync creates only the last folder of the path
@@ -80,7 +93,7 @@ for folder in "$@"; do
     rc=1
     if [ "$mkdir_failed" = false ]; then
         rc=0
-        rsync "${options[@]}" --backup-dir="$DST/_deleted/$stamp/$folder" "$SRC/$folder/" "$DST/$folder/" || rc=$?
+        rsync "${options[@]}" "${filters[@]}" --backup-dir="$DST/_deleted/$stamp/$folder" "$SRC/$folder/" "$DST/$folder/" || rc=$?
     fi
     case "$rc" in
         0) echo "OK $folder" ;;
