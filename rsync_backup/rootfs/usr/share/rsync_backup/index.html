@@ -219,7 +219,7 @@ function showFolders() {
     // Only what needs attention: the card at the top has the results
     if (!found) info.append(el('div', {className:'warn', textContent:'Not found in ' + state.config.source}));
     if (on && !last) info.append(el('div', {textContent:'Never backed up'}));
-    if (on && last && last.result !== 'ok') info.append(el('div', {className:RESULT[last.result][1], textContent:`${RESULT[last.result][0]} ${date(last.started)}${last.message ? ': ' + last.message : ''}`}));
+    if (on && last && last.result !== 'ok' && state.running?.folder !== name) info.append(el('div', {className:RESULT[last.result][1], textContent:`${RESULT[last.result][0]} ${date(last.started)}${last.message ? ': ' + last.message : ''}`}));
     if (on && out.length) info.append(el('div', {textContent:`Not copied: ${out.slice(0, 5).join(', ')}${out.length > 5 ? ` and ${out.length - 5} more` : ''}`}));
     const box = el('input', {type:'checkbox', id:'f' + i, checked:on});
     box.onchange = () => {
@@ -229,7 +229,7 @@ function showFolders() {
     };
     const run = el('button', {className:'one', textContent:'Back up', ariaLabel:'Back up ' + name});
     run.onclick = async () => { if (await act('api/run', {folders:[name]})) scrollTo(0, 0); };
-    const choose = el('button', {id:'c' + i, className:'choose', textContent:'Exclude' + (out.length ? ` (${out.length})` : ''), ariaLabel:'Exclude files and folders in ' + name, hidden:!found});
+    const choose = el('button', {id:'c' + i, className:'choose', textContent:'Exclude' + (out.length ? ` (${out.length})` : ''), ariaLabel:'Exclude files and folders in ' + name, hidden:!found && !out.length});
     choose.onclick = () => { opener = choose.id; $('picker').showModal(); openPlace(name, name); };
     return el('div', {className:'item' + (on ? ' on' : '')}, el('label', {}, box, name), ...(on ? [choose, run] : []), ...(info.hasChildNodes() ? [info] : []));
   }));
@@ -239,13 +239,16 @@ function showFolders() {
 
 // Files and folders left out: paths from the source. A folder leaves out all it contains. The choices
 // made inside it stay in the settings for when it is copied again, but are not shown
-const excludedIn = folder => draft.exclude.filter(path => path.startsWith(folder + '/') && !draft.exclude.some(other => path.startsWith(other + '/')));
+const excludedIn = folder => {
+  const inside = draft.exclude.filter(path => path.startsWith(folder + '/')), all = new Set(inside.length ? draft.exclude : []);
+  return inside.filter(path => !path.split('/').some((_, i, parts) => all.has(parts.slice(0, i).join('/'))));
+};
 function exclude(path, out) {
   edit(d => { d.exclude = out ? [...d.exclude, path].sort() : d.exclude.filter(other => other !== path); });
 }
 
 // The picker shows one folder at a time: "top" is the ticked folder, "place" the one that is open
-let top, place, entries, unusual, shown, opener, asked;
+let top, place, entries, unusual, trouble, shown, opener, asked;
 async function openPlace(folder, path, from) {
   top = folder;
   place = path;
@@ -258,13 +261,18 @@ async function openPlace(folder, path, from) {
   $('entries').replaceChildren(el('p', {className:'soft', textContent:'Loading…'}));
   $('place').focus();
   try {
-    const found = await (await call('api/browse', {path})).json();
+    // Without the folder, what is left out can still be ticked again
+    const found = await call('api/browse', {path}).then(response => response.json()).catch(error => {
+      if (!excludedIn(path).length) throw error;
+      return {entries:[], hidden:0, trouble:error.message};
+    });
     if (request !== asked) return;  // another folder was opened meanwhile
     // What is left out and no longer on the disk can still be ticked again
     const names = new Set(found.entries.map(entry => entry.name));
     const gone = excludedIn(path).map(other => other.slice(path.length + 1)).filter(rest => !names.has(rest.split('/')[0]));
     entries = [...found.entries, ...gone.map(name => ({name, folder:false}))];
     unusual = found.hidden;
+    trouble = found.trouble;
     $('filter').hidden = entries.length <= 20;
     shown = Math.max(200, entries.findIndex(entry => entry.name === from) + 1);
     showEntries();
@@ -283,6 +291,7 @@ function showEntries() {
     more.onclick = () => { const next = shown; shown += 200; showEntries(); $('entries').children[next].querySelector('input').focus({preventScroll:true}); };
     $('entries').append(more);
   }
+  if (trouble) $('entries').prepend(el('p', {className:'bad', textContent:trouble}));
   if (unusual) $('entries').append(el('p', {className:'soft', textContent:`${count(String(unusual), 'item has a name', 'items have names')} that can't be shown here. Exclude the whole folder to leave out such items.`}));
 }
 function entry({name, folder}) {
