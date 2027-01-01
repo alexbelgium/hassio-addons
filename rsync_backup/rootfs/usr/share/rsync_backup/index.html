@@ -229,6 +229,7 @@ function showFolders() {
     return node;
   }));
   if (!names.length) $('folders').append(el('p', {className:'soft', textContent:'No folder found in ' + state.config.source}));
+  buttons();  // the new ones start enabled
 }
 
 // Files and folders left out: paths from the source. A folder leaves out all it contains, and keeps
@@ -436,7 +437,7 @@ $('start').onclick = () => act('api/run', {});
 $('dry').onclick = () => act('api/run', {dry_run:true});
 $('details').ontoggle = showDetails;
 $('stop').onclick = () => act('api/stop', {});
-$('undo').onclick = () => { draft = structuredClone(state.config); dirty = false; $('error').textContent = ''; showSettings(); showFolders(); buttons(); };
+$('undo').onclick = () => { draft = structuredClone(state.config); dirty = false; $('error').textContent = ''; showSettings(); showFolders(); };
 $('ok').onclick = async () => {
   const sent = JSON.stringify(draft);
   try {
