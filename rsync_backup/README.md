@@ -26,7 +26,7 @@ Copies folders from one disk to another with rsync, for example from `/mnt/NAS` 
 1. Add my add-ons repository to your Home Assistant instance (in the add-on store at top right, or click the button below if you have configured My Home Assistant).
    [![Open your Home Assistant instance and show the add add-on repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Falexbelgium%2Fhassio-addons)
 1. Install **Rsync Backup**, set the disks in the options below, turn off protection mode, then start the add-on.
-1. Open the page, tick the folders and choose the days. **Dry run** lists what would change and copies nothing.
+1. Open the page, tick the folders and choose the days. **Preview changes** lists what would change and copies nothing.
 
 ## Configuration
 
@@ -60,7 +60,7 @@ keep_deleted_days: 0
 ```
 
 - `folders` also accepts a folder inside another one, such as `Documents/work`. The page lists it once it is in the file.
-- `exclude` lists files and folders to leave out, as paths from the source. **Exclude files** in the page fills it. These are exact names, `*` is not a wildcard.
+- `exclude` lists files and folders to leave out, as paths from the source. **Exclude** in the page fills it. These are exact names, `*` is not a wildcard.
 - `keep_deleted_days` removes the older folders of `_deleted` after each backup without errors, **for good**. `0` keeps them all, so check the free space from time to time.
 
 ## Good to know

@@ -1,7 +1,11 @@
 ## 1.2.0 (2027-01-01)
 
-- Leave files and folders out of a backup: tap "Exclude files" next to a folder, open its subfolders and untick what you don't want to copy
-- What is left out shows under its folder, one tap copies it again. A copy already on the backup disk stays there
+- Leave files and folders out of a backup: tap "Exclude" next to a folder, open its subfolders and untick what you don't want to copy
+- What is left out shows under its folder. A copy already on the backup disk stays there
+- Much shorter page: the last result, the next backup and the two disks are at the top, with one line for the changes. Tap it for each folder
+- "Dry run" is now called "Preview changes", and no longer hides how the last backup went
+- No backup can be started while a disk is missing, and the reason is given once
+- Storage, past backups and settings are folded, and each backup shows how long it took
 
 ## 1.1.0 (2026-12-31)
 

@@ -24,29 +24,30 @@ button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--main);outline-offset:2px}
 input{font:inherit;color:inherit}
 input[type=text],input[type=time],input[type=number]{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-input[type=checkbox]{width:20px;height:20px;accent-color:var(--main);flex:none}
+input[type=checkbox]{margin:0;width:20px;height:20px;accent-color:var(--main);flex:none}
 label{display:flex;gap:10px;align-items:center}
 .field{display:grid;gap:4px}.field input{width:100%}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0}
 .bar i{display:block;height:100%;width:0;background:var(--main)}
-.item{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 100px;gap:4px 16px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.item label{min-height:44px;overflow-wrap:anywhere;font-weight:600}
-.item.off label{font-weight:400}
-#days{display:flex;flex-wrap:wrap;gap:4px 16px}#days label{min-height:44px}
+.item{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;border-top:1px solid var(--line)}
+.item label{flex:1 1 40%;min-height:48px;overflow-wrap:anywhere}
+.item.on label{font-weight:600}
+.item button{border:0;background:none;color:var(--main);padding:8px}
+.item .info{flex:1 0 100%;margin:-6px 0 10px;padding-inline-start:30px;overflow-wrap:anywhere}
+#days{display:grid;grid-template-columns:repeat(4,1fr)}fieldset{border:0;padding:0;margin:0}legend{padding:0}
+#when{white-space:pre-line}#days label{min-height:44px}
 summary{min-height:44px;padding:9px 0;cursor:pointer;overflow-wrap:anywhere}
 summary h2{display:inline;margin:0}
-.log{border-top:1px solid var(--line)}
+.log,#more>details+details{border-top:1px solid var(--line)}
 .log summary span+span{float:inline-end}
 .step{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;padding:8px 0;border-top:1px solid var(--line)}
 .step:first-child,.log:first-child{border-top:0}
 .step b{overflow-wrap:anywhere}
 .step .bar{width:100%}
-#buttons button{flex:auto}
+#more{padding-block:8px}
+#more .two{margin:8px 0 14px}
 pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:min(420px,60vh);background:var(--bg);border-radius:8px;padding:12px;font-size:13px;margin:0 0 12px}
-.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-height:216px;overflow:auto;padding:2px 2px 2px 30px}
-.chips button{overflow-wrap:anywhere;text-align:start}
-.chip{border-radius:22px;font-size:14px;color:var(--soft)}
 dialog{border:0;padding:0;margin:auto;width:min(100%,640px);max-width:none;height:min(100%,760px);max-height:none;background:var(--card);color:var(--ink);border-radius:12px}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#0008}
@@ -56,55 +57,59 @@ dialog h2{margin:0;flex:1;overflow-wrap:anywhere}
 #entries{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 16px 16px}
 .entry{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .entry label{min-height:52px;flex:1;overflow-wrap:anywhere}
-.entry label.box{flex:none;padding-inline-end:12px}
+.entry label.box{flex:none;min-width:44px}
+.entry label:not(.box) input{margin-inline-end:14px}
 .entry button{flex:1;border:0;min-height:52px;padding:8px 0;display:flex;gap:10px;align-items:center;text-align:start;overflow-wrap:anywhere}
 .entry button span{flex:1}
+.entry button:disabled{opacity:1}
 .entry.out span{color:var(--soft);text-decoration:line-through}
 #save{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px}
 #save>div{max-width:1048px;margin:auto}
-@media(max-width:640px){dialog{width:100%;height:100%;border-radius:0}.item{grid-template-columns:minmax(0,1fr) 100px}.item .info{grid-row:2;grid-column:1/-1;padding-inline-start:30px}}
+@media(max-width:640px){dialog{width:100%;height:100%;border-radius:0}#buttons button{flex:auto}.step{flex-direction:column}}
+@media(min-width:900px){.columns{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}}
 </style>
 </head>
 <body>
 <main>
 <div role="status"><h1 id="title">Loading…</h1></div>
-<p class="soft" id="when"></p>
+<p id="when"></p>
+<p class="soft" id="next"></p>
+<p class="soft" id="route"></p>
 <p id="error" class="bad" role="alert"></p>
 <p id="problem" class="bad"></p>
 
 <section id="run">
   <p id="intro"></p>
-  <div id="steps"></div>
-  <details id="details" hidden><summary>Show the log</summary><pre tabindex="0"></pre></details>
+  <details id="results"><summary id="summary"></summary><div id="steps"></div></details>
+  <details id="details"><summary></summary><pre tabindex="0"></pre></details>
   <div class="row" id="buttons">
     <button id="stop" hidden>Stop</button>
-    <button id="dry">Dry run</button>
+    <button id="dry">Preview changes</button>
     <button id="start" class="main">Back up now</button>
   </div>
-  <p class="soft" id="hint">A dry run shows what a backup would do, and writes nothing.</p>
 </section>
 
+<div class="columns">
 <section>
   <h2>Folders</h2>
   <p class="soft">Ticked folders are copied. Files deleted or replaced go to <code>_deleted</code> on the backup disk.</p>
   <div id="folders"></div>
 </section>
 
-<section class="two">
-  <div><h2>From</h2><div id="source"></div></div>
-  <div><h2>To</h2><div id="destination"></div></div>
-</section>
-
-<section>
-  <h2>Past backups</h2>
+<section id="more">
+  <details><summary><h2>Storage</h2> <span class="soft" id="space"></span></summary>
+  <div class="two">
+    <div><b>From</b><div id="source"></div></div>
+    <div><b>To</b><div id="destination"></div></div>
+  </div>
+  </details>
+  <details id="history"><summary><h2>Past backups</h2></summary>
   <div id="logs"></div>
   <details id="older" hidden><summary></summary><div></div></details>
-</section>
-
-<section>
-  <details id="settings"><summary><h2>Settings</h2> <span class="soft" id="next"></span></summary>
-  <div id="days"></div>
-  <div class="two" style="margin-top:10px">
+  </details>
+  <details id="settings"><summary><h2>Settings</h2></summary>
+  <fieldset><legend>Back up on</legend><div id="days"></div></fieldset>
+  <div class="two">
     <label class="field" for="time">Time<input type="time" id="time" required></label>
     <label class="field" for="keep">Days to keep deleted files (0 = always)<input type="number" id="keep" min="0" max="3650" required></label>
     <label class="field" for="src">Copy from<input type="text" id="src" autocapitalize="off" spellcheck="false"></label>
@@ -113,6 +118,7 @@ dialog h2{margin:0;flex:1;overflow-wrap:anywhere}
   <label style="min-height:44px;margin-top:8px"><input type="checkbox" id="atStart">Also back up when the add-on starts</label>
   </details>
 </section>
+</div>
 </main>
 <dialog id="picker" aria-labelledby="place">
   <header>
@@ -122,14 +128,14 @@ dialog h2{margin:0;flex:1;overflow-wrap:anywhere}
   </header>
   <div id="entries"></div>
 </dialog>
-<div id="save" hidden><div class="row spread"><span>Changes not saved</span><span class="row"><button id="undo">Undo</button><button id="ok" class="main">Save</button></span></div></div>
+<div id="save" hidden><div class="row spread"><span id="unsaved"></span><span class="row"><button id="undo">Undo</button><button id="ok" class="main">Save</button></span></div></div>
 
 <script>
 {
 const $ = id => document.getElementById(id);
 const DAYS = {mon:'Mon', tue:'Tue', wed:'Wed', thu:'Thu', fri:'Fri', sat:'Sat', sun:'Sun'};
-const RESULT = {ok:['Backed up','ok'], failed:['Failed','bad'], skip:['Skipped','warn'], stopped:['Interrupted','warn'], running:['Running','ok']};
-let state, draft, dirty = false, lost = false, shownRuns, timer;
+const RESULT = {ok:['Backed up','ok'], failed:['Failed','bad'], skip:['Skipped','warn'], stopped:['Interrupted','warn']};
+let state, draft, dirty = false, lost = false, shownRuns, shownRun, timer;
 
 // Names come from the disks: always set as text, never as HTML
 const el = (tag, props = {}, ...children) => {
@@ -141,6 +147,12 @@ const size = bytes => {
   let unit = 0;
   while (bytes >= 1000 && unit < 5) { bytes /= 1000; unit++; }
   return bytes.toFixed(bytes < 10 && unit ? 1 : 0) + ' ' + ['B','kB','MB','GB','TB','PB'][unit];
+};
+const sum = (results, key) => results.reduce((total, result) => total + Number(String(result[key] ?? 0).replaceAll(',', '')), 0);
+const date = text => new Date(text.replace(' ', 'T')).toLocaleString('en-GB', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const took = (from, to) => {
+  const minutes = Math.round((new Date(to.replace(' ', 'T')) - new Date(from.replace(' ', 'T'))) / 60000);
+  return minutes < 1 ? 'less than a minute' : minutes < 60 ? minutes + ' min' : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 };
 const count = (number, one, many) => `${number} ${number === '1' ? one : many}`;
 const amount = text => text.replace(/([kKMGTP]?)B?(\/s)?$/, (_, unit, speed = '') => ` ${unit.replace('K', 'k')}B${speed}`);
@@ -172,15 +184,18 @@ function buttons() {
   const focused = document.activeElement;
   $('save').hidden = !dirty && !state.error;
   $('stop').hidden = !state.running;
-  $('start').hidden = $('dry').hidden = $('hint').hidden = !!state.running;
-  $('start').disabled = $('dry').disabled = !!state.running || dirty || !!state.error || !state.config.folders.length;
+  $('unsaved').textContent = state.running ? 'Changes apply to the next backup' : 'Changes not saved';
+  $('start').hidden = $('dry').hidden = !!state.running || !state.config.folders.length;
+  const off = dirty || !!state.error || !state.source.mounted || !state.destination.mounted;
+  $('start').disabled = $('dry').disabled = off;
   // The folders on show are those of the saved source
   for (const button of document.querySelectorAll('.choose')) button.disabled = draft.source !== state.config.source;
-  for (const button of document.querySelectorAll('.one')) button.disabled = !!state.running || dirty || !!state.error;
+  for (const button of document.querySelectorAll('.one')) { button.hidden = !!state.running; button.disabled = off; }
   // The button that was just pressed is hidden: stay at the same place
   if (focused.hidden) $(state.running ? 'stop' : 'dry').focus({preventScroll:true});
 }
 
+const low = disk => disk.free < disk.total / 20;
 function showDisk(id) {
   const disk = state[id], box = $(id);
   box.replaceChildren(el('p', {textContent: state.config[id]}));
@@ -190,51 +205,41 @@ function showDisk(id) {
   }
   const bar = el('i');
   bar.style.width = 100 * (1 - disk.free / disk.total) + '%';
-  if (disk.free < disk.total / 20) bar.style.background = 'var(--bad)';
-  box.append(el('div', {className:'bar'}, bar), el('p', {className:'soft', textContent: `${size(disk.free)} free of ${size(disk.total)}`}));
+  if (low(disk)) bar.style.background = 'var(--bad)';
+  box.append(el('div', {className:'bar'}, bar), el('p', {className:'soft', textContent: `${size(disk.free)} free of ${size(disk.total)}${low(disk) ? ', low space' : ''}`}));
 }
 
 function showFolders() {
   const names = [...new Set([...state.config.folders, ...draft.folders, ...state.available])]
     .filter(name => name !== '_deleted').sort((a, b) => a.localeCompare(b));
   $('folders').replaceChildren(...names.map((name, i) => {
-    const on = draft.folders.includes(name), last = Object.hasOwn(state.last, name) && state.last[name], live = state.running && !state.running.dry_run && state.running.folder === name;
+    const on = draft.folders.includes(name), last = Object.hasOwn(state.last, name) && state.last[name];
+    const found = state.available.includes(name), out = excludedIn(name).map(path => path.slice(name.length + 1));
     const info = el('div', {className:'info soft'});
-    if (last) {
-      const [text, color] = RESULT[live ? 'running' : last.result];
-      info.append(el('span', {className:color, textContent:text}), ' · ' + last.started.slice(0, 16));
-      if (last.copied && last.result === 'ok') info.append(` · ${last.files} files copied (${amount(last.copied)}), ${last.deleted} deleted, ${amount(last.size)} in total`);
-      if (last.message) info.append(el('div', {textContent:last.message}));
-    } else info.textContent = on ? 'Never backed up' : 'Not backed up';
-    if (!state.available.includes(name)) info.append(el('div', {className:'warn', textContent:'Not found in ' + state.config.source}));
+    // Only what needs attention: the card at the top has the results
+    if (!found) info.append(el('div', {className:'warn', textContent:'Not found in ' + state.config.source}));
+    if (on && !last) info.append(el('div', {textContent:'Never backed up'}));
+    if (on && last && last.result !== 'ok') info.append(el('div', {className:RESULT[last.result][1], textContent:`${RESULT[last.result][0]} ${date(last.started)}${last.message ? ': ' + last.message : ''}`}));
+    if (on && out.length) info.append(el('div', {textContent:`Not copied: ${out.slice(0, 5).join(', ')}${out.length > 5 ? ` and ${out.length - 5} more` : ''}`}));
     const box = el('input', {type:'checkbox', id:'f' + i, checked:on});
     box.onchange = () => {
       edit(d => { d.folders = box.checked ? [...d.folders, name] : d.folders.filter(f => f !== name); });
       showFolders();
       $(box.id).focus();
     };
-    const run = el('button', {className:'one', textContent:'Back up', ariaLabel:'Back up ' + name, hidden:!on});
+    const run = el('button', {className:'one', textContent:'Back up', ariaLabel:'Back up ' + name});
     run.onclick = async () => { if (await act('api/run', {folders:[name]})) scrollTo(0, 0); };
-    const node = el('div', {className:'item' + (on ? '' : ' off')}, el('label', {}, box, name), info, run);
-    if (on) {
-      const choose = el('button', {id:'c' + i, className:'choose', textContent:'Exclude files', ariaLabel:'Exclude files and folders in ' + name, hidden:!state.available.includes(name)});
-      choose.onclick = () => { opener = choose.id; $('picker').showModal(); openPlace(name, name); };
-      const out = excludedIn(name);
-      node.append(el('div', {className:'chips'}, choose, out.length ? el('span', {className:'soft', textContent:'Not copied:'}) : '', ...out.map(path => {
-        const chip = el('button', {className:'chip', textContent:`${path.slice(name.length + 1)} ✕`, title:'Not copied', ariaLabel:`${path} is not copied. Copy it again`});
-        chip.onclick = () => { exclude(path, false); showFolders(); $(choose.hidden ? 'f' + i : choose.id).focus(); };
-        return chip;
-      })));
-    }
-    return node;
+    const choose = el('button', {id:'c' + i, className:'choose', textContent:'Exclude' + (out.length ? ` (${out.length})` : ''), ariaLabel:'Exclude files and folders in ' + name, hidden:!found});
+    choose.onclick = () => { opener = choose.id; $('picker').showModal(); openPlace(name, name); };
+    return el('div', {className:'item' + (on ? ' on' : '')}, el('label', {}, box, name), ...(on ? [choose, run] : []), ...(info.hasChildNodes() ? [info] : []));
   }));
   if (!names.length) $('folders').append(el('p', {className:'soft', textContent:'No folder found in ' + state.config.source}));
   buttons();  // the new ones start enabled
 }
 
-// Files and folders left out: paths from the source. A folder leaves out all it contains, and keeps
-// the choices made inside it for when it is copied again
-const excludedIn = folder => draft.exclude.filter(path => path.startsWith(folder + '/'));
+// Files and folders left out: paths from the source. A folder leaves out all it contains. The choices
+// made inside it stay in the settings for when it is copied again, but are not shown
+const excludedIn = folder => draft.exclude.filter(path => path.startsWith(folder + '/') && !draft.exclude.some(other => path.startsWith(other + '/')));
 function exclude(path, out) {
   edit(d => { d.exclude = out ? [...d.exclude, path].sort() : d.exclude.filter(other => other !== path); });
 }
@@ -255,7 +260,10 @@ async function openPlace(folder, path, from) {
   try {
     const found = await (await call('api/browse', {path})).json();
     if (request !== asked) return;  // another folder was opened meanwhile
-    entries = found.entries;
+    // What is left out and no longer on the disk can still be ticked again
+    const names = new Set(found.entries.map(entry => entry.name));
+    const gone = excludedIn(path).map(other => other.slice(path.length + 1)).filter(rest => !names.has(rest.split('/')[0]));
+    entries = [...found.entries, ...gone.map(name => ({name, folder:false}))];
     unusual = found.hidden;
     $('filter').hidden = entries.length <= 20;
     shown = Math.max(200, entries.findIndex(entry => entry.name === from) + 1);
@@ -318,10 +326,10 @@ function outcome(result, dry) {
   return `${count(result.files, 'file', 'files')} ${dry ? 'to copy' : 'copied'} (${amount(result.copied)}), ${count(result.deleted ?? '0', 'item', 'items')} ${dry ? 'to delete' : 'deleted'}${other}`;
 }
 
-function step(name, result, running, dry) {
+function step(name, result, running, dry, known) {
   if (running && running.folder === name && result?.result === 'stopped') {
     const p = running.progress, node = el('div', {className:'step'}, el('b', {textContent:name}));
-    node.append(el('span', {textContent: p ? `${(p.checked || 0).toLocaleString('en')} files checked${p.total ? ' of ' + p.total.toLocaleString('en') : ''}, ${amount(p.copied)} ${dry ? 'to copy' : 'copied, ' + amount(p.speed)}` : 'Listing the files…'}));
+    node.append(el('span', {textContent: p ? `${(p.checked || 0).toLocaleString('en')} files checked${p.total ? ` of ${p.total.toLocaleString('en')} (${Math.floor(100 * p.checked / p.total)}%)` : ''}, ${amount(p.copied)} ${dry ? 'to copy' : 'copied, ' + amount(p.speed)}` : 'Listing the files…'}));
     // The total is known only once rsync has listed all the files
     if (p?.total) {
       const bar = el('i');
@@ -333,39 +341,63 @@ function step(name, result, running, dry) {
   if (!result) return el('div', {className:'step'}, el('b', {textContent:name}), el('span', {className:'soft', textContent:'Waiting'}));
   const [text, color] = RESULT[result.result], done = result.result === 'ok' && outcome(result, dry);
   return el('div', {className:'step'}, el('b', {textContent:name}),
-    el('span', {className: done ? '' : color, textContent: [done || text, result.message].filter(Boolean).join(': ')}));
+    el('span', {className: done ? '' : color, textContent: [done || text, result.message !== known && result.message].filter(Boolean).join(': ')}));
 }
 
-function showRun() {
-  const {running, latest} = state, dry = latest?.dry_run, kind = dry ? 'Dry run' : 'Backup';
+function summary(names, results, running, dry) {
+  if (running) return `Folder ${Math.max(1, results.length)} of ${names.length}`;
+  const bad = results.filter(result => result.result !== 'ok').length;
+  if (bad) return `${bad} of ${count(String(names.length), 'folder', 'folders')} not ${dry ? 'checked' : 'backed up'}`;
+  const [files, deleted, other] = ['files', 'deleted', 'other'].map(key => sum(results, key)), n = number => number.toLocaleString('en');
+  const parts = [files && `${count(n(files), 'file', 'files')} ${dry ? 'to copy' : 'copied'}`, deleted && `${count(n(deleted), 'item', 'items')} ${dry ? 'to delete' : 'deleted'}`, dry && other && count(n(other), 'other change', 'other changes')];
+  return `${names.length === 1 ? names[0] : names.length + ' folders'}: ${parts.filter(Boolean).join(', ') || (dry ? 'nothing to copy or delete' : 'nothing new to copy')}`;
+}
+
+function showRun(problem) {
+  const {running, latest, config} = state, dry = latest?.dry_run, kind = dry ? 'Preview' : 'Backup';
   const title = running ? kind + ' in progress' : !latest ? 'No backup yet'
     : kind + {ok:' finished', failed:' had problems', stopped:' was interrupted'}[latest.status];
   // Read aloud when it changes
   if ($('title').textContent !== title) $('title').textContent = title;
-  $('when').textContent = latest?.finished && !running ? latest.finished.slice(0, 16) : '';
-  $('intro').textContent = !latest ? '' : dry ? 'Preview only, no backup files are changed. In a real backup, deleted and replaced files go to _deleted.' : '';
+  // A preview must not hide how the last backup went
+  const last = dry && state.runs[0];
+  const begun = Object.values(latest?.folders ?? {}).map(result => result.started).sort()[0];
+  $('when').textContent = [running ? begun && 'Started ' + date(begun) : latest?.finished && date(latest.finished) + (begun ? ', took ' + took(begun, latest.finished) : ''),
+    last && `Last backup ${date(started(last))}: ${(last.status === 'ok' ? 'Done' : RESULT[last.status][0]).toLowerCase()}`].filter(Boolean).join('\n');
+  $('intro').textContent = !config.folders.length && !running ? 'Tick the folders to back up, then save.' : dry && !running ? 'Nothing was copied or deleted yet.' : '';
   $('intro').hidden = !$('intro').textContent;
   const names = [...new Set([...(running?.folders ?? []), ...Object.keys(latest?.folders ?? {})])];
-  $('steps').replaceChildren(...names.map(name => step(name, Object.hasOwn(latest.folders, name) ? latest.folders[name] : null, running, dry)));
+  $('summary').textContent = summary(names, Object.values(latest?.folders ?? {}), running, dry);
+  $('steps').replaceChildren(...names.map(name => step(name, Object.hasOwn(latest.folders, name) ? latest.folders[name] : null, running, dry, problem)));
+  $('results').hidden = !names.length;
+  // Open when there is something to follow or to fix, and then as the user leaves it
+  const now = latest && latest.log + latest.finished + !!running;
+  if (shownRun !== now) $('results').open = !!running || latest?.status !== 'ok';
+  shownRun = now;
   $('details').hidden = !latest;
+  $('details').firstChild.textContent = dry ? 'Show the files' : 'Show the log';
 }
 
+const started = run => run.log.slice(7, 17) + ' ' + run.log.slice(18, 20) + ':' + run.log.slice(20, 22);
 function pastRun(run) {
   const [text, color] = run.status === 'ok' ? ['Done', 'ok'] : RESULT[run.status];
   const box = el('pre', {tabIndex:0});
   const node = el('details', {className:'log'}, el('summary', {},
-    el('span', {textContent: run.log.slice(7, 17) + ' ' + run.log.slice(18, 20) + ':' + run.log.slice(20, 22)}), el('span', {className:color, textContent:text})), box);
+    el('span', {textContent: date(started(run))}), el('span', {className:color, textContent:text + (run.finished ? ', ' + took(started(run), run.finished) : '')})), box);
   node.ontoggle = () => { if (node.open) loadLog(run.log, box); };
   return node;
 }
 
 function show() {
   const {running, config, next} = state, runs = state.runs.filter(run => run.log !== running?.log);
-  showRun();
-  $('next').textContent = next ? 'Next backup ' + next : 'No schedule';
-  const problems = ['source', 'destination'].filter(id => !state[id].mounted).map(id => config[id] + ' is not a mounted disk. Add it to localdisks or networkdisks in the add-on configuration.');
+  $('next').textContent = 'Next backup: ' + (next ? date(next) : config.run_at_start ? 'when the add-on starts' : 'not scheduled');
+  $('route').textContent = `${config.source} → ${config.destination}`;
+  const missing = ['source', 'destination'].filter(id => !state[id].mounted), problems = missing.map(id => config[id] + ' is not a mounted disk. Add it to localdisks or networkdisks in the add-on configuration.');
   if (state.error) problems.unshift('config.yaml: ' + state.error + '. Backups are off until this is fixed. Saving here replaces the file.');
-  if (!running && state.latest?.error) problems.push(state.latest.error);
+  const error = !running && state.latest?.error;
+  if (error && !missing.length) problems.push(error);
+  showRun(error);
+  $('space').textContent = missing.length ? 'disk not mounted' : `${size(state.destination.free)} free${low(state.destination) ? ', low space' : ''}`;
   $('problem').textContent = problems.join(' ');
   showDisk('source');
   showDisk('destination');
@@ -375,7 +407,7 @@ function show() {
   if (shownRuns !== JSON.stringify(runs)) {
     shownRuns = JSON.stringify(runs);
     $('logs').replaceChildren(...runs.slice(0, 5).map(pastRun));
-    if (!runs.length) $('logs').append(el('p', {className:'soft', textContent:'Each backup leaves a log here.'}));
+    $('history').hidden = !runs.length;
     $('older').hidden = runs.length <= 5;
     $('older').children[0].textContent = `Show ${runs.length - 5} older`;
     $('older').children[1].replaceChildren(...runs.slice(5).map(pastRun));
