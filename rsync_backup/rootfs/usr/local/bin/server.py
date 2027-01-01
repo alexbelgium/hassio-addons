@@ -80,6 +80,9 @@ def check_config(raw):
     exclude = config["exclude"]
     if not isinstance(exclude, list) or not all(isinstance(path, str) and usable(path) for path in exclude):
         raise ConfigError("exclude must be a list of files and folders, such as Photos/cache")
+    for path in exclude:
+        if any((name + "/").startswith(path + "/") for name in folders):
+            raise ConfigError(f"{path} is in exclude, but a folder to copy is the same or inside it")
     config["exclude"] = sorted(set(exclude))
     if len("\n".join(exclude).encode()) > 100_000:  # Linux's limit for one variable is 128 kB
         raise ConfigError("too many files are excluded one by one: exclude their folder instead")
@@ -325,10 +328,11 @@ def browse(path):
         raise ConfigError("this folder cannot be opened")
     try:
         with os.scandir(os.path.join(load_config()["source"], path)) as entries:
-            found = [(not entry.is_dir(follow_symlinks=False), entry.name) for entry in entries if usable(entry.name)]
+            found = [(not entry.is_dir(follow_symlinks=False), entry.name) for entry in entries]
     except OSError as error:
         raise ConfigError(f"cannot open {path}: {error.strerror}") from error
-    return [{"name": name, "folder": not file} for file, name in sorted(found, key=lambda item: (item[0], item[1].lower()))]
+    shown = sorted((item for item in found if usable(item[1])), key=lambda item: (item[0], item[1].lower()))
+    return {"entries": [{"name": name, "folder": not file} for file, name in shown], "hidden": len(found) - len(shown)}
 
 
 def get_state():

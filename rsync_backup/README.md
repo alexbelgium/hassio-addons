@@ -60,7 +60,7 @@ keep_deleted_days: 0
 ```
 
 - `folders` also accepts a folder inside another one, such as `Documents/work`. The page lists it once it is in the file.
-- `exclude` lists files and folders to leave out, as paths from the source. **Choose files** in the page fills it. These are exact names, `*` is not a wildcard.
+- `exclude` lists files and folders to leave out, as paths from the source. **Exclude files** in the page fills it. These are exact names, `*` is not a wildcard.
 - `keep_deleted_days` removes the older folders of `_deleted` after each backup without errors, **for good**. `0` keeps them all, so check the free space from time to time.
 
 ## Good to know

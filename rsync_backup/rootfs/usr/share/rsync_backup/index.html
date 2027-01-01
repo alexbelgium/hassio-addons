@@ -174,6 +174,8 @@ function buttons() {
   $('stop').hidden = !state.running;
   $('start').hidden = $('dry').hidden = $('hint').hidden = !!state.running;
   $('start').disabled = $('dry').disabled = !!state.running || dirty || !!state.error || !state.config.folders.length;
+  // The folders on show are those of the saved source
+  for (const button of document.querySelectorAll('.choose')) button.disabled = draft.source !== state.config.source;
   for (const button of document.querySelectorAll('.one')) button.disabled = !!state.running || dirty || !!state.error;
   // The button that was just pressed is hidden: stay at the same place
   if (focused.hidden) $(state.running ? 'stop' : 'dry').focus({preventScroll:true});
@@ -206,12 +208,16 @@ function showFolders() {
     } else info.textContent = on ? 'Never backed up' : 'Not backed up';
     if (!state.available.includes(name)) info.append(el('div', {className:'warn', textContent:'Not found in ' + state.config.source}));
     const box = el('input', {type:'checkbox', id:'f' + i, checked:on});
-    box.onchange = () => edit(d => { d.folders = box.checked ? [...d.folders, name] : d.folders.filter(f => f !== name); });
+    box.onchange = () => {
+      edit(d => { d.folders = box.checked ? [...d.folders, name] : d.folders.filter(f => f !== name); });
+      showFolders();
+      $(box.id).focus();
+    };
     const run = el('button', {className:'one', textContent:'Back up', ariaLabel:'Back up ' + name, hidden:!on});
     run.onclick = async () => { if (await act('api/run', {folders:[name]})) scrollTo(0, 0); };
     const node = el('div', {className:'item' + (on ? '' : ' off')}, el('label', {}, box, name), info, run);
     if (on) {
-      const choose = el('button', {id:'c' + i, textContent:'Choose files', ariaLabel:'Choose the files to copy in ' + name, hidden:!state.available.includes(name)});
+      const choose = el('button', {id:'c' + i, className:'choose', textContent:'Exclude files', ariaLabel:'Exclude files and folders in ' + name, hidden:!state.available.includes(name)});
       choose.onclick = () => { opener = choose.id; $('picker').showModal(); openPlace(name, name); };
       const out = excludedIn(name);
       node.append(el('div', {className:'chips'}, choose, out.length ? el('span', {className:'soft', textContent:'Not copied:'}) : '', ...out.map(path => {
@@ -225,22 +231,21 @@ function showFolders() {
   if (!names.length) $('folders').append(el('p', {className:'soft', textContent:'No folder found in ' + state.config.source}));
 }
 
-// Files and folders left out: paths from the source. A folder leaves out all it contains
+// Files and folders left out: paths from the source. A folder leaves out all it contains, and keeps
+// the choices made inside it for when it is copied again
 const excludedIn = folder => draft.exclude.filter(path => path.startsWith(folder + '/'));
 function exclude(path, out) {
-  edit(d => {
-    d.exclude = d.exclude.filter(other => other !== path && !other.startsWith(path + '/'));
-    if (out) d.exclude = [...d.exclude, path].sort();
-  });
+  edit(d => { d.exclude = out ? [...d.exclude, path].sort() : d.exclude.filter(other => other !== path); });
 }
 
 // The picker shows one folder at a time: "top" is the ticked folder, "place" the one that is open
-let top, place, entries, shown, opener;
+let top, place, entries, unusual, shown, opener, asked;
 async function openPlace(folder, path, from) {
   top = folder;
   place = path;
   entries = [];
-  $('place').textContent = path.slice(path.lastIndexOf('/') + 1);
+  const request = asked = {};
+  $('place').textContent = path.replaceAll('/', ' / ');
   $('up').hidden = path === folder;
   $('filter').value = '';
   $('filter').hidden = true;
@@ -248,41 +253,43 @@ async function openPlace(folder, path, from) {
   $('place').focus();
   try {
     const found = await (await call('api/browse', {path})).json();
-    if (place !== path) return;  // another folder was opened meanwhile
-    entries = found;
+    if (request !== asked) return;  // another folder was opened meanwhile
+    entries = found.entries;
+    unusual = found.hidden;
     $('filter').hidden = entries.length <= 20;
     shown = Math.max(200, entries.findIndex(entry => entry.name === from) + 1);
     showEntries();
     $('entries').scrollTop = 0;
     if (from) [...$('entries').querySelectorAll('button')].find(button => button.name === from)?.focus();
   } catch (error) {
-    if (place === path) $('entries').replaceChildren(el('p', {className:'bad', textContent:error.message}));
+    if (request === asked) $('entries').replaceChildren(el('p', {className:'bad', textContent:error.message}));
   }
 }
 function showEntries() {
   const words = $('filter').value.trim().toLowerCase(), found = entries.filter(entry => entry.name.toLowerCase().includes(words));
   $('entries').replaceChildren(...found.slice(0, shown).map(entry));
-  if (!found.length) $('entries').append(el('p', {className:'soft', textContent: words ? 'Nothing found' : 'This folder is empty'}));
+  if (!found.length) $('entries').append(el('p', {className:'soft', textContent: words ? 'Nothing found' : 'Nothing to show'}));
   if (found.length > shown) {
     const more = el('button', {textContent:`Show more (${(found.length - shown).toLocaleString('en')} left)`});
     more.onclick = () => { const next = shown; shown += 200; showEntries(); $('entries').children[next].querySelector('input').focus({preventScroll:true}); };
     $('entries').append(more);
   }
+  if (unusual) $('entries').append(el('p', {className:'soft', textContent:`${count(String(unusual), 'item has a name', 'items have names')} that can't be shown here. Exclude the whole folder to leave out such items.`}));
 }
 function entry({name, folder}) {
-  const path = place + '/' + name, box = el('input', {type:'checkbox', ariaLabel:'Copy ' + name});
+  const path = place + '/' + name, isOut = () => draft.exclude.includes(path), box = el('input', {type:'checkbox', ariaLabel:'Copy ' + name});
   const node = el('div'), icon = el('i', {textContent: folder ? '📁' : '📄', ariaHidden:'true'}), text = el('span', {textContent:name});
   icon.style.fontStyle = 'normal';
   const note = el('small', {className:'soft'}), open = el('button', {name}, icon, text, note, '›');
   const draw = () => {
-    const out = draft.exclude.includes(path), inside = excludedIn(path).length;
+    const out = isOut(), inside = out ? 0 : excludedIn(path).length;
     box.checked = !out;
-    box.indeterminate = !out && inside > 0;
+    box.indeterminate = inside > 0;
     node.className = 'entry' + (out ? ' out' : '');
     note.textContent = inside ? inside + ' not copied' : '';
     open.disabled = out;
   };
-  box.onchange = () => { exclude(path, !draft.exclude.includes(path) && !excludedIn(path).length); draw(); };
+  box.onchange = () => { exclude(path, !isOut()); draw(); };
   open.onclick = () => openPlace(top, path);
   node.append(...(folder ? [el('label', {className:'box'}, box), open] : [el('label', {}, box, icon, text)]));
   draw();
@@ -419,7 +426,7 @@ async function refresh() {
 $('up').onclick = () => openPlace(top, place.slice(0, place.lastIndexOf('/')), place.slice(place.lastIndexOf('/') + 1));
 $('filter').oninput = () => { shown = 200; showEntries(); };
 $('done').onclick = () => $('picker').close();
-$('picker').onclose = () => { place = ''; showFolders(); $(opener)?.focus(); };
+$('picker').onclose = () => { asked = null; showFolders(); $(opener)?.focus(); };
 $('time').oninput = e => edit(d => { d.schedule.time = e.target.value; });
 $('keep').oninput = e => edit(d => { d.keep_deleted_days = e.target.valueAsNumber; });
 $('atStart').onchange = e => edit(d => { d.run_at_start = e.target.checked; });
