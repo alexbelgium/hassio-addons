@@ -29,7 +29,7 @@ OPTIONS = [
     ("backup", True, "Keep deleted and replaced files in _deleted", "Otherwise they are erased for good"),
     ("links", True, "Copy symbolic links", "Otherwise links are left out"),
     ("hard-links", True, "Keep hard links", "Otherwise each name becomes a full copy"),
-    ("times", True, "Keep the dates of files", "Otherwise every file is copied again each time"),
+    ("times", True, "Keep the dates of files", "Otherwise every file is copied again each time, and the old copy goes to _deleted"),
     ("perms", True, "Keep permissions", "Untick for exFAT and NTFS disks"),
     ("owner", True, "Keep the owner", "Untick for exFAT and NTFS disks"),
     ("group", True, "Keep the group", "Untick for exFAT and NTFS disks"),
@@ -109,19 +109,27 @@ def check_overlaps(jobs):
         if job["folders"]:
             bins.append((job["name"], os.path.join(destination, "_deleted") + "/"))
         for folder in job["folders"]:
-            original, copy = (os.path.join(path, folder) + "/" for path in (source, destination))
-            for name, other_original, other_copy in done:
-                if name == job["name"]:
-                    continue
-                if inside(copy, other_copy):
+            original = os.path.realpath(os.path.join(source, folder)) + "/"  # it can be a link
+            copy = os.path.join(destination, folder) + "/"
+            for name, _, other_copy in done:
+                if name != job["name"] and inside(copy, other_copy):
                     raise ConfigError(f"{name} and {job['name']} both copy to {copy[:-1]}: choose another destination or untick the folder in one of them")
-                if inside(copy, other_original) and inside(original, other_copy):
-                    raise ConfigError(f"{name} and {job['name']} copy {folder} back to each other: each would delete the new files of the other")
             done.append((job["name"], original, copy))
     for name, _, copy in done:
         for other, folder in bins:
             if inside(copy, folder):
                 raise ConfigError(f"{name} copies to {copy[:-1]}, where {other} keeps deleted files: choose another destination")
+    for first in done:
+        # Follow the copy from job to job: it must not come back to where it started
+        chains, seen = [[first]], {first}
+        for chain in chains:
+            if len(chain) > 1 and inside(chain[-1][2], first[1]):
+                names = list(dict.fromkeys(name for name, *_ in chain))
+                raise ConfigError(f"{', '.join(names[:-1])} and {names[-1]} copy {first[1][:-1]} back to where it comes from: each would delete the new files of the other")
+            for link in done:
+                if link not in seen and inside(chain[-1][2], link[1]):
+                    seen.add(link)
+                    chains.append([*chain, link])
 
 
 def check_job(raw):
@@ -289,7 +297,8 @@ def adopt_logs(job):
 
 def days_to_keep(jobs, job):
     """Jobs with the same destination share its _deleted folder: the one that keeps the longest decides."""
-    days = [other["keep_deleted_days"] for other in jobs if os.path.realpath(other["destination"]) == os.path.realpath(job["destination"])]
+    folder = os.path.realpath(job["destination"]).casefold()  # as in inside()
+    days = [other["keep_deleted_days"] for other in jobs if os.path.realpath(other["destination"]).casefold() == folder]
     return 0 if 0 in days else max(days)
 
 

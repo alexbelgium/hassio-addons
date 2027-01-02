@@ -267,7 +267,7 @@ function unsaved() {
   return true;
 }
 async function openJob(name) {
-  if (name === job || unsaved()) return;
+  if (name === job || unsaved()) return refresh();
   // The buttons of the page would act on a job that is not on show yet
   $('job').hidden = true;
   $('title').textContent = 'Loading…';
