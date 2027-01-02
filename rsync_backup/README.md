@@ -16,8 +16,9 @@
 
 Copies folders from one disk to another with rsync, for example from `/mnt/NAS` to `/mnt/BACKUP`.
 
+- Several jobs, each with its own page, source, destination, folders and schedule: for example some folders to one backup disk and some to another.
 - A page in Home Assistant (ingress) to choose the folders and the schedule, start a backup, follow it and read the logs.
-- Files deleted or replaced since the last backup are moved to `_deleted/<date>/<folder>` on the backup disk, not erased.
+- Files deleted or replaced since the last backup are moved to `_deleted/<date>/<folder>` on the backup disk, not erased. Each job has its own copy options to change this.
 - A folder that is empty or missing in the source is skipped, and nothing is copied if the destination is on the system disk. A disk that did not mount can't empty your backup or fill Home Assistant's disk.
 - No database: the settings are in one `config.yaml` file and the history is the logs.
 
@@ -45,22 +46,35 @@ More help: [local disks](https://github.com/alexbelgium/hassio-addons/wiki/Mount
 Everything else is set in the page. It is saved in `config.yaml`, in the add-on's folder in `/app_configs`, which you can also edit by hand. Changes apply without a restart:
 
 ```yaml
-source: /mnt/NAS
-destination: /mnt/BACKUP
-folders:
-  - Photos
-  - nextcloud
-exclude:
-  - Photos/cache
-schedule:
-  days: [mon, thu]
-  time: "03:00"
-run_at_start: false
-keep_deleted_days: 0
+jobs:
+  - name: Backup
+    source: /mnt/NAS
+    destination: /mnt/BACKUP
+    folders:
+      - Photos
+      - nextcloud
+    exclude:
+      - Photos/cache
+    schedule:
+      days: [mon, thu]
+      time: "03:00"
+    run_at_start: false
+    keep_deleted_days: 0
+  - name: Second disk
+    source: /mnt/NAS
+    destination: /mnt/BACKUP2
+    folders:
+      - Documents
+    schedule:
+      days: [sun]
 ```
 
+- Only one job runs at a time. A job that is due waits for the other one to finish.
+- Two jobs can't copy to the same folder, because each would delete the files of the other. Jobs with the same destination share its `_deleted` folder, and the longest `keep_deleted_days` applies to it.
+- Rename a job in the page, so that it keeps its logs.
 - `folders` also accepts a folder inside another one, such as `Documents/work`. The page lists it once it is in the file.
 - `exclude` lists files and folders to leave out, as paths from the source. **Exclude** in the page fills it. These are exact names, `*` is not a wildcard.
+- `options` are the rsync options ticked under **Copy options** in the page. Without this setting, a job uses the standard ones, the same as `rsync -a -H --delete --backup`. Without `backup`, files that were deleted or replaced are erased for good.
 - `keep_deleted_days` removes the older folders of `_deleted` after each backup without errors, **for good**. `0` keeps them all, so check the free space from time to time.
 
 ## Good to know
@@ -68,12 +82,12 @@ keep_deleted_days: 0
 - A backup looks up the name, size and date of every file on both disks, even when nothing changed. On a hard disk with many files this takes a while, and much longer if another program is using the disk, such as Syncthing during a scan.
 - The memory shown by Home Assistant grows during a backup with many files. Most of it is the cache in which Linux keeps the details of the files it looked up, and Linux frees it when another program needs it.
 - To restore a file, copy it back from the backup disk, or from `_deleted` for an earlier version.
-- The copy keeps owners, permissions and dates when the backup disk has a Linux file system such as ext4. On exFAT, NTFS or an SMB share, rsync can report errors because it can't set them.
+- The copy keeps owners, permissions and dates when the backup disk has a Linux file system such as ext4. On exFAT, NTFS or an SMB share, rsync can report errors because it can't set them: untick the owner, group and permissions in **Copy options**.
 - The backup must go to another disk than Home Assistant's own, so not to a plain folder of `/share` or `/media`.
 - Unticking a folder stops its backup, and so does unticking a file or a folder inside it. The existing copy stays: delete it on the backup disk to free the space.
 - New files are copied, also in a folder where you unticked others. A file that you unticked is copied again if you rename it.
 - The page works only from Home Assistant. There is no other port.
-- The last 60 logs are kept in the `logs` folder, next to `config.yaml`.
+- The last 60 logs of each job are kept in `logs/<job>`, next to `config.yaml`.
 
 ## Support
 

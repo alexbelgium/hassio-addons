@@ -41,6 +41,8 @@ summary{min-height:44px;padding:9px 0;cursor:pointer;overflow-wrap:anywhere}
 summary h2{display:inline;margin:0}
 .log,#more>details+details{border-top:1px solid var(--line)}
 .log summary span+span{float:inline-end}
+.option{min-height:52px;padding:6px 0;border-top:1px solid var(--line)}
+.option small{display:block}.option code{white-space:nowrap}
 .step{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;padding:8px 0;border-top:1px solid var(--line)}
 .step:first-child,.log:first-child{border-top:0}
 .step b{overflow-wrap:anywhere}
@@ -49,7 +51,7 @@ summary h2{display:inline;margin:0}
 #more .two{margin:8px 0 14px}
 pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:min(420px,60vh);background:var(--bg);border-radius:8px;padding:12px;font-size:13px;margin:0 0 12px}
 dialog{border:0;padding:0;margin:auto;width:min(100%,640px);max-width:none;height:min(100%,760px);max-height:none;background:var(--card);color:var(--ink);border-radius:12px}
-dialog[open]{display:flex;flex-direction:column}
+#picker[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#0008}
 dialog header{padding:14px 16px;border-bottom:1px solid var(--line)}
 dialog h2{margin:0;flex:1;overflow-wrap:anywhere}
@@ -63,14 +65,20 @@ dialog h2{margin:0;flex:1;overflow-wrap:anywhere}
 .entry button span{flex:1}
 .entry button:disabled{opacity:1}
 .entry.out span{color:var(--soft);text-decoration:line-through}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button{max-width:100%;overflow-wrap:anywhere}
+nav button[aria-current]{border-color:var(--main);box-shadow:inset 0 0 0 1px var(--main);font-weight:600}
+dialog.small{height:fit-content;max-height:100%;width:min(100% - 32px,440px);border-radius:12px;padding:18px;overflow:auto}
+dialog.small form{display:grid;gap:14px}
 #save{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px}
 #save>div{max-width:1048px;margin:auto}
-@media(max-width:640px){dialog{width:100%;height:100%;border-radius:0}#buttons button{flex:auto}.step{flex-direction:column}}
+@media(max-width:640px){#picker{width:100%;height:100%;border-radius:0}#buttons button{flex:auto}.step{flex-direction:column}}
 @media(min-width:900px){.columns{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}}
 </style>
 </head>
 <body>
 <main>
+<nav id="jobs" aria-label="Jobs"></nav>
 <div role="status"><h1 id="title">Loading…</h1></div>
 <p id="when"></p>
 <p class="soft" id="next"></p>
@@ -78,6 +86,7 @@ dialog h2{margin:0;flex:1;overflow-wrap:anywhere}
 <p id="error" class="bad" role="alert"></p>
 <p id="problem" class="bad"></p>
 
+<div id="job">
 <section id="run">
   <p id="intro"></p>
   <details id="results"><summary id="summary"></summary><div id="steps"></div></details>
@@ -92,7 +101,7 @@ dialog h2{margin:0;flex:1;overflow-wrap:anywhere}
 <div class="columns">
 <section>
   <h2>Folders</h2>
-  <p class="soft">Ticked folders are copied. Files deleted or replaced go to <code>_deleted</code> on the backup disk.</p>
+  <p class="soft" id="fate"></p>
   <div id="folders"></div>
 </section>
 
@@ -107,17 +116,25 @@ dialog h2{margin:0;flex:1;overflow-wrap:anywhere}
   <div id="logs"></div>
   <details id="older" hidden><summary></summary><div></div></details>
   </details>
+  <details id="copy"><summary><h2>Copy options</h2> <span class="soft" id="changed"></span></summary>
+  <p class="soft">What rsync does for this job. The standard ones make a complete copy.</p>
+  <div id="options"></div>
+  <button id="standard" style="margin:12px 0">Back to the standard options</button>
+  </details>
   <details id="settings"><summary><h2>Settings</h2></summary>
+  <label class="field" for="name" style="margin-bottom:14px">Name of this job<input type="text" id="name" maxlength="40" autocomplete="off"></label>
   <fieldset><legend>Back up on</legend><div id="days"></div></fieldset>
   <div class="two">
     <label class="field" for="time">Time<input type="time" id="time" required></label>
     <label class="field" for="keep">Days to keep deleted files (0 = always)<input type="number" id="keep" min="0" max="3650" required></label>
-    <label class="field" for="src">Copy from<input type="text" id="src" autocapitalize="off" spellcheck="false"></label>
-    <label class="field" for="dst">Copy to<input type="text" id="dst" autocapitalize="off" spellcheck="false"></label>
+    <label class="field" for="src">Copy from<input type="text" id="src" list="disks" autocapitalize="off" spellcheck="false"></label>
+    <label class="field" for="dst">Copy to<input type="text" id="dst" list="disks" autocapitalize="off" spellcheck="false"></label>
   </div>
   <label style="min-height:44px;margin-top:8px"><input type="checkbox" id="atStart">Also back up when the add-on starts</label>
+  <button id="remove" class="bad" style="margin:12px 0">Delete this job</button>
   </details>
 </section>
+</div>
 </div>
 </main>
 <dialog id="picker" aria-labelledby="place">
@@ -128,6 +145,23 @@ dialog h2{margin:0;flex:1;overflow-wrap:anywhere}
   </header>
   <div id="entries"></div>
 </dialog>
+<dialog id="add" class="small" aria-labelledby="addTitle">
+  <form id="addForm">
+    <h2 id="addTitle">Add a job</h2>
+    <label class="field" for="newName">Name<input type="text" id="newName" maxlength="40" required autocomplete="off" placeholder="Second backup disk"></label>
+    <label class="field" for="newSrc">Copy from<input type="text" id="newSrc" list="disks" required autocapitalize="off" spellcheck="false"></label>
+    <label class="field" for="newDst">Copy to<input type="text" id="newDst" list="disks" required autocapitalize="off" spellcheck="false" placeholder="/mnt/BACKUP2"></label>
+    <p class="soft">You choose the folders and the days on its page.</p>
+    <p class="bad" id="addError" role="alert"></p>
+    <div class="row"><button type="button" id="addCancel">Cancel</button><button class="main">Add</button></div>
+  </form>
+</dialog>
+<dialog id="delete" class="small" aria-labelledby="deleteTitle">
+  <h2 id="deleteTitle"></h2>
+  <p>Its settings are deleted and its backups stop. What it copied stays on the backup disk.</p>
+  <div class="row"><button id="deleteCancel">Cancel</button><button id="deleteOk" class="bad">Delete</button></div>
+</dialog>
+<datalist id="disks"></datalist>
 <div id="save" hidden><div class="row spread"><span id="unsaved"></span><span class="row"><button id="undo">Undo</button><button id="ok" class="main">Save</button></span></div></div>
 
 <script>
@@ -135,6 +169,7 @@ dialog h2{margin:0;flex:1;overflow-wrap:anywhere}
 const $ = id => document.getElementById(id);
 const DAYS = {mon:'Mon', tue:'Tue', wed:'Wed', thu:'Thu', fri:'Fri', sat:'Sat', sun:'Sun'};
 const RESULT = {ok:['Backed up','ok'], failed:['Failed','bad'], skip:['Skipped','warn'], stopped:['Interrupted','warn']};
+let job = localStorage.getItem('rsync_backup_job');  // the one on show
 let state, draft, dirty = false, lost = false, shownRuns, shownRun, timer;
 
 // Names come from the disks: always set as text, never as HTML
@@ -158,9 +193,9 @@ const count = (number, one, many) => `${number} ${number === '1' ? one : many}`;
 const amount = text => text.replace(/([kKMGTP]?)B?(\/s)?$/, (_, unit, speed = '') => ` ${unit.replace('K', 'k')}B${speed}`);
 
 async function call(path, body) {
-  const response = await fetch(path, body && {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const response = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({job, ...body})});
   if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || 'Error ' + response.status);
-  return response;
+  return response.json();
 }
 async function act(path, body) {
   try {
@@ -182,17 +217,62 @@ function edit(change) {
 }
 function buttons() {
   const focused = document.activeElement;
-  $('save').hidden = !dirty && !state.error;
+  $('save').hidden = !dirty;
   $('stop').hidden = !state.running;
   $('unsaved').textContent = state.running ? 'Changes apply to the next backup' : 'Changes not saved';
   $('start').hidden = $('dry').hidden = !!state.running || !state.config.folders.length;
-  const off = dirty || !!state.error || !state.source.mounted || !state.destination.mounted;
+  const off = dirty || !!state.busy || !state.source.mounted || !state.destination.mounted;
   $('start').disabled = $('dry').disabled = off;
   // The folders on show are those of the saved source
   for (const button of document.querySelectorAll('.choose')) button.disabled = draft.source !== state.config.source;
   for (const button of document.querySelectorAll('.one')) { button.hidden = !!state.running; button.disabled = off; }
   // The button that was just pressed is hidden: stay at the same place
   if (focused.hidden) $(state.running ? 'stop' : 'dry').focus({preventScroll:true});
+}
+
+function showJobs() {
+  const nav = $('jobs'), label = {running:' (running)', failed:' (problem)', stopped:' (interrupted)'};
+  const key = JSON.stringify([state.jobs, state.config.name]);
+  if (nav.shown === key) return;  // keeps the focus
+  const focused = nav.contains(document.activeElement);
+  nav.shown = key;
+  nav.replaceChildren(...state.jobs.map(({name, status}) => {
+    const tab = el('button', {textContent: name + (label[status] ?? '')});
+    if (name === state.config.name) tab.setAttribute('aria-current', 'page');
+    tab.onclick = () => openJob(name);
+    return tab;
+  }), el('button', {textContent:'+ Add', ariaLabel:'Add a job', onclick:addJob}));
+  if (focused) nav.querySelector('[aria-current]').focus();
+}
+function unsaved() {
+  if (!dirty) return false;
+  $('unsaved').textContent = 'Save or undo your changes first';
+  $('ok').focus();
+  return true;
+}
+async function openJob(name) {
+  if (name === job || unsaved()) return;
+  await switchTo(name);
+}
+// Nothing of the job that was on show may stay
+async function switchTo(name) {
+  job = name;
+  draft = shownRuns = shownRun = undefined;
+  dirty = false;
+  $('error').textContent = '';
+  for (const box of document.querySelectorAll('#job details')) box.open = false;
+  const log = $('details').lastChild;
+  log.request = null;
+  log.textContent = '';
+  document.activeElement.blur();
+  await refresh();
+  scrollTo(0, 0);
+}
+function addJob() {
+  if (unsaved()) return;
+  $('newName').value = $('newDst').value = $('addError').textContent = '';
+  $('newSrc').value = state.config.source;
+  $('add').showModal();
 }
 
 const low = disk => disk.free < disk.total / 20;
@@ -262,7 +342,7 @@ async function openPlace(folder, path, from) {
   $('place').focus();
   try {
     // Without the folder, what is left out can still be ticked again
-    const found = await call('api/browse', {path}).then(response => response.json()).catch(error => {
+    const found = await call('api/browse', {path}).catch(error => {
       if (!excludedIn(path).length) throw error;
       return {entries:[], hidden:0, trouble:error.message};
     });
@@ -314,7 +394,30 @@ function entry({name, folder}) {
   return node;
 }
 
+// What happens to the files of the copy that were deleted or replaced in the source
+function fate() {
+  const gone = draft.options.includes('delete'), kept = draft.options.includes('backup');
+  return gone ? kept ? 'Files deleted or replaced go to _deleted on the backup disk.' : 'Files deleted or replaced are erased from the copy for good.'
+    : 'Files you delete stay in the copy. ' + (kept ? 'Replaced ones go to _deleted on the backup disk.' : 'The old version of a replaced one is erased.');
+}
+function showOptions() {
+  const standard = state.options.filter(([, ticked]) => ticked).map(([name]) => name), changed = String(draft.options) !== String(standard);
+  $('options').replaceChildren(...state.options.map(([name, , text, note]) => {
+    const box = el('input', {type:'checkbox', id:'o-' + name, checked:draft.options.includes(name)});
+    // In the order of the list, as the server saves them
+    box.onchange = () => { edit(d => { d.options = state.options.map(([other]) => other).filter(other => $('o-' + other).checked); }); showOptions(); $(box.id).focus(); };
+    return el('label', {className:'option'}, box, el('span', {}, text, el('small', {className:'soft'}, note + ' ', el('code', {textContent:'--' + name}))));
+  }));
+  $('changed').textContent = changed ? 'changed' : '';
+  $('standard').hidden = !changed;
+  $('standard').onclick = () => { edit(d => { d.options = standard; }); showOptions(); $('copy').firstChild.focus(); };
+  $('fate').textContent = 'Ticked folders are copied. ' + fate();
+  $('fate').className = draft.options.includes('backup') ? 'soft' : 'warn';
+}
+
 function showSettings() {
+  showOptions();
+  $('name').value = draft.name;
   $('days').replaceChildren(...Object.entries(DAYS).map(([key, text]) => {
     const box = el('input', {type:'checkbox', id:'d-' + key, checked:draft.schedule.days.includes(key)});
     box.onchange = () => edit(d => { d.schedule.days = Object.keys(DAYS).filter(k => $('d-' + k).checked); });
@@ -373,7 +476,7 @@ function showRun(problem) {
   const begun = Object.values(latest?.folders ?? {}).map(result => result.started).sort()[0];
   $('when').textContent = [running ? begun && 'Started ' + date(begun) : latest?.finished && date(latest.finished) + (begun ? ', took ' + took(begun, latest.finished) : ''),
     last && `Last backup ${date(started(last))}: ${(last.status === 'ok' ? 'Done' : RESULT[last.status][0]).toLowerCase()}`].filter(Boolean).join('\n');
-  $('intro').textContent = !config.folders.length && !running ? 'Tick the folders to back up, then save.' : dry && !running ? 'Nothing was copied or deleted yet.' : '';
+  $('intro').textContent = !config.folders.length && !running ? 'Tick the folders to back up, then save.' : state.busy ? `${state.busy} is running. Jobs run one after the other.` : dry && !running ? 'Nothing was copied or deleted yet.' : '';
   $('intro').hidden = !$('intro').textContent;
   const names = [...new Set([...(running?.folders ?? []), ...Object.keys(latest?.folders ?? {})])];
   $('summary').textContent = summary(names, Object.values(latest?.folders ?? {}), running, dry);
@@ -398,11 +501,21 @@ function pastRun(run) {
 }
 
 function show() {
+  $('job').hidden = $('jobs').hidden = !!state.error;
+  if (state.error) {
+    $('title').textContent = 'The settings need a fix';
+    $('when').textContent = $('next').textContent = $('route').textContent = '';
+    $('problem').textContent = `config.yaml: ${state.error}. Backups are off until this is fixed in the file.`;
+    $('save').hidden = true;
+    return;
+  }
+  showJobs();
+  $('remove').hidden = state.jobs.length < 2;
+  if ($('disks').children.length !== state.disks.length) $('disks').replaceChildren(...state.disks.map(value => el('option', {value})));
   const {running, config, next} = state, runs = state.runs.filter(run => run.log !== running?.log);
-  $('next').textContent = 'Next backup: ' + (next ? date(next) : config.run_at_start ? 'when the add-on starts' : 'not scheduled');
+  $('next').textContent = 'Next backup: ' + (state.waiting ? 'waiting for the other job' : next ? date(next) : config.run_at_start ? 'when the add-on starts' : 'not scheduled');
   $('route').textContent = `${config.source} → ${config.destination}`;
   const missing = ['source', 'destination'].filter(id => !state[id].mounted), problems = missing.map(id => config[id] + ' is not a mounted disk. Add it to localdisks or networkdisks in the add-on configuration.');
-  if (state.error) problems.unshift('config.yaml: ' + state.error + '. Backups are off until this is fixed. Saving here replaces the file.');
   const error = !running && state.latest?.error;
   if (error && !missing.length) problems.push(error);
   showRun(error);
@@ -431,7 +544,7 @@ const readable = text => text.replace(/^(?:Number of |Total |Literal data|Matche
 async function loadLog(name, box) {
   const request = box.request = {};
   let failed = false;
-  const text = await call('api/log?name=' + name).then(r => r.text()).then(text => name === 'dry-run.log' ? readable(text) : text, error => { failed = true; return error.message; });
+  const text = await call('api/log', {name}).then(({text}) => name === 'dry-run.log' ? readable(text) : text, error => { failed = true; return error.message; });
   // A slow answer must not replace a newer one
   if (request !== box.request) return;
   box.failed = failed;
@@ -446,17 +559,20 @@ const showDetails = async () => { if ($('details').open && state.latest) await l
 async function refresh() {
   clearTimeout(timer);
   try {
-    const wasRunning = state?.running, before = state?.latest;
-    state = await (await call('api/state')).json();
+    const asked = job, wasRunning = state?.running, before = state?.latest;
+    const answer = await call('api/state');
+    if (asked !== job) return;  // another job was opened meanwhile
+    state = answer;
     if (lost) $('error').textContent = '';
     lost = false;
-    if (!dirty) {
+    if (!state.error && !dirty) {
+      localStorage.setItem('rsync_backup_job', job = state.config.name);
       const changed = JSON.stringify(draft) !== JSON.stringify(state.config);
       draft = structuredClone(state.config);
       if (changed) showSettings();
     }
     show();
-    if (state.running || wasRunning || $('details').lastChild.failed || before?.log !== state.latest?.log || before?.finished !== state.latest?.finished) await showDetails();
+    if (!state.error && (state.running || wasRunning || $('details').lastChild.failed || before?.log !== state.latest?.log || before?.finished !== state.latest?.finished)) await showDetails();
   } catch (error) {
     lost = true;
     $('error').textContent = 'The add-on does not answer: ' + error.message;
@@ -469,6 +585,7 @@ $('up').onclick = () => openPlace(top, place.slice(0, place.lastIndexOf('/')), p
 $('filter').oninput = () => { shown = 200; showEntries(); };
 $('done').onclick = () => $('picker').close();
 $('picker').onclose = () => { asked = null; showFolders(); $(opener)?.focus(); };
+$('name').oninput = e => edit(d => { d.name = e.target.value.trim(); });
 $('time').oninput = e => edit(d => { d.schedule.time = e.target.value; });
 $('keep').oninput = e => edit(d => { d.keep_deleted_days = e.target.valueAsNumber; });
 $('atStart').onchange = e => edit(d => { d.run_at_start = e.target.checked; });
@@ -482,12 +599,29 @@ $('undo').onclick = () => { draft = structuredClone(state.config); dirty = false
 $('ok').onclick = async () => {
   const sent = JSON.stringify(draft);
   try {
-    await call('api/config', draft);
+    await call('api/config', {config:draft});
     dirty = JSON.stringify(draft) !== sent;
+    job = JSON.parse(sent).name;
     $('error').textContent = '';
   } catch (error) { $('error').textContent = error.message; scrollTo(0, 0); return; }
   await refresh();
   showFolders();
+};
+$('addCancel').onclick = () => $('add').close();
+$('addForm').onsubmit = async event => {
+  event.preventDefault();
+  const config = {name:$('newName').value.trim(), source:$('newSrc').value.trim(), destination:$('newDst').value.trim()};
+  try {
+    await call('api/config', {job:null, config});
+  } catch (error) { $('addError').textContent = error.message; return; }
+  $('add').close();
+  await switchTo(config.name);
+};
+$('remove').onclick = () => { if (unsaved()) return; $('deleteTitle').textContent = `Delete ${state.config.name}?`; $('delete').showModal(); };
+$('deleteCancel').onclick = () => $('delete').close();
+$('deleteOk').onclick = async () => {
+  $('delete').close();
+  if (await act('api/config', {config:null})) await switchTo(null);
 };
 document.onvisibilitychange = () => { if (!document.hidden) refresh(); };
 refresh();

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Web page and scheduler for backup.sh. Settings: /config/config.yaml. History: /config/logs."""
+"""Web page and scheduler for backup.sh. Settings: /config/config.yaml. History: /config/logs/<job>."""
 
 import json
 import os
@@ -10,7 +10,6 @@ import threading
 import time
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs
 
 import yaml
 
@@ -23,11 +22,37 @@ LOG_SHOWN = 200_000  # bytes
 KEEP_LOGS = 60
 DRY_RUN_LOG = "dry-run.log"
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+# rsync's options for a job: name, ticked by default, text and note for the page
+OPTIONS = [
+    ("delete", True, "Delete what was deleted in the source", "Otherwise deleted files stay in the copy"),
+    ("backup", True, "Keep deleted and replaced files in _deleted", "Otherwise they are erased for good"),
+    ("links", True, "Copy symbolic links", "Otherwise links are left out"),
+    ("hard-links", True, "Keep hard links", "Otherwise each name becomes a full copy"),
+    ("times", True, "Keep the dates of files", "Otherwise every file is copied again each time"),
+    ("perms", True, "Keep permissions", "Untick for exFAT and NTFS disks"),
+    ("owner", True, "Keep the owner", "Untick for exFAT and NTFS disks"),
+    ("group", True, "Keep the group", "Untick for exFAT and NTFS disks"),
+    ("devices", True, "Copy device and special files", "Rarely found outside system folders"),
+    ("partial", True, "Resume interrupted files", "Keeps the part already copied for the next backup"),
+    ("acls", False, "Keep access lists (ACL)", "Finer permissions, if your disks use them"),
+    ("xattrs", False, "Keep extended attributes", "Extra details that some programs store with a file"),
+    ("numeric-ids", False, "Keep owner and group numbers", "Doesn't look them up by name"),
+    ("checksum", False, "Compare the content of files", "Reads both disks completely: very slow"),
+    ("size-only", False, "Compare only the size of files", "Misses a change that keeps the same size"),
+    ("update", False, "Keep newer files of the copy", "A file is not replaced by an older one"),
+    ("ignore-existing", False, "Copy only new files", "Never replaces a file of the copy"),
+    ("existing", False, "Copy only files that are already in the copy", "Adds no new file"),
+    ("one-file-system", False, "Stay on one disk", "Leaves out other disks mounted inside a folder"),
+]
+RSYNC_FLAGS = {"devices": "-D", "partial": "--partial-dir=.rsync-partial"}  # the others have their own name
+FIRST_JOB = "Backup"  # the job of a config.yaml written before there were several
 DEFAULTS = {
+    "name": FIRST_JOB,
     "source": "/mnt/NAS",
     "destination": "/mnt/BACKUP",
     "folders": [],
     "exclude": [],
+    "options": [name for name, ticked, *_ in OPTIONS if ticked],
     "schedule": {"days": [], "time": "03:00"},
     "run_at_start": False,
     "keep_deleted_days": 0,
@@ -49,13 +74,49 @@ def usable(path):
 
 
 def check_config(raw):
-    """Return a complete and valid configuration, or raise ConfigError."""
+    """Return the list of jobs, complete and valid, or raise ConfigError."""
     if not isinstance(raw, dict):
         raise ConfigError("the file must be a list of settings")
+    if "jobs" not in raw:  # before 1.3.0: the settings of one job
+        raw = {"jobs": [raw]}
+    if set(raw) != {"jobs"} or not isinstance(raw["jobs"], list) or not raw["jobs"]:
+        raise ConfigError("the file must have a list of jobs and nothing else")
+    jobs = []
+    for job in raw["jobs"]:
+        try:
+            jobs.append(check_job(job))
+        except ConfigError as error:
+            name = job.get("name") if isinstance(job, dict) else None
+            raise ConfigError(f"{name}: {error}" if name and len(raw["jobs"]) > 1 else str(error)) from error
+    names = [job["name"] for job in jobs]
+    if len(set(names)) < len(names):
+        raise ConfigError("two jobs have the same name")
+    # Each would delete what the other one copied
+    for i, job in enumerate(jobs):
+        for other in jobs[:i]:
+            for folder in job["folders"]:
+                copy = copy_of(job, folder)
+                if any(copy.startswith(path) or path.startswith(copy) for path in (copy_of(other, name) for name in other["folders"])):
+                    raise ConfigError(f"{other['name']} and {job['name']} both copy to {copy[:-1]}: choose another destination or untick the folder in one of them")
+    return jobs
+
+
+def copy_of(job, folder):
+    return os.path.join(os.path.realpath(job["destination"]), folder) + "/"
+
+
+def check_job(raw):
+    if not isinstance(raw, dict):
+        raise ConfigError("each job must be a list of settings")
     unknown = set(raw) - set(DEFAULTS)
     if unknown:
         raise ConfigError(f"unknown setting: {', '.join(sorted(map(str, unknown)))}")
     config = {**DEFAULTS, **raw}
+
+    # Also the name of the folder with its logs
+    name = config["name"]
+    if not isinstance(name, str) or not name.isprintable() or "/" in name or name.startswith(".") or name != name.strip() or not 0 < len(name) <= 40:
+        raise ConfigError("the name of a job must have 1 to 40 characters, without / and not starting with a dot")
 
     for key in ("source", "destination"):
         path = config[key]
@@ -87,6 +148,11 @@ def check_config(raw):
     if len("\n".join(exclude).encode()) > 100_000:  # Linux's limit for one variable is 128 kB
         raise ConfigError("too many files are excluded one by one: exclude their folder instead")
 
+    options, known = config["options"], [name for name, *_ in OPTIONS]
+    if not isinstance(options, list) or not all(name in known for name in options):
+        raise ConfigError(f"options must be a list of: {', '.join(known)}")
+    config["options"] = [name for name in known if name in options]
+
     schedule = config["schedule"]
     if not isinstance(schedule, dict) or set(schedule) - {"days", "time"}:
         raise ConfigError("schedule must have days and time")
@@ -113,14 +179,23 @@ def load_config():
     try:
         with open(CONFIG, encoding="utf-8") as file:
             return check_config(yaml.safe_load(file) or {})
+    except FileNotFoundError:
+        return check_config({})
     except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
         raise ConfigError(f"cannot read the file: {error}") from error
 
 
-def save_config(config):
+def find_job(jobs, name):
+    for job in jobs:
+        if job["name"] == name:
+            return job
+    raise ConfigError(f"there is no job named {name}")
+
+
+def save_config(jobs):
     with open(CONFIG + ".tmp", "w", encoding="utf-8") as file:
         file.write(HEADER)
-        yaml.safe_dump(config, file, sort_keys=False, allow_unicode=True)
+        yaml.safe_dump({"jobs": jobs}, file, sort_keys=False, allow_unicode=True)
     os.replace(CONFIG + ".tmp", CONFIG)
 
 
@@ -135,6 +210,46 @@ def next_run(config, now):
     return None
 
 
+def update_jobs(name, job):
+    """Add a job (no name), change one, or delete it (no job)."""
+    with backup.lock:
+        jobs = load_config()
+        if name is None:
+            save_config(check_config({"jobs": [*jobs, job]}))
+        else:
+            index = jobs.index(find_job(jobs, name))
+            new = check_config({"jobs": [*jobs[:index], *([job] if job else []), *jobs[index + 1 :]]})
+            renamed = job and new[index]["name"] != name
+            if backup.state and backup.state["job"] == name and (renamed or not job):
+                raise ConfigError("wait until the backup of this job has finished")
+            save_config(new)
+            if renamed:
+                move_logs(os.path.join(LOGS, name), new[index]["name"])
+                if name in scheduler.plan:
+                    scheduler.plan[new[index]["name"]] = scheduler.plan.pop(name)
+    scheduler.tick(datetime.now())
+
+
+def move_logs(folder, job):
+    """Give the logs in a folder to a job."""
+    names = [*history(folder), DRY_RUN_LOG]
+    for name in names:
+        old, new = os.path.join(folder, name), os.path.join(LOGS, job, name)
+        if os.path.exists(old):
+            os.makedirs(os.path.dirname(new), exist_ok=True)
+            os.replace(old, new)
+            parsed.pop(new, None)
+        parsed.pop(old, None)
+    if folder != LOGS and os.path.isdir(folder) and not os.listdir(folder):
+        os.rmdir(folder)
+
+
+def days_to_keep(jobs, job):
+    """Jobs with the same destination share its _deleted folder: the one that keeps the longest decides."""
+    days = [other["keep_deleted_days"] for other in jobs if os.path.realpath(other["destination"]) == os.path.realpath(job["destination"])]
+    return 0 if 0 in days else max(days)
+
+
 class Backup:
     """The one backup that can run at a time."""
 
@@ -143,34 +258,37 @@ class Backup:
         self.process = None
         self.state = None
 
-    def start(self, config, folders, dry_run=False):
+    def start(self, jobs, config, folders, dry_run=False):
         if not folders:
             raise ConfigError("no folder is selected")
         with self.lock:
             if self.state:
                 raise ConfigError("a backup is already running")
-            os.makedirs(LOGS, exist_ok=True)
+            job = config["name"]
+            os.makedirs(os.path.join(LOGS, job), exist_ok=True)
             name = DRY_RUN_LOG if dry_run else f"backup_{datetime.now():%Y-%m-%d_%H%M%S}.log"
-            command = ["backup.sh", config["source"], config["destination"], str(config["keep_deleted_days"]), *folders]
+            command = ["backup.sh", config["source"], config["destination"], str(days_to_keep(jobs, config)), *folders]
+            options = " ".join(RSYNC_FLAGS.get(name, f"--{name}") for name in config["options"])
             self.process = subprocess.Popen(
                 command,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
-                env={**os.environ, "DRY_RUN": str(dry_run).lower(), "EXCLUDE": "\n".join(config["exclude"])},
+                env={**os.environ, "DRY_RUN": str(dry_run).lower(), "EXCLUDE": "\n".join(config["exclude"]), "OPTIONS": options},
                 start_new_session=True,
             )
             # Filled while the backup runs: a dry run can write a very long log
-            parsed[name] = Result(name)
-            self.state = {"log": name, "dry_run": dry_run, "folders": folders, "folder": "", "progress": None}
-            print(f"{'Dry run' if dry_run else 'Backup'} started: {', '.join(folders)}", flush=True)
+            parsed[os.path.join(LOGS, job, name)] = Result(name)
+            self.state = {"job": job, "log": name, "dry_run": dry_run, "folders": folders, "folder": "", "progress": None}
+            print(f"{'Dry run' if dry_run else 'Backup'} of {job} started: {', '.join(folders)}", flush=True)
             threading.Thread(target=self.follow, daemon=True).start()
 
     def follow(self):
         """Write the output to the log, except the progress lines."""
         process, state, last = self.process, self.state, ""
+        folder = os.path.join(LOGS, state["job"])
         try:
-            with open(os.path.join(LOGS, state["log"]), "wb") as log:
+            with open(os.path.join(folder, state["log"]), "wb") as log:
                 pending = b""
                 while chunk := process.stdout.read1(65536):
                     *lines, pending = re.split(rb"[\r\n]", pending + chunk)
@@ -184,11 +302,11 @@ class Backup:
         finally:
             process.stdout.close()
             process.wait()
-            print(last or "Backup interrupted", flush=True)
+            print(f"{state['job']}: {last or 'Backup interrupted'}", flush=True)
             with self.lock:
                 self.process = self.state = None
-            for old in history()[KEEP_LOGS:]:
-                os.remove(os.path.join(LOGS, old))
+                for old in history(folder)[KEEP_LOGS:]:
+                    os.remove(os.path.join(folder, old))
 
     @staticmethod
     def read_line(line, log, state):
@@ -206,7 +324,7 @@ class Backup:
             return None
         if header := HEADING.match(text):
             state.update(folder=header[1], progress=None)
-        parsed[state["log"]].read(text)
+        parsed[os.path.join(LOGS, state["job"], state["log"])].read(text)
         log.write(line + b"\n")
         return text if text.startswith("Finished") else None
 
@@ -233,10 +351,10 @@ backup = Backup()
 parsed = {}
 
 
-def history():
-    """Names of the backup logs, newest first."""
+def history(folder):
+    """Names of the backup logs in a folder, newest first."""
     try:
-        return sorted((name for name in os.listdir(LOGS) if re.fullmatch(r"backup_[\d_-]+\.log", name)), reverse=True)
+        return sorted((name for name in os.listdir(folder) if re.fullmatch(r"backup_[\d_-]+\.log", name)), reverse=True)
     except FileNotFoundError:
         return []
 
@@ -277,29 +395,29 @@ class Result(dict):
                     self.current[key] = match[1]
 
 
-def read_log(name):
+def read_log(path):
     """Results in one log. Finished logs do not change, so each is read once."""
-    if name not in parsed:
-        result = Result(name)
-        with open(os.path.join(LOGS, name), encoding="utf-8", errors="replace") as file:
+    if path not in parsed:
+        result = Result(os.path.basename(path))
+        with open(path, encoding="utf-8", errors="replace") as file:
             for line in file:
                 result.read(line.rstrip("\n"))
-        parsed.setdefault(name, result)
-    return parsed[name]
+        parsed.setdefault(path, result)
+    return parsed[path]
 
 
-def latest(running, runs):
+def latest(folder, running, runs):
     """The backup or dry run that runs, or ran last."""
     if running:
         name = running["log"]
     else:
         names = [run["log"] for run in runs[:1]]
-        if os.path.exists(os.path.join(LOGS, DRY_RUN_LOG)):
+        if os.path.exists(os.path.join(folder, DRY_RUN_LOG)):
             names.append(DRY_RUN_LOG)
         if not names:
             return None
-        name = max(names, key=lambda name: os.path.getmtime(os.path.join(LOGS, name)))
-    return {**read_log(name), "dry_run": name == DRY_RUN_LOG}
+        name = max(names, key=lambda name: os.path.getmtime(os.path.join(folder, name)))
+    return {**read_log(os.path.join(folder, name)), "dry_run": name == DRY_RUN_LOG}
 
 
 def disk(path, *system):
@@ -322,12 +440,12 @@ def subfolders(path):
         return []
 
 
-def browse(path):
+def browse(job, path):
     """Content of a folder of the source, folders first. rsync copies links as links, so they count as files."""
     if not isinstance(path, str) or not usable(path):
         raise ConfigError("this folder cannot be opened")
     try:
-        with os.scandir(os.path.join(load_config()["source"], path)) as entries:
+        with os.scandir(os.path.join(find_job(load_config(), job)["source"], path)) as entries:
             found = [(not entry.is_dir(follow_symlinks=False), entry.name) for entry in entries]
     except OSError as error:
         raise ConfigError(f"cannot open {path}: {error.strerror}") from error
@@ -335,40 +453,61 @@ def browse(path):
     return {"entries": [{"name": name, "folder": not file} for file, name in shown], "hidden": len(found) - len(shown)}
 
 
-def get_state():
-    error = ""
+def disks():
+    """The disks that are mounted in /mnt, to choose from."""
+    return [path for path in (f"/mnt/{name}" for name in subfolders("/mnt")) if disk(path)["mounted"]]
+
+
+def get_state(name):
+    """What the page of a job shows. Without a known name, the first job."""
     try:
-        config = load_config()
+        jobs = load_config()
     except ConfigError as problem:
-        config, error = check_config({}), str(problem)
-    running = backup.state
-    runs = [read_log(name) for name in history()]
+        return {"error": str(problem)}
+    config = next((job for job in jobs if job["name"] == name), jobs[0])
+    name, folder = config["name"], os.path.join(LOGS, config["name"])
+    active = backup.state
+    running = active if active and active["job"] == name else None
+    runs = [read_log(os.path.join(folder, log)) for log in history(folder)]
     last = {}
     for run in runs:
-        for name, result in list(run["folders"].items()):
-            last.setdefault(name, {**result, "log": run["log"]})
-    moment = scheduler.next
+        for copied, result in list(run["folders"].items()):
+            last.setdefault(copied, {**result, "log": run["log"]})
+    moment = scheduler.plan.get(name, {}).get("next")
     available = subfolders(config["source"])
-    nested = [name for name in config["folders"] if "/" in name and os.path.isdir(f"{config['source']}/{name}")]
+    nested = [path for path in config["folders"] if "/" in path and os.path.isdir(f"{config['source']}/{path}")]
     return {
+        "error": "",
+        "jobs": [{"name": job["name"], "status": job_status(job["name"], active)} for job in jobs],
         "config": config,
-        "error": error,
         "running": running,
+        "busy": active["job"] if active and not running else "",
         "next": moment.strftime("%Y-%m-%d %H:%M") if moment else None,
+        "waiting": bool(moment and moment <= datetime.now()),
+        "disks": disks(),
+        "options": OPTIONS,
         "available": available + nested,
         "source": disk(config["source"]),
         "destination": disk(config["destination"], "/config"),
         "last": last,
-        "latest": latest(running, runs),
+        "latest": latest(folder, running, runs),
         "runs": [{key: run[key] for key in ("log", "finished", "status", "error")} for run in runs],
     }
+
+
+def job_status(name, active):
+    """Of the last backup, not of a dry run."""
+    if active and active["job"] == name:
+        return "running"
+    folder = os.path.join(LOGS, name)
+    logs = history(folder)
+    return read_log(os.path.join(folder, logs[0]))["status"] if logs else ""
 
 
 class Scheduler(threading.Thread):
     def __init__(self):
         super().__init__(daemon=True)
-        self.next = None
-        self.schedule = None
+        self.plan = {}  # for each job, its schedule and its next backup
 
     def run(self):
         shown = ""
@@ -386,19 +525,42 @@ class Scheduler(threading.Thread):
     def tick(self, now):
         with backup.lock:
             try:
-                config = load_config()
+                jobs = load_config()
             except ConfigError:
-                self.next = self.schedule = None
+                self.plan = {}
                 raise
-            if config["schedule"] != self.schedule:
-                self.schedule, self.next = config["schedule"], next_run(config, now)
-            # When a backup is running, wait for its end
-            if self.next and now >= self.next and not backup.state:
-                self.next = next_run(config, now)
-                backup.start(config, config["folders"])
+            plan = {job["name"]: self.plan.get(job["name"]) for job in jobs}
+            for job in jobs:
+                if not plan[job["name"]] or plan[job["name"]]["schedule"] != job["schedule"]:
+                    plan[job["name"]] = {"schedule": job["schedule"], "next": next_run(job, now)}
+            self.plan = plan
+            # One at a time, the one that has waited the longest first
+            due = [job for job in jobs if (moment := plan[job["name"]]["next"]) and moment <= now]
+            if due and not backup.state:
+                job = min(due, key=lambda job: plan[job["name"]]["next"])
+                plan[job["name"]]["next"] = next_run(job, now)
+                backup.start(jobs, job, job["folders"])
 
 
 scheduler = Scheduler()
+
+
+def log_text(job, name):
+    folder = os.path.join(LOGS, job)
+    if name != DRY_RUN_LOG and name not in history(folder):
+        raise ConfigError("no such log")
+    try:
+        with open(os.path.join(folder, name), "rb") as file:
+            text = ""
+            if file.seek(0, os.SEEK_END) > LOG_SHOWN:
+                file.seek(-LOG_SHOWN, os.SEEK_END)
+                file.readline()  # the rest of a cut line
+                text = f"Only the end of this log is shown. All of it: logs/{job}/{name} in the add-on's config folder\n…\n"
+            else:
+                file.seek(0)
+            return text + file.read().decode("utf-8", "replace")
+    except FileNotFoundError as error:
+        raise ConfigError("no such log") from error
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -423,57 +585,44 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return
-        path, _, query = self.path.partition("?")
-        name = parse_qs(query).get("name", [""])[0]
-        if path == "/":
+        if self.path.partition("?")[0] == "/":
             with open(PAGE, "rb") as file:
                 self.answer(200, file.read(), "text/html; charset=utf-8")
-        elif path == "/api/state":
-            self.answer(200, get_state())
-        elif path == "/api/log" and (name == DRY_RUN_LOG or name in history()):
-            try:
-                with open(os.path.join(LOGS, name), "rb") as file:
-                    if file.seek(0, os.SEEK_END) > LOG_SHOWN:
-                        file.seek(-LOG_SHOWN, os.SEEK_END)
-                        file.readline()  # the rest of a cut line
-                        text = f"Only the end of this log is shown. All of it: logs/{name} in the add-on's config folder\n…\n".encode()
-                    else:
-                        file.seek(0)
-                        text = b""
-                    self.answer(200, text + file.read(), "text/plain; charset=utf-8")
-            except FileNotFoundError:
-                self.answer(404, {"error": "no such log"})
         else:
             self.answer(404, {"error": "not found"})
 
     def do_POST(self):
         if not self.allowed():
             return
+        # Everything is a POST: Home Assistant decodes a query, which breaks names with & or %.
         # Another website cannot send this type without the browser asking first
         if self.headers.get("Content-Type") != "application/json":
             self.answer(415, {"error": "JSON only"})
             return
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
-            answer = {}
-            if self.path == "/api/browse":  # not a GET: Home Assistant decodes the query, which breaks names with & or %
-                answer = browse(body.get("path"))
+            answer, job = {}, body.get("job")
+            if self.path == "/api/state":
+                answer = get_state(job)
+            elif self.path == "/api/log":
+                answer = {"text": log_text(find_job(load_config(), job)["name"], body.get("name"))}
+            elif self.path == "/api/browse":
+                answer = browse(job, body.get("path"))
             elif self.path == "/api/config":
-                with backup.lock:
-                    save_config(check_config(body))
-                scheduler.tick(datetime.now())
+                update_jobs(job, body["config"])
             elif self.path == "/api/run":
-                config = load_config()
+                jobs = load_config()
+                config = find_job(jobs, job)
                 folders = body.get("folders") or config["folders"]
-                check_config({**config, "folders": folders})
-                backup.start(config, folders, body.get("dry_run") is True)
+                check_job({**config, "folders": folders})
+                backup.start(jobs, config, folders, body.get("dry_run") is True)
             elif self.path == "/api/stop":
                 backup.stop()
             else:
                 self.answer(404, {"error": "not found"})
                 return
             self.answer(200, answer)
-        except (ValueError, AttributeError) as error:  # ConfigError and bad JSON
+        except (ValueError, AttributeError, KeyError) as error:  # ConfigError and bad JSON
             self.answer(400, {"error": str(error)})
         except OSError as error:
             self.answer(500, {"error": str(error)})
@@ -483,13 +632,15 @@ def main():
     signal.signal(signal.SIGTERM, lambda *_: (backup.stop(), os._exit(0)))
     if not os.path.exists(CONFIG):
         save_config(check_config({}))
-    scheduler.start()
     try:
-        config = load_config()
-        if config["run_at_start"]:
-            backup.start(config, config["folders"])
+        jobs, now = load_config(), datetime.now()
+        move_logs(LOGS, jobs[0]["name"])  # before 1.3.0 there was one job, without a folder for its logs
+        for job in jobs:
+            start = job["run_at_start"] and job["folders"]
+            scheduler.plan[job["name"]] = {"schedule": job["schedule"], "next": now if start else next_run(job, now)}
     except ConfigError as error:
         print(f"config.yaml: {error}", flush=True)
+    scheduler.start()
     print("Ready: open the page from Home Assistant", flush=True)
     ThreadingHTTPServer(("", PORT), Handler).serve_forever()
 
