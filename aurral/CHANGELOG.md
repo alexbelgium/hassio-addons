@@ -1,4 +1,7 @@
  
+## 3.6.0 (2027-01-02)
+- Update to latest version from lklynet/aurral (changelog : https://github.com/lklynet/aurral/releases)
+ 
 ## 3.5.2 (2026-12-26)
 - Update to latest version from lklynet/aurral (changelog : https://github.com/lklynet/aurral/releases)
  
