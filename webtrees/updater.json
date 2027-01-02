@@ -1,10 +1,10 @@
 {
   "github_beta": "true",
   "github_fulltag": "true",
-  "last_update": "2026-12-26",
+  "last_update": "2027-01-02",
   "repository": "alexbelgium/hassio-addons",
   "slug": "webtrees",
   "source": "github",
   "upstream_repo": "nathanvaughn/webtrees-docker",
-  "upstream_version": "2.2.7"
+  "upstream_version": "2.3.0-alpha.1"
 }

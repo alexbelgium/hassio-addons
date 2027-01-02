@@ -1,4 +1,7 @@
  
+## 2.3.0-alpha.1 (2027-01-02)
+- Update to latest version from nathanvaughn/webtrees-docker (changelog : https://github.com/nathanvaughn/webtrees-docker/releases)
+ 
 ## 2.2.7 (2026-12-26)
 - Update to latest version from nathanvaughn/webtrees-docker (changelog : https://github.com/nathanvaughn/webtrees-docker/releases)
 ## 2.2.6.2 (2026-12-22)
