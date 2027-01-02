@@ -15,7 +15,7 @@
 #################
 
 # Keep the quotes: addons_updater looks for the quoted version
-ARG BUILD_UPSTREAM="0.38.0"
+ARG BUILD_UPSTREAM="0.39.0"
 FROM donutbrowser/donut-sync:v${BUILD_UPSTREAM}
 
 ##################
