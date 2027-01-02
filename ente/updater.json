@@ -1,9 +1,9 @@
 {
   "github_beta": "false",
-  "last_update": "2026-12-19",
+  "last_update": "2027-01-02",
   "repository": "alexbelgium/hassio-addons",
   "slug": "ente",
   "source": "github",
   "upstream_repo": "ente/ente",
-  "upstream_version": "1.3.72"
+  "upstream_version": "2.0.1"
 }

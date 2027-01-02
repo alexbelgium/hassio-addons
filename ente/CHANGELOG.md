@@ -1,3 +1,7 @@
+ 
+## 4.4.28.14 (2027-01-02)
+- Update to latest version from ente/ente (changelog : https://github.com/ente/ente/releases)
+- Upstream tag : 2.0.1
 ## 4.4.28.13 (2026-12-23)
 
 - The direct ports now also answer on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
