@@ -1,9 +1,9 @@
 {
   "github_fulltag": "false",
-  "last_update": "2026-12-26",
+  "last_update": "2027-01-02",
   "repository": "alexbelgium/hassio-addons",
   "slug": "joplin_desktop",
   "source": "github",
   "upstream_repo": "linuxserver/docker-joplin",
-  "upstream_version": "3.7.27"
+  "upstream_version": "3.7.28"
 }

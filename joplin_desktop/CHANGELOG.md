@@ -1,4 +1,7 @@
  
+## 3.7.28 (2027-01-02)
+- Update to latest version from linuxserver/docker-joplin (changelog : https://github.com/linuxserver/docker-joplin/releases)
+ 
 ## 3.7.27 (2026-12-26)
 - Update to latest version from linuxserver/docker-joplin (changelog : https://github.com/linuxserver/docker-joplin/releases)
 ## 3.7.24.1 (2026-12-11)
