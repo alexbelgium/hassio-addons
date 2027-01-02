@@ -1,4 +1,8 @@
  
+## 2027.01.02 (2027-01-02)
+- Update to latest version from linuxserver/docker-chromium (changelog : https://github.com/linuxserver/docker-chromium/releases)
+- Upstream tag : version-fc9708db
+ 
 ## 2026.12.26 (2026-12-26)
 - Update to latest version from linuxserver/docker-chromium (changelog : https://github.com/linuxserver/docker-chromium/releases)
 - Upstream tag : version-3444baf2

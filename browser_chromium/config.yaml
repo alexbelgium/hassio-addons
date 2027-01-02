@@ -72,5 +72,5 @@ slug: chromium
 tmpfs: true
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "2026.12.26"
+version: "2027.01.02"
 video: true
