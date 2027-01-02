@@ -1,3 +1,6 @@
+ 
+## 20.0.5 (2027-01-02)
+- Update to latest version from coderaiser/cloudcmd (changelog : https://github.com/coderaiser/cloudcmd/releases)
 ## 20.0.2.2 (2026-12-22)
 
 - Security: a `--password` written in `CUSTOM_OPTIONS`, as the add-on advises, is no longer shown in the log
