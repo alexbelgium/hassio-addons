@@ -98,4 +98,4 @@ schema:
 slug: flexget
 udev: true
 url: https://github.com/alexbelgium/hassio-addons
-version: "3.22.23.1"
+version: "3.22.25"

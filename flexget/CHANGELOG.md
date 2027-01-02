@@ -1,3 +1,6 @@
+ 
+## 3.22.25 (2027-01-02)
+- Update to latest version from wiserain/flexget
 
 ## 3.22.23.1 (2026-12-22)
 - Add ingress: the web interface opens from the Home Assistant sidebar. The direct port is unchanged
