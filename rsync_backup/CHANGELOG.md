@@ -1,3 +1,13 @@
+## 1.3.0 (2027-01-02)
+
+- Several jobs, each with its own page, name, disks, folders, schedule and logs: tap "+ Add" at the top, for example to copy other folders to a second backup disk
+- Copy options for each job, as in Rsync UI: choose what rsync does, with the ones used until now already ticked
+- Your current settings and logs become the first job, named "Backup". You can rename it in its settings
+- Jobs run one after the other. Two jobs can't copy to the same folder or back to each other
+- Saving is refused when the settings were changed elsewhere in the meantime
+- Going back to an older version: it refuses the new `config.yaml`. Keep only the settings of one job in it, without `jobs:`, `name:` and `options:`
+- The page no longer replaces a `config.yaml` with a mistake in it: fix the file by hand
+
 ## 1.2.0 (2027-01-01)
 
 - Leave files and folders out of a backup: tap "Exclude" next to a folder, open its subfolders and untick what you don't want to copy

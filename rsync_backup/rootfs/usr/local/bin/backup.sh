@@ -1,9 +1,10 @@
 #!/bin/bash
 # Copy folders from one disk to another. Files deleted or replaced in the copy are moved to
-# <destination>/_deleted/<date>/<folder>, not erased.
+# <destination>/_deleted/<date>/<folder>, not erased, unless the options say otherwise.
 #
 #   backup.sh <source> <destination> <days to keep deleted files, 0 = always> <folder>...
 #   DRY_RUN=true lists the changes and writes nothing
+#   OPTIONS are the options of rsync that the user can change, separated by spaces
 #   EXCLUDE lists the files and folders to leave out, one path per line: Photos/cache. Their
 #   existing copies stay
 #
@@ -23,7 +24,7 @@ finish() {
 # /share and /media are on the same disk as /config
 mounted() {
     local device
-    device=$(stat -c %d "$DST" 2> /dev/null) && [ "$device" != "$(stat -c %d /)" ] && [ "$device" != "$(stat -c %d /config)" ]
+    device=$(stat -L -c %d "$DST" 2> /dev/null) && [ "$device" != "$(stat -c %d /)" ] && [ "$device" != "$(stat -c %d /config)" ]
 }
 
 # rsync would follow a link in the destination and delete files elsewhere, even in the source
@@ -43,7 +44,8 @@ fi
 
 stamp=$(date +%F_%H%M%S)
 status=0
-options=(-a -H --delete --backup --partial-dir=.rsync-partial --human-readable --stats)
+read -ra options <<< "${OPTIONS---links --perms --times --owner --group --devices --specials --hard-links --delete --backup}"
+options+=(--recursive --partial-dir=.rsync-partial --human-readable --stats)
 # For the page: overall progress, sent at once. rsync lists the files as it goes: a complete list
 # first (--no-inc-recursive) would give a percentage, but needs much more memory
 options+=(--info=progress2 --outbuf=N)
@@ -93,7 +95,11 @@ for folder in "$@"; do
     rc=1
     if [ "$mkdir_failed" = false ]; then
         rc=0
-        rsync "${options[@]}" "${filters[@]}" --backup-dir="$DST/_deleted/$stamp/$folder" "$SRC/$folder/" "$DST/$folder/" || rc=$?
+        bin=()
+        if [[ " ${options[*]} " == *" --backup "* ]]; then
+            bin=("--backup-dir=$DST/_deleted/$stamp/$folder")
+        fi
+        rsync "${options[@]}" "${bin[@]}" "${filters[@]}" "$SRC/$folder/" "$DST/$folder/" || rc=$?
     fi
     case "$rc" in
         0) echo "OK $folder" ;;
