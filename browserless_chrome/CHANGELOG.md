@@ -1,4 +1,7 @@
  
+## 2.69.0 (2027-01-02)
+- Update to latest version from browserless/chrome (changelog : https://github.com/browserless/chrome/releases)
+ 
 ## 2.68.0 (2026-12-26)
 - Update to latest version from browserless/chrome (changelog : https://github.com/browserless/chrome/releases)
  
