@@ -1,8 +1,8 @@
 {
-  "last_update": "2026-12-19",
+  "last_update": "2027-01-02",
   "repository": "alexbelgium/hassio-addons",
   "slug": "gitea",
   "source": "github",
   "upstream_repo": "go-gitea/gitea",
-  "upstream_version": "28.5.0"
+  "upstream_version": "29.0.0"
 }

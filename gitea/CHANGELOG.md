@@ -1,3 +1,6 @@
+ 
+## 29.0.0 (2027-01-02)
+- Update to latest version from go-gitea/gitea (changelog : https://github.com/go-gitea/gitea/releases)
 ## 28.5.0.2 (2026-12-28)
 
 - The add-on is now stopped during its Home Assistant backup (`backup: cold`), so its SQLite database and git repositories are consistent
