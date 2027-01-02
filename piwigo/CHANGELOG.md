@@ -1,3 +1,6 @@
+ 
+## 17.0.0 (2027-01-02)
+- Update to latest version from linuxserver/docker-piwigo (changelog : https://github.com/linuxserver/docker-piwigo/releases)
 ## 16.5.0.3 (2026-12-22)
 
 - Fix: Piwigo did not start with the default options, because PHP refuses to run as root unless told to. `PUID` and `PGID` are now 1000 by default, and 0 works too

@@ -1,8 +1,8 @@
 {
-  "last_update": "2026-11-10",
+  "last_update": "2027-01-02",
   "repository": "alexbelgium/hassio-addons",
   "slug": "piwigo",
   "source": "github",
   "upstream_repo": "linuxserver/docker-piwigo",
-  "upstream_version": "16.5.0"
+  "upstream_version": "17.0.0"
 }
