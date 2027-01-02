@@ -1,4 +1,7 @@
  
+## 1.95.0 (2027-01-02)
+- Update to latest version from autobrr/autobrr (changelog : https://github.com/autobrr/autobrr/releases)
+ 
 ## 1.94.0 (2026-12-26)
 - Update to latest version from autobrr/autobrr (changelog : https://github.com/autobrr/autobrr/releases)
 ## 1.93.0.1 (2026-12-22)
