@@ -1,4 +1,7 @@
  
+## 0.69.0 (2027-01-02)
+- Update to latest version from frankieramirez/comicarr (changelog : https://github.com/frankieramirez/comicarr/releases)
+ 
 ## 0.66.3 (2026-12-26)
 - Update to latest version from frankieramirez/comicarr (changelog : https://github.com/frankieramirez/comicarr/releases)
 ## 0.66.1.1 (2026-12-22)
