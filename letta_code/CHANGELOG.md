@@ -1,4 +1,7 @@
  
+## 0.34.144 (2027-01-02)
+- Update to latest version from ghcr.io/letta-ai/letta-code:latest
+ 
 ## 0.34.122 (2026-12-26)
 - Update to latest version from ghcr.io/letta-ai/letta-code:latest
 ## 0.34.108.1 (2026-12-23)
