@@ -1,4 +1,7 @@
  
+## 0.157.0 (2027-01-02)
+- Update to latest version from manyfold3d/manyfold (changelog : https://github.com/manyfold3d/manyfold/releases)
+ 
 ## 0.156.0 (2026-12-26)
 - Update to latest version from manyfold3d/manyfold (changelog : https://github.com/manyfold3d/manyfold/releases)
  
