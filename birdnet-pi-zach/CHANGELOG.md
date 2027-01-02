@@ -1,3 +1,7 @@
+ 
+## 2027.01.02 (2027-01-02)
+- Update to latest version from zach7036/BirdNET-Pi-Enhanced-Version (changelog : https://github.com/zach7036/BirdNET-Pi-Enhanced-Version/releases)
+- Upstream tag : 2.9.1
 ## 2026.12.22.1 (2026-12-22)
 
 - Fix: the health check tested the wrong port, so the add-on was always shown as unhealthy, and could be restarted again and again if its watchdog was on

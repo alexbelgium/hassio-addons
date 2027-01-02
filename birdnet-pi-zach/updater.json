@@ -1,8 +1,8 @@
 {
-  "last_update": "2026-10-28",
+  "last_update": "2027-01-02",
   "repository": "alexbelgium/hassio-addons",
   "slug": "birdnet-pi-zach",
   "source": "github",
   "upstream_repo": "zach7036/BirdNET-Pi-Enhanced-Version",
-  "upstream_version": "2.8.4"
+  "upstream_version": "2.9.1"
 }
