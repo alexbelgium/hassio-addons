@@ -1,3 +1,6 @@
+ 
+## 1.9.0 (2027-01-02)
+- Update to latest version from GerardPolloRebozado/social-to-mealie (changelog : https://github.com/GerardPolloRebozado/social-to-mealie/releases)
 ## 1.8.3.1 (2026-12-23)
 
 - The direct port now also answers on IPv6, when the host has it. Connections to the IPv6 address of Home Assistant were refused before
