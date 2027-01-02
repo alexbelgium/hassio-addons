@@ -1,4 +1,7 @@
  
+## 2.39.0 (2027-01-02)
+- Update to latest version from SignalK/signalk-server (changelog : https://github.com/SignalK/signalk-server/releases)
+ 
 ## 2.38.2 (2026-12-26)
 - Update to latest version from SignalK/signalk-server (changelog : https://github.com/SignalK/signalk-server/releases)
  
