@@ -1,3 +1,6 @@
+ 
+## v5.5.3 (2027-01-02)
+- Update to latest version from haugene/docker-transmission-openvpn (changelog : https://github.com/haugene/docker-transmission-openvpn/releases)
 ## v5.5.2.3 (2026-12-22)
 
 - The ingress port now answers only Home Assistant. Other add-ons could reach it before. The sidebar panel and the direct port are unchanged
