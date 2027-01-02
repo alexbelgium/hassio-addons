@@ -1,4 +1,7 @@
  
+## 9.22.0 (2027-01-02)
+- Update to latest version from linuxserver/docker-calibre (changelog : https://github.com/linuxserver/docker-calibre/releases)
+ 
 ## 9.21.0 (2026-12-19)
 - Update to latest version from linuxserver/docker-calibre (changelog : https://github.com/linuxserver/docker-calibre/releases)
 ## 9.20.0.1 (2026-12-11)
