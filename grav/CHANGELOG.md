@@ -1,4 +1,7 @@
  
+## 2.2.49 (2027-01-02)
+- Update to latest version from linuxserver/docker-grav (changelog : https://github.com/linuxserver/docker-grav/releases)
+ 
 ## 2.2.48 (2026-12-26)
 - Update to latest version from linuxserver/docker-grav (changelog : https://github.com/linuxserver/docker-grav/releases)
 ## 2.2.47.1 (2026-12-22)
