@@ -1,4 +1,7 @@
  
+## v2.5.0 (2027-01-02)
+- Update to latest version from Starosdev/scrutiny (changelog : https://github.com/Starosdev/scrutiny/releases)
+ 
 ## v2.0.0 (2026-12-26)
 - Update to latest version from Starosdev/scrutiny (changelog : https://github.com/Starosdev/scrutiny/releases)
 ## v1.81.0.1 (2026-12-22)
