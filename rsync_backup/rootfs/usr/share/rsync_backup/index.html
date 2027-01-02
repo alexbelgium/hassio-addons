@@ -85,6 +85,7 @@ dialog.small form{display:grid;gap:14px}
 <p class="soft" id="route"></p>
 <p id="error" class="bad" role="alert"></p>
 <p id="problem" class="bad"></p>
+<button id="stopAny" hidden></button>
 
 <div id="job" hidden>
 <section id="run">
@@ -521,10 +522,12 @@ function pastRun(run) {
 
 function show() {
   $('job').hidden = $('jobs').hidden = !!state.error;
+  $('stopAny').hidden = !state.error || !state.running;
   if (state.error) {
     $('title').textContent = 'The settings need a fix';
     $('when').textContent = $('next').textContent = $('route').textContent = '';
-    $('problem').textContent = `config.yaml: ${state.error}. Backups are off until this is fixed in the file.`;
+    $('problem').textContent = `config.yaml: ${state.error}. No backup starts until this is fixed in the file.`;
+    $('stopAny').textContent = `Stop ${state.running?.job}, which is running`;
     $('save').hidden = true;
     return;
   }
@@ -624,6 +627,7 @@ $('start').onclick = () => act('api/run', {});
 $('dry').onclick = () => act('api/run', {dry_run:true});
 $('details').ontoggle = showDetails;
 $('stop').onclick = () => act('api/stop', {log:state.running.log});
+$('stopAny').onclick = () => act('api/stop', state.running);
 $('undo').onclick = () => { draft = structuredClone(base = state.config); dirty = false; $('error').textContent = ''; showSettings(); showFolders(); };
 $('ok').onclick = async () => {
   try {

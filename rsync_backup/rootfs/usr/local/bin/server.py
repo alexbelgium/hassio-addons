@@ -515,7 +515,8 @@ def get_state(name):
     try:
         jobs = load_config()
     except ConfigError as problem:
-        return {"error": str(problem)}
+        active = backup.state  # it can still be stopped
+        return {"error": str(problem), "running": active and {"job": active["job"], "log": active["log"]}}
     config = next((job for job in jobs if job["name"] == name), jobs[0])
     name, folder = config["name"], os.path.join(LOGS, config["name"])
     active = backup.state
