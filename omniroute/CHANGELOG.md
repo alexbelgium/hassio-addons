@@ -1,4 +1,7 @@
  
+## 3.8.57 (2027-01-02)
+- Update to latest version from cheaper-inference/OmniRoute (changelog : https://github.com/cheaper-inference/OmniRoute/releases)
+ 
 ## 3.8.56 (2026-12-26)
 - Update to latest version from cheaper-inference/OmniRoute (changelog : https://github.com/cheaper-inference/OmniRoute/releases)
 ## 3.8.54.2 (2026-12-23)
