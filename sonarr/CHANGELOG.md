@@ -1,4 +1,7 @@
  
+## 5.0.0.3250 (2027-01-02)
+- Update to latest version from linuxserver/docker-sonarr (changelog : https://github.com/linuxserver/docker-sonarr/releases)
+ 
 ## 5.0.0.3190 (2026-12-26)
 - Update to latest version from linuxserver/docker-sonarr (changelog : https://github.com/linuxserver/docker-sonarr/releases)
 ## 5.0.0.3119.2 (2026-12-22)
