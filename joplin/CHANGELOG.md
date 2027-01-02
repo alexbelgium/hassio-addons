@@ -1,4 +1,7 @@
  
+## 3.8.2 (2027-01-02)
+- Update to latest version from etechonomy/joplin-server (changelog : https://github.com/etechonomy/joplin-server/releases)
+ 
 ## 3.8.1 (2026-12-26)
 - Update to latest version from etechonomy/joplin-server (changelog : https://github.com/etechonomy/joplin-server/releases)
 ## 3.7.6.2 (2026-12-23)
