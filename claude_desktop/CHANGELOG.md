@@ -1,4 +1,8 @@
  
+## 20270102 (2027-01-02)
+- Update to latest version from aaddrick/claude-desktop-debian (changelog : https://github.com/aaddrick/claude-desktop-debian/releases)
+- Upstream tag : v3.3.27+claude20.12914.0
+ 
 ## 20261226 (2026-12-26)
 - Update to latest version from aaddrick/claude-desktop-debian (changelog : https://github.com/aaddrick/claude-desktop-debian/releases)
 - Upstream tag : v3.3.27+claude20.3155.1
