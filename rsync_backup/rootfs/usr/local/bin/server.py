@@ -4,6 +4,7 @@
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import threading
@@ -33,18 +34,15 @@ OPTIONS = [
     ("owner", True, "Keep the owner", "Untick for exFAT and NTFS disks"),
     ("group", True, "Keep the group", "Untick for exFAT and NTFS disks"),
     ("devices", True, "Copy device and special files", "Rarely found outside system folders"),
-    ("partial", True, "Resume interrupted files", "Keeps the part already copied for the next backup"),
     ("acls", False, "Keep access lists (ACL)", "Finer permissions, if your disks use them"),
     ("xattrs", False, "Keep extended attributes", "Extra details that some programs store with a file"),
     ("numeric-ids", False, "Keep owner and group numbers", "Doesn't look them up by name"),
     ("checksum", False, "Compare the content of files", "Reads both disks completely: very slow"),
-    ("size-only", False, "Compare only the size of files", "Misses a change that keeps the same size"),
     ("update", False, "Keep newer files of the copy", "A file is not replaced by an older one"),
     ("ignore-existing", False, "Copy only new files", "Never replaces a file of the copy"),
-    ("existing", False, "Copy only files that are already in the copy", "Adds no new file"),
     ("one-file-system", False, "Stay on one disk", "Leaves out other disks mounted inside a folder"),
 ]
-RSYNC_FLAGS = {"devices": "-D", "partial": "--partial-dir=.rsync-partial"}  # the others have their own name
+RSYNC_FLAGS = {name: f"--{name}" for name, *_ in OPTIONS} | {"devices": "--devices --specials"}
 FIRST_JOB = "Backup"  # the job of a config.yaml written before there were several
 DEFAULTS = {
     "name": FIRST_JOB,
@@ -78,6 +76,8 @@ def check_config(raw):
     if not isinstance(raw, dict):
         raise ConfigError("the file must be a list of settings")
     if "jobs" not in raw:  # before 1.3.0: the settings of one job
+        if unknown := set(raw) - (set(DEFAULTS) - {"name", "options"}):
+            raise ConfigError(f"unknown setting: {', '.join(sorted(map(str, unknown)))}")
         raw = {"jobs": [raw]}
     if set(raw) != {"jobs"} or not isinstance(raw["jobs"], list) or not raw["jobs"]:
         raise ConfigError("the file must have a list of jobs and nothing else")
@@ -91,18 +91,37 @@ def check_config(raw):
     names = [job["name"] for job in jobs]
     if len(set(names)) < len(names):
         raise ConfigError("two jobs have the same name")
-    # Each would delete what the other one copied
-    for i, job in enumerate(jobs):
-        for other in jobs[:i]:
-            for folder in job["folders"]:
-                copy = copy_of(job, folder)
-                if any(copy.startswith(path) or path.startswith(copy) for path in (copy_of(other, name) for name in other["folders"])):
-                    raise ConfigError(f"{other['name']} and {job['name']} both copy to {copy[:-1]}: choose another destination or untick the folder in one of them")
+    check_overlaps(jobs)
     return jobs
 
 
-def copy_of(job, folder):
-    return os.path.join(os.path.realpath(job["destination"]), folder) + "/"
+def inside(path, other):
+    """One of the two contains the other. Both end with a slash. exFAT and NTFS ignore the case."""
+    path, other = path.casefold(), other.casefold()
+    return path.startswith(other) or other.startswith(path)
+
+
+def check_overlaps(jobs):
+    """A job deletes what is not in its source: refuse when that is the work of another job."""
+    done, bins = [], []
+    for job in jobs:
+        source, destination = (os.path.realpath(job[key]) for key in ("source", "destination"))
+        if job["folders"]:
+            bins.append((job["name"], os.path.join(destination, "_deleted") + "/"))
+        for folder in job["folders"]:
+            original, copy = (os.path.join(path, folder) + "/" for path in (source, destination))
+            for name, other_original, other_copy in done:
+                if name == job["name"]:
+                    continue
+                if inside(copy, other_copy):
+                    raise ConfigError(f"{name} and {job['name']} both copy to {copy[:-1]}: choose another destination or untick the folder in one of them")
+                if inside(copy, other_original) and inside(original, other_copy):
+                    raise ConfigError(f"{name} and {job['name']} copy {folder} back to each other: each would delete the new files of the other")
+            done.append((job["name"], original, copy))
+    for name, _, copy in done:
+        for other, folder in bins:
+            if inside(copy, folder):
+                raise ConfigError(f"{name} copies to {copy[:-1]}, where {other} keeps deleted files: choose another destination")
 
 
 def check_job(raw):
@@ -181,7 +200,9 @@ def load_config():
             return check_config(yaml.safe_load(file) or {})
     except FileNotFoundError:
         return check_config({})
-    except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
+    except ConfigError:
+        raise
+    except (OSError, ValueError, yaml.YAMLError) as error:  # ValueError: not UTF-8, or a date that does not exist
         raise ConfigError(f"cannot read the file: {error}") from error
 
 
@@ -210,38 +231,60 @@ def next_run(config, now):
     return None
 
 
-def update_jobs(name, job):
+def update_jobs(name, before, job):
     """Add a job (no name), change one, or delete it (no job)."""
     with backup.lock:
         jobs = load_config()
         if name is None:
-            save_config(check_config({"jobs": [*jobs, job]}))
+            new = check_config({"jobs": [*jobs, job]})
+            save_config(new)
         else:
             index = jobs.index(find_job(jobs, name))
+            if before != jobs[index]:
+                raise ConfigError("these settings were changed elsewhere in the meantime. Undo shows the new ones")
             new = check_config({"jobs": [*jobs[:index], *([job] if job else []), *jobs[index + 1 :]]})
-            renamed = job and new[index]["name"] != name
-            if backup.state and backup.state["job"] == name and (renamed or not job):
+            new_name = new[index]["name"] if job else None
+            if backup.state and backup.state["job"] == name and new_name != name:
                 raise ConfigError("wait until the backup of this job has finished")
-            save_config(new)
-            if renamed:
-                move_logs(os.path.join(LOGS, name), new[index]["name"])
+            if new_name and new_name != name:
+                rename_logs(name, new_name)
+                try:
+                    save_config(new)
+                except OSError:
+                    rename_logs(new_name, name)
+                    raise
                 if name in scheduler.plan:
-                    scheduler.plan[new[index]["name"]] = scheduler.plan.pop(name)
-    scheduler.tick(datetime.now())
+                    scheduler.plan[new_name] = scheduler.plan.pop(name)
+            else:
+                save_config(new)
+                if not job:
+                    shutil.rmtree(os.path.join(LOGS, name), ignore_errors=True)
+                    forget(name)
+        scheduler.update(new, datetime.now())
 
 
-def move_logs(folder, job):
-    """Give the logs in a folder to a job."""
-    names = [*history(folder), DRY_RUN_LOG]
-    for name in names:
-        old, new = os.path.join(folder, name), os.path.join(LOGS, job, name)
-        if os.path.exists(old):
-            os.makedirs(os.path.dirname(new), exist_ok=True)
-            os.replace(old, new)
-            parsed.pop(new, None)
-        parsed.pop(old, None)
-    if folder != LOGS and os.path.isdir(folder) and not os.listdir(folder):
-        os.rmdir(folder)
+def rename_logs(name, new_name):
+    old, new = os.path.join(LOGS, name), os.path.join(LOGS, new_name)
+    if os.path.isdir(old):
+        try:
+            os.rename(old, new)
+        except OSError as error:
+            raise ConfigError(f"cannot move the logs to logs/{new_name}: {error.strerror}") from error
+    forget(name)
+    forget(new_name)
+
+
+def forget(job):
+    for path in [path for path in parsed if os.path.dirname(path) == os.path.join(LOGS, job)]:
+        parsed.pop(path, None)
+
+
+def adopt_logs(job):
+    """Before 1.3.0 there was one job, and its logs had no folder."""
+    for name in [*history(LOGS), DRY_RUN_LOG]:
+        if os.path.isfile(os.path.join(LOGS, name)):  # a job can have the name of a log
+            os.makedirs(os.path.join(LOGS, job), exist_ok=True)
+            os.replace(os.path.join(LOGS, name), os.path.join(LOGS, job, name))
 
 
 def days_to_keep(jobs, job):
@@ -268,7 +311,7 @@ class Backup:
             os.makedirs(os.path.join(LOGS, job), exist_ok=True)
             name = DRY_RUN_LOG if dry_run else f"backup_{datetime.now():%Y-%m-%d_%H%M%S}.log"
             command = ["backup.sh", config["source"], config["destination"], str(days_to_keep(jobs, config)), *folders]
-            options = " ".join(RSYNC_FLAGS.get(name, f"--{name}") for name in config["options"])
+            options = " ".join(RSYNC_FLAGS[name] for name in config["options"])
             self.process = subprocess.Popen(
                 command,
                 stdin=subprocess.DEVNULL,
@@ -485,7 +528,7 @@ def get_state(name):
         "next": moment.strftime("%Y-%m-%d %H:%M") if moment else None,
         "waiting": bool(moment and moment <= datetime.now()),
         "disks": disks(),
-        "options": OPTIONS,
+        "options": [[*option, RSYNC_FLAGS[option[0]]] for option in OPTIONS],
         "available": available + nested,
         "source": disk(config["source"]),
         "destination": disk(config["destination"], "/config"),
@@ -522,18 +565,19 @@ class Scheduler(threading.Thread):
             shown = problem
             time.sleep(10)
 
+    def update(self, jobs, now):
+        plan = {job["name"]: self.plan.get(job["name"]) for job in jobs}
+        for job in jobs:
+            if not plan[job["name"]] or plan[job["name"]]["schedule"] != job["schedule"]:
+                plan[job["name"]] = {"schedule": job["schedule"], "next": next_run(job, now)}
+        self.plan = plan
+
     def tick(self, now):
         with backup.lock:
-            try:
-                jobs = load_config()
-            except ConfigError:
-                self.plan = {}
-                raise
-            plan = {job["name"]: self.plan.get(job["name"]) for job in jobs}
-            for job in jobs:
-                if not plan[job["name"]] or plan[job["name"]]["schedule"] != job["schedule"]:
-                    plan[job["name"]] = {"schedule": job["schedule"], "next": next_run(job, now)}
-            self.plan = plan
+            # With an error in the file the plan stays: what was due runs once it is fixed
+            jobs = load_config()
+            self.update(jobs, now)
+            plan = self.plan
             # One at a time, the one that has waited the longest first
             due = [job for job in jobs if (moment := plan[job["name"]]["next"]) and moment <= now]
             if due and not backup.state:
@@ -609,15 +653,20 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == "/api/browse":
                 answer = browse(job, body.get("path"))
             elif self.path == "/api/config":
-                update_jobs(job, body["config"])
+                update_jobs(job, body.get("before"), body["config"])
             elif self.path == "/api/run":
-                jobs = load_config()
-                config = find_job(jobs, job)
-                folders = body.get("folders") or config["folders"]
-                check_job({**config, "folders": folders})
-                backup.start(jobs, config, folders, body.get("dry_run") is True)
+                with backup.lock:
+                    jobs = load_config()
+                    config = find_job(jobs, job)
+                    folders = body.get("folders") or config["folders"]
+                    # The page can be older than the settings, and another job can have the folder now
+                    if any(name not in config["folders"] for name in folders):
+                        raise ConfigError("this folder is not part of the job any more")
+                    backup.start(jobs, config, folders, body.get("dry_run") is True)
             elif self.path == "/api/stop":
-                backup.stop()
+                with backup.lock:  # another job can have started since
+                    if backup.state and (backup.state["job"], backup.state["log"]) == (job, body.get("log")):
+                        backup.stop()
             else:
                 self.answer(404, {"error": "not found"})
                 return
@@ -634,12 +683,14 @@ def main():
         save_config(check_config({}))
     try:
         jobs, now = load_config(), datetime.now()
-        move_logs(LOGS, jobs[0]["name"])  # before 1.3.0 there was one job, without a folder for its logs
         for job in jobs:
             start = job["run_at_start"] and job["folders"]
             scheduler.plan[job["name"]] = {"schedule": job["schedule"], "next": now if start else next_run(job, now)}
+        adopt_logs(jobs[0]["name"])
     except ConfigError as error:
         print(f"config.yaml: {error}", flush=True)
+    except OSError as error:
+        print(f"Cannot move the logs: {error}", flush=True)
     scheduler.start()
     print("Ready: open the page from Home Assistant", flush=True)
     ThreadingHTTPServer(("", PORT), Handler).serve_forever()

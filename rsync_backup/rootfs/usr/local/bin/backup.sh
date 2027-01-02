@@ -24,7 +24,7 @@ finish() {
 # /share and /media are on the same disk as /config
 mounted() {
     local device
-    device=$(stat -c %d "$DST" 2> /dev/null) && [ "$device" != "$(stat -c %d /)" ] && [ "$device" != "$(stat -c %d /config)" ]
+    device=$(stat -L -c %d "$DST" 2> /dev/null) && [ "$device" != "$(stat -c %d /)" ] && [ "$device" != "$(stat -c %d /config)" ]
 }
 
 # rsync would follow a link in the destination and delete files elsewhere, even in the source
@@ -44,8 +44,8 @@ fi
 
 stamp=$(date +%F_%H%M%S)
 status=0
-read -ra options <<< "${OPTIONS---links --perms --times --owner --group -D --hard-links --delete --backup --partial-dir=.rsync-partial}"
-options+=(--recursive --human-readable --stats)
+read -ra options <<< "${OPTIONS---links --perms --times --owner --group --devices --specials --hard-links --delete --backup}"
+options+=(--recursive --partial-dir=.rsync-partial --human-readable --stats)
 # For the page: overall progress, sent at once. rsync lists the files as it goes: a complete list
 # first (--no-inc-recursive) would give a percentage, but needs much more memory
 options+=(--info=progress2 --outbuf=N)
