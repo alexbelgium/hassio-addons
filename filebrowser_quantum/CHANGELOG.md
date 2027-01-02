@@ -1,4 +1,7 @@
  
+## 2.2.2 (2027-01-02)
+- Update to latest version from gtsteffaniak/filebrowser (changelog : https://github.com/gtsteffaniak/filebrowser/releases)
+ 
 ## 2.1.1.2 (2026-12-28)
 
 - OIDC login now works behind an HTTPS reverse proxy that forwards to the published port: the `X-Forwarded-Proto` header sent by that proxy is passed on to FileBrowser instead of being replaced with `http`, so FileBrowser builds an `https` redirect URL. Without such a header nothing changes (#3464)
