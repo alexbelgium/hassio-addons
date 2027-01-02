@@ -1,4 +1,7 @@
  
+## 26.12.2 (2027-01-02)
+- Update to latest version from gramps-project/gramps-web (changelog : https://github.com/gramps-project/gramps-web/releases)
+ 
 ## 26.12.1 (2026-12-26)
 - Update to latest version from gramps-project/gramps-web (changelog : https://github.com/gramps-project/gramps-web/releases)
 ## 26.12.0.2 (2026-12-23)
