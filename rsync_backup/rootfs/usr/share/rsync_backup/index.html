@@ -158,7 +158,7 @@ dialog.small form{display:grid;gap:14px}
 </dialog>
 <dialog id="delete" class="small" aria-labelledby="deleteTitle">
   <h2 id="deleteTitle"></h2>
-  <p>Its settings and logs are deleted and its backups stop. What it copied stays on the backup disk.</p>
+  <p>Its settings and logs are deleted and its backups stop. What it copied stays on the backup disk. If another job copies to the same place, its settings then decide how long the files in _deleted are kept.</p>
   <div class="row"><button id="deleteCancel">Cancel</button><button id="deleteOk" class="bad">Delete</button></div>
 </dialog>
 <datalist id="disks"></datalist>
@@ -267,7 +267,8 @@ function unsaved() {
   return true;
 }
 async function openJob(name) {
-  if (name === job || unsaved()) return refresh();
+  if (name === job) return refresh();
+  if (unsaved()) return;
   // The buttons of the page would act on a job that is not on show yet
   $('job').hidden = true;
   $('title').textContent = 'Loading…';

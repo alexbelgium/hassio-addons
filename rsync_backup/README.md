@@ -70,7 +70,7 @@ jobs:
 ```
 
 - Only one job runs at a time. A job that is due waits for the other one to finish.
-- Two jobs can't copy to the same folder or back to each other, because each would delete the files of the other. Jobs with the same destination share its `_deleted` folder, and the longest `keep_deleted_days` applies to it.
+- Two jobs can't copy to the same folder or back to each other, because each would delete the files of the other. Jobs with the same destination share its `_deleted` folder, and the longest `keep_deleted_days` applies to it. When you delete the job with the longest one or change its destination, the next one applies, also to the older files.
 - Rename a job in the page, so that it keeps its logs.
 - `folders` also accepts a folder inside another one, such as `Documents/work`. The page lists it once it is in the file.
 - `exclude` lists files and folders to leave out, as paths from the source. **Exclude** in the page fills it. These are exact names, `*` is not a wildcard.
